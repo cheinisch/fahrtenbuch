@@ -18,6 +18,7 @@ import UserManagement from "../components/users/UserManagement.jsx";
 import JobManagement from "../components/admin/JobManagement.jsx";
 import GeocodingSettings from "../components/admin/GeocodingSettings.jsx";
 import AiSettings from "../components/admin/AiSettings.jsx";
+import { useFeatures } from "../lib/features.jsx";
 import MailStatusPanel from "../components/admin/MailStatusPanel.jsx";
 
 const fieldClass =
@@ -104,6 +105,7 @@ function TabButton({
 export default function Settings() {
   const { accessToken } = useAuth();
   const { t, locale } = useI18n();
+  const { features } = useFeatures();
 
   const [activeTab, setActiveTab] =
     useState("system");
@@ -243,9 +245,11 @@ export default function Settings() {
           {t("admin.tabGeocoding")}
         </TabButton>
 
-        <TabButton active={activeTab === "ai"} onClick={() => setActiveTab("ai")}>
-          {t("admin.tabAi")}
-        </TabButton>
+        {features.aiClassification && (
+          <TabButton active={activeTab === "ai"} onClick={() => setActiveTab("ai")}>
+            {t("admin.tabAi")}
+          </TabButton>
+        )}
 
         <TabButton active={activeTab === "jobs"} onClick={() => setActiveTab("jobs")}>
           {t("admin.tabJobs")}
@@ -645,7 +649,7 @@ export default function Settings() {
         </section>
       ) : activeTab === "geocoding" ? (
         <GeocodingSettings />
-      ) : activeTab === "ai" ? (
+      ) : activeTab === "ai" && features.aiClassification ? (
         <AiSettings />
       ) : activeTab === "jobs" ? (
         <JobManagement />

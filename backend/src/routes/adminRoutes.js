@@ -1412,7 +1412,11 @@ adminRoutes.post(
   }),
 );
 
-// KI-Anbieter (Claude, OpenAI, Ollama) – Reiter „AI“ in den Systemeinstellungen
+// KI-Anbieter (Claude, OpenAI, Ollama) – Reiter „AI“ in den Systemeinstellungen; nur im dev-Kanal
+adminRoutes.use("/settings/ai", (_request, _response, next) => {
+  next(config.features.aiClassification ? undefined : notFound("FEATURE_DISABLED", "KI-Einstellungen sind auf diesem Server nicht aktiviert."));
+});
+
 adminRoutes.get(
   "/settings/ai",
   asyncHandler(async (_request, response) => {
