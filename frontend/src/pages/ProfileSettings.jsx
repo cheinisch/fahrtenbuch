@@ -1226,7 +1226,13 @@ export default function ProfileSettings() {
             {SETTINGS_GROUPS.map(([id, title]) => (
               <li key={id}>
                 <a
-                  href={`#section-${id}`}
+                  // <base href> macht ein nacktes "#…" zu "<base>#…" und führt sonst zum Dashboard
+                  href={`${window.location.pathname}${window.location.search}#section-${id}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById(`section-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+                    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#section-${id}`);
+                  }}
                   aria-current={activeGroup === id ? "true" : undefined}
                   className={`block rounded-lg px-3 py-2.5 transition ${activeGroup === id ? "bg-fb-accent-soft font-semibold text-fb-accent-strong" : "text-fb-muted hover:bg-fb-main hover:text-fb-text"}`}
                 >
