@@ -11,6 +11,16 @@ A self-hosted vehicle trip log with a web dashboard, GPS trip tracking, odometer
 
 The application combines a **React** frontend, a **Node.js** backend, **PostgreSQL**, and background processing with **Redis**. It can be deployed with Docker Compose.
 
+## Screenshots
+
+![Dashboard with trip list, filters and recorded routes on the map](docs/dashboard.png)
+*Dashboard: filterable trip list and recorded routes on the map, colored by trip type.*
+
+| Vehicles | Statistics |
+| --- | --- |
+| [![Vehicle overview with odometer, financing and sharing options](docs/my_car.png)](docs/my_car.png) | [![Monthly report comparing recorded trips with odometer readings](docs/statistics.png)](docs/statistics.png) |
+| *Vehicles: odometer, financing, sharing and ownership transfer.* | *Statistics: monthly report comparing trips with odometer readings.* |
+
 ## Features
 
 - **Trip management:** Review recorded trips, inspect routes on a map, assign categories, filter trips, and edit trip details.
