@@ -321,6 +321,16 @@ export const config = Object.freeze({
       "30d",
     ),
 
+    // Sitzungen ohne „Angemeldet bleiben“: festes Ende ab Login
+    shortSessionExpiresIn: stringValue(
+      "SESSION_SHORT_EXPIRES_IN",
+      "24h",
+    ),
+
+    // Aktive Sitzungen pro Gerät bzw. Nutzer; die ältesten werden beim Login beendet
+    maxSessionsPerDevice: integerValue("MAX_SESSIONS_PER_DEVICE", 5, 1),
+    maxSessionsPerUser: integerValue("MAX_SESSIONS_PER_USER", 50, 1),
+
     issuer: stringValue(
       "JWT_ISSUER",
       "fahrtenbuch",

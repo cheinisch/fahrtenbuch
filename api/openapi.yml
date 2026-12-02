@@ -245,6 +245,10 @@ paths:
     post:
       tags: [Passkeys]
       summary: Log in with passkey
+      description: >-
+        Zusätzlich zur WebAuthn-Antwort werden die optionalen Felder `deviceId`,
+        `deviceName`, `platform`, `appVersion` und `remember` (siehe
+        LoginRequest.remember) ausgewertet.
       security: []
       requestBody:
         required: true
@@ -432,6 +436,7 @@ paths:
                 deviceName: { type: [string, 'null'], maxLength: 120 }
                 platform: { type: [string, 'null'], maxLength: 64 }
                 appVersion: { type: [string, 'null'], maxLength: 64 }
+                remember: { type: boolean, default: true, description: 'Siehe LoginRequest.remember.' }
       responses:
         '200':
           description: Erfolgreich angemeldet
@@ -3435,7 +3440,16 @@ components:
         identifier: { type: string }
         password: { type: string, format: password }
         totpCode: { type: [string, 'null'], pattern: '^[0-9]{6}$' }
+        deviceId: { type: [string, 'null'], maxLength: 200 }
         deviceName: { type: [string, 'null'] }
+        remember:
+          type: boolean
+          default: true
+          description: >-
+            `false` = ohne „Angemeldet bleiben“. Die Sitzung endet dann nach
+            24 Stunden (`SESSION_SHORT_EXPIRES_IN`) fest, auch wenn das
+            Refresh-Token zwischendurch rotiert wird. Fehlt das Feld, gilt die
+            lange, gleitende Sitzung (30 Tage).
     TokenPair:
       type: object
       required: [accessToken, refreshToken, expiresIn]

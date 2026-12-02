@@ -31,6 +31,7 @@ import { verifyTotpCode } from "../security/totp.js";
 import {
   createOrReuseDevice,
   issueAuthResponse,
+  rememberFromBody,
 } from "../services/sessionService.js";
 import { USER_PUBLIC_COLUMNS } from "../users/userMapper.js";
 
@@ -632,6 +633,7 @@ oauthRoutes.post(
 
       const authResponse = await issueAuthResponse(client, user, request, {
         deviceId: device.id,
+        remember: rememberFromBody(body),
       });
 
       await client.query(

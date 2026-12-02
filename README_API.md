@@ -84,6 +84,11 @@ POSTGRES_PASSWORD=CHANGE_ME
 JWT_SECRET=CHANGE_ME_TO_A_LONG_RANDOM_SECRET
 JWT_EXPIRES_IN=15m
 REFRESH_TOKEN_EXPIRES_IN=30d
+# Sitzungen ohne „Angemeldet bleiben“ enden nach dieser Zeit fest (Standard 24h)
+# SESSION_SHORT_EXPIRES_IN=24h
+# Aktive Sitzungen pro Gerät / Nutzer; die ältesten werden beim Login beendet
+# MAX_SESSIONS_PER_DEVICE=5
+# MAX_SESSIONS_PER_USER=50
 
 PUBLIC_BASE_URL=https://your-domain.example
 TOTP_ENCRYPTION_KEY=CHANGE_ME_TO_A_SEPARATE_SECRET

@@ -39,6 +39,32 @@ export function getRefreshExpiration() {
   );
 }
 
+/**
+ * Ablauf einer Sitzung. Mit „Angemeldet bleiben“ gleitend (refreshExpiresIn ab jetzt),
+ * ohne festes Ende ab Login (shortSessionExpiresIn), das bei der Rotation erhalten bleibt.
+ * Rückgabe: expiresAt (Refresh-Token) und absoluteExpiresAt (null bei gleitender Sitzung).
+ */
+export function computeSessionExpiry({
+  remember = true,
+  absoluteExpiresAt = null,
+  now = Date.now(),
+  refreshExpiresIn = config.jwt.refreshExpiresIn,
+  shortSessionExpiresIn = config.jwt.shortSessionExpiresIn,
+} = {}) {
+  const sliding = now + durationToMilliseconds(refreshExpiresIn);
+  const absolute =
+    absoluteExpiresAt !== null && absoluteExpiresAt !== undefined
+      ? new Date(absoluteExpiresAt).getTime()
+      : remember
+        ? null
+        : now + durationToMilliseconds(shortSessionExpiresIn);
+
+  return {
+    expiresAt: new Date(absolute === null ? sliding : Math.min(sliding, absolute)),
+    absoluteExpiresAt: absolute === null ? null : new Date(absolute),
+  };
+}
+
 export function getAccessTokenLifetimeSeconds() {
   return Math.floor(durationToMilliseconds(config.jwt.accessExpiresIn) / 1000);
 }

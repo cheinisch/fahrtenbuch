@@ -7,6 +7,7 @@ import { generateAiSuggestion } from "../services/tripClassificationService.js";
 import { runMonthlyReportJob, scheduleDueMonthlyReports } from "../services/monthlyReportDelivery.js";
 import { enqueueJob, reserveJob, acknowledgeJob, retryJob, failJob, recoverAndPromote, promoteDueJobs } from "./queue.js";
 import { redisCommand } from "./redisClient.js";
+import { cleanupExpiredSessions } from "../services/sessionCleanupService.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const handlers = {
@@ -30,6 +31,10 @@ const handlers = {
   },
   "report.monthly": async ({ userId, month }) => {
     await runMonthlyReportJob({ userId, month });
+  },
+  "auth.sessionCleanup": async () => {
+    const result = await cleanupExpiredSessions();
+    if (result.sessions || result.devicesHidden || result.devicesRemoved) console.info("Sitzungen aufgeräumt:", result);
   },
   "trip.archivePurge": async () => {
     const result = await pool.query("DELETE FROM trips WHERE archived_at IS NOT NULL AND archived_at < now() - interval '90 days'");
@@ -63,6 +68,7 @@ async function main() {
   let nextPurge = 0;
   let nextReports = 0;
   let nextOdometerReminders = 0;
+  let nextSessionCleanup = 0;
   while (running) {
     try {
       await promoteDueJobs();
@@ -81,6 +87,10 @@ async function main() {
         const created = await scheduleDueOdometerReminders();
         if (created) console.info("Kilometerstand-Erinnerungen angelegt:", created);
         nextOdometerReminders = Date.now() + 15 * 60 * 1000;
+      }
+      if (Date.now() >= nextSessionCleanup) {
+        await enqueueJob("auth.sessionCleanup", {});
+        nextSessionCleanup = Date.now() + 60 * 60 * 1000;
       }
       if (Date.now() >= nextPurge) {
         await enqueueJob("trip.archivePurge", {});

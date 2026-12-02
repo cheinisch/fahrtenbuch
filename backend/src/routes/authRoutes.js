@@ -42,6 +42,8 @@ import {
   createOrReuseDevice,
   issueAuthResponse,
   issueTokenPair,
+  enforceSessionLimits,
+  rememberFromBody,
   rotateRefreshToken,
 } from "../services/sessionService.js";
 import { USER_PUBLIC_COLUMNS } from "../users/userMapper.js";
@@ -269,6 +271,7 @@ authRoutes.post(
 
       const authResponse = await issueAuthResponse(client, user, request, {
         deviceId: device.id,
+        remember: rememberFromBody(body),
       });
 
       await client.query(
@@ -961,6 +964,7 @@ authRoutes.post(
 
       const authResponse = await issueAuthResponse(client, passkey, request, {
         deviceId: device.id,
+        remember: rememberFromBody(body),
       });
 
       await client.query(
@@ -1233,6 +1237,7 @@ authRoutes.post(
       const tokens = await issueTokenPair(client, row, request, {
         deviceId: device.id,
       });
+      await enforceSessionLimits(client, row.user_id, device.id);
 
       await client.query(
         `

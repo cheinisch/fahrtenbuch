@@ -70,7 +70,7 @@ export default function LoginPage() {
 
   async function finishOAuth(ticket, code) {
     const pending = readOAuthPending();
-    const result = await exchangeOAuthTicket(ticket, code);
+    const result = await exchangeOAuthTicket(ticket, code, Boolean(pending.remember));
     writeOAuthPending(null);
     completeSignIn(result, Boolean(pending.remember));
     const target = typeof pending.returnTo === "string" && pending.returnTo.startsWith("/")
@@ -225,7 +225,7 @@ export default function LoginPage() {
     try {
       const options = await getPasskeyLoginOptions();
       const credential = await authenticateWithPasskey(options);
-      const result = await verifyPasskeyLogin(credential);
+      const result = await verifyPasskeyLogin(credential, rememberMe);
       completeSignIn(result, rememberMe);
       navigate(returnTo, { replace: true });
     } catch (error) {

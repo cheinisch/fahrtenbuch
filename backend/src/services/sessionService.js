@@ -4,12 +4,21 @@ import { pool } from "../database/pool.js";
 import { mapUser } from "../lib/mappers.js";
 import {
   createAccessToken,
+  computeSessionExpiry,
   createRefreshToken,
   getAccessTokenExpiration,
   getAccessTokenLifetimeSeconds,
-  getRefreshExpiration,
   hashToken,
 } from "../security/tokens.js";
+import { config } from "../config.js";
+
+/**
+ * „Angemeldet bleiben“ aus dem Request-Body. Fehlt das Feld (Android-App, ältere Clients),
+ * bleibt es bei der bisherigen langen Sitzung.
+ */
+export function rememberFromBody(body) {
+  return body?.remember === false || body?.remember === "false" ? false : true;
+}
 
 function requestIp(request) {
   return request.ip || request.socket?.remoteAddress || null;
@@ -90,10 +99,13 @@ export async function issueTokenPair(
   {
     deviceId = null,
     tokenFamilyId = randomUUID(),
+    remember = true,
+    absoluteExpiresAt = null,
   } = {},
 ) {
   const refreshToken = createRefreshToken();
-  const refreshExpiration = getRefreshExpiration();
+  const { expiresAt: refreshExpiration, absoluteExpiresAt: sessionEnd } =
+    computeSessionExpiry({ remember, absoluteExpiresAt });
 
   const sessionResult = await client.query(
     `
@@ -103,11 +115,12 @@ export async function issueTokenPair(
         token_hash,
         token_family_id,
         expires_at,
+        absolute_expires_at,
         created_ip,
         user_agent,
         last_used_at
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, now())
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())
       RETURNING id
     `,
     [
@@ -116,6 +129,7 @@ export async function issueTokenPair(
       hashToken(refreshToken),
       tokenFamilyId,
       refreshExpiration,
+      sessionEnd,
       requestIp(request),
       request.get("user-agent") || null,
     ],
@@ -136,6 +150,44 @@ export async function issueTokenPair(
   };
 }
 
+/**
+ * Begrenzt die aktiven Sitzungen: pro Gerät und pro Nutzer bleiben nur die neuesten übrig.
+ * Eine Sitzung gilt als aktiv, solange sie weder widerrufen noch abgelaufen ist.
+ */
+export async function enforceSessionLimits(client, userId, deviceId) {
+  const limits = [
+    deviceId && {
+      column: "device_id",
+      value: deviceId,
+      keep: config.jwt.maxSessionsPerDevice,
+    },
+    {
+      column: "user_id",
+      value: userId,
+      keep: config.jwt.maxSessionsPerUser,
+    },
+  ].filter(Boolean);
+
+  for (const { column, value, keep } of limits) {
+    await client.query(
+      `
+        UPDATE refresh_sessions
+        SET revoked_at = now()
+        WHERE id IN (
+          SELECT id
+          FROM refresh_sessions
+          WHERE ${column} = $1
+            AND revoked_at IS NULL
+            AND expires_at > now()
+          ORDER BY created_at DESC
+          OFFSET $2
+        )
+      `,
+      [value, keep],
+    );
+  }
+}
+
 export async function issueAuthResponse(
   client,
   userRow,
@@ -143,6 +195,9 @@ export async function issueAuthResponse(
   options = {},
 ) {
   const tokens = await issueTokenPair(client, userRow, request, options);
+
+  // Neue Anmeldung: zu viele alte Sitzungen desselben Geräts bzw. Nutzers beenden
+  await enforceSessionLimits(client, userRow.id, options.deviceId ?? null);
 
   return {
     accessToken: tokens.accessToken,
@@ -242,6 +297,9 @@ export async function rotateRefreshToken(refreshToken, request) {
     const tokens = await issueTokenPair(client, user, request, {
       deviceId: session.device_id,
       tokenFamilyId: session.token_family_id,
+      // Festes Sitzungsende bleibt bei der Rotation erhalten
+      remember: session.absolute_expires_at === null,
+      absoluteExpiresAt: session.absolute_expires_at,
     });
 
     await client.query(

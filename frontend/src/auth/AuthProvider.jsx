@@ -221,7 +221,7 @@ export function AuthProvider({ children }) {
   }
 
   async function signIn(credentials, remember) {
-    const result = await loginRequest(credentials);
+    const result = await loginRequest({ ...credentials, remember });
     return completeSignIn(result, remember);
   }
 

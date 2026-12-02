@@ -51,14 +51,33 @@ export function startOAuthLogin(provider) {
   });
 }
 
-export function exchangeOAuthTicket(ticket, totpCode) {
+const DEVICE_ID_KEY = "fahrtenbuch.deviceId";
+
+// Stabile Kennung dieses Browsers: ein Browser bleibt ein Gerät in der Geräteliste,
+// statt bei jedem Login einen neuen Eintrag anzulegen
+function webDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+export function exchangeOAuthTicket(ticket, totpCode, remember = true) {
   return request("/api/v1/auth/oauth/exchange", {
     method: "POST",
     body: JSON.stringify({
       ticket,
       totpCode: totpCode || null,
+      deviceId: webDeviceId(),
       deviceName: "Webbrowser",
       platform: navigator.userAgentData?.platform || navigator.platform || "web",
+      remember,
     }),
   });
 }
@@ -70,7 +89,9 @@ export function login(credentials) {
       email: credentials.email,
       password: credentials.password,
       totpCode: credentials.totpCode || null,
+      deviceId: webDeviceId(),
       deviceName: "Webbrowser",
+      remember: credentials.remember ?? true,
     }),
   });
 }
@@ -105,13 +126,15 @@ export function getPasskeyLoginOptions() {
   });
 }
 
-export function verifyPasskeyLogin(credential) {
+export function verifyPasskeyLogin(credential, remember = true) {
   return request("/api/v1/auth/passkeys/login/verify", {
     method: "POST",
     body: JSON.stringify({
       ...credential,
+      deviceId: webDeviceId(),
       deviceName: "Webbrowser",
       platform: navigator.userAgentData?.platform || navigator.platform || "web",
+      remember,
     }),
   });
 }
