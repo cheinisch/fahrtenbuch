@@ -19,10 +19,8 @@ export function isReportDue(timeZone, now = new Date()) {
 async function recipient(client, userId) {
   const result = await client.query(
     `
-    SELECT u.id, u.email, u.display_name, u.first_name, u.username, u.locale,
-      s.settings ->> 'language' AS language
+    SELECT u.id, u.email, u.display_name, u.first_name, u.username, u.locale
     FROM users u
-    LEFT JOIN user_settings s ON s.user_id = u.id
     WHERE u.id = $1 AND u.deleted_at IS NULL
     `,
     [userId],
@@ -32,7 +30,7 @@ async function recipient(client, userId) {
   return {
     email: row.email,
     name: row.first_name || row.display_name || row.username || "",
-    language: mailLanguage(row.language || row.locale),
+    language: mailLanguage(row.locale),
   };
 }
 

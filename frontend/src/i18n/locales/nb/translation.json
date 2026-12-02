@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Språk",
-      "description": "Overstyrer det globale standardspråket bare for kontoen din.",
-      "label": "Grensesnittspråk",
-      "systemDefault": "Systemstandard",
       "german": "Tysk",
-      "save": "Lagre språk",
-      "saved": "Språk lagret. Endringen tas fullt i bruk etter ny innlasting.",
       "savedShort": "Språk lagret."
     },
     "country": {

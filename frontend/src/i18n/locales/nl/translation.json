@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Taal",
-      "description": "Overschrijft de globale standaardtaal alleen voor je account.",
-      "label": "Interfacetaal",
-      "systemDefault": "Systeemstandaard",
       "german": "Duits",
-      "save": "Taal opslaan",
-      "saved": "Taal opgeslagen. De wijziging wordt na herladen volledig toegepast.",
       "savedShort": "Taal opgeslagen."
     },
     "country": {

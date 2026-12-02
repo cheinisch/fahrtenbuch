@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Langue",
-      "description": "Remplace la langue par défaut globale uniquement pour votre compte.",
-      "label": "Langue de l’interface",
-      "systemDefault": "Valeur par défaut du système",
       "german": "Allemand",
-      "save": "Enregistrer la langue",
-      "saved": "Langue enregistrée. La modification sera entièrement appliquée après rechargement.",
       "savedShort": "Langue enregistrée."
     },
     "country": {

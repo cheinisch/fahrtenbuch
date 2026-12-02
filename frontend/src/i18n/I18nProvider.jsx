@@ -1,19 +1,23 @@
 import { createContext,useContext,useEffect,useMemo,useState } from "react";
 import { dictionaries,setActiveLanguage,translateIn } from "./translate.js";
 import { languageLocale } from "./languages.js";
-import { getPersonalSettings,getPublicLanguageSettings } from "../api/app.js";
+import { getPublicLanguageSettings } from "../api/app.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 
 const I18nContext=createContext(null);
 export function I18nProvider({children}){
- const {accessToken,isAuthenticated}=useAuth();
+ const {accessToken,isAuthenticated,user}=useAuth();
  const [language,setLanguage]=useState("de");
- useEffect(()=>{let active=true;(async()=>{try{
-   const global=await getPublicLanguageSettings(accessToken);
-   let selected=global?.defaultLanguage || "de";
-   if(isAuthenticated&&accessToken){const personal=await getPersonalSettings(accessToken);selected=personal?.settings?.language || selected;}
-   if(active)setLanguage(dictionaries[selected]?selected:"de");
- }catch{if(active)setLanguage("de");}})();return()=>{active=false};},[accessToken,isAuthenticated]);
+ // Angemeldet: Sprache aus dem Profil (users.locale); sonst Standard des Admins
+ const userLocale=isAuthenticated?user?.locale:null;
+ useEffect(()=>{let active=true;(async()=>{
+   if(userLocale){setLanguage(dictionaries[userLocale]?userLocale:"de");return;}
+   try{
+     const global=await getPublicLanguageSettings(accessToken);
+     const selected=global?.defaultLanguage || "de";
+     if(active)setLanguage(dictionaries[selected]?selected:"de");
+   }catch{if(active)setLanguage("de");}
+ })();return()=>{active=false};},[accessToken,userLocale]);
  useEffect(()=>{document.documentElement.lang=language;},[language]);
  setActiveLanguage(language);
  const locale=languageLocale(language);

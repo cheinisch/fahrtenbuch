@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Sprog",
-      "description": "Tilsidesætter det globale standardsprog kun for din konto.",
-      "label": "Grænsefladesprog",
-      "systemDefault": "Systemstandard",
       "german": "Tysk",
-      "save": "Gem sprog",
-      "saved": "Sprog gemt. Ændringen anvendes fuldt ud efter genindlæsning.",
       "savedShort": "Sprog gemt."
     },
     "country": {

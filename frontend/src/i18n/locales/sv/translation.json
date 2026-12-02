@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Språk",
-      "description": "Ersätter det globala standardspråket endast för ditt konto.",
-      "label": "Gränssnittsspråk",
-      "systemDefault": "Systemstandard",
       "german": "Tyska",
-      "save": "Spara språk",
-      "saved": "Språk sparat. Ändringen tillämpas helt efter omladdning.",
       "savedShort": "Språk sparat."
     },
     "country": {

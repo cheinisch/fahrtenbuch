@@ -1242,12 +1242,7 @@
     },
     "language": {
       "title": "Sprache",
-      "description": "Überschreibt die globale Standardsprache nur für dein Benutzerkonto.",
-      "label": "Oberflächensprache",
-      "systemDefault": "Systemstandard",
       "german": "Deutsch",
-      "save": "Sprache speichern",
-      "saved": "Spracheinstellung wurde gespeichert. Die Änderung wird nach dem Neuladen der Oberfläche vollständig angewendet.",
       "savedShort": "Die Sprache wurde gespeichert."
     },
     "country": {

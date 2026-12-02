@@ -161,10 +161,10 @@ function OnboardingFlow({ initial }) {
         const updated = await updateProfile(accessToken, {
           displayName: profile.displayName.trim() || null,
           email: profile.email.trim(),
+          locale: selectedLanguage,
         });
         updateUser({ ...user, ...updated });
         const settings = await updatePersonalSettings(accessToken, {
-          language: selectedLanguage,
           ...(gravatarAllowed ? { gravatarEnabled: gravatar } : {}),
         });
         window.dispatchEvent(new CustomEvent(GRAVATAR_SETTING_EVENT, {

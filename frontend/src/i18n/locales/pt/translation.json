@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Idioma",
-      "description": "Substitui o idioma predefinido global apenas para a sua conta.",
-      "label": "Idioma da interface",
-      "systemDefault": "Predefinição do sistema",
       "german": "Alemão",
-      "save": "Guardar idioma",
-      "saved": "Idioma guardado. A alteração será aplicada por completo após recarregar.",
       "savedShort": "Idioma guardado."
     },
     "country": {

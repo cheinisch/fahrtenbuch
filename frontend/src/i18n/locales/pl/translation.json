@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Język",
-      "description": "Zastępuje globalny język domyślny tylko dla Twojego konta.",
-      "label": "Język interfejsu",
-      "systemDefault": "Domyślne ustawienie systemu",
       "german": "Niemiecki",
-      "save": "Zapisz język",
-      "saved": "Język zapisany. Zmiana zostanie w pełni zastosowana po przeładowaniu.",
       "savedShort": "Język zapisany."
     },
     "country": {

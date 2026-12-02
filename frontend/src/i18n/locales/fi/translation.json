@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Kieli",
-      "description": "Ohittaa yleisen oletuskielen vain tililläsi.",
-      "label": "Käyttöliittymän kieli",
-      "systemDefault": "Järjestelmän oletus",
       "german": "Saksa",
-      "save": "Tallenna kieli",
-      "saved": "Kieli tallennettu. Muutos tulee täysin voimaan uudelleenlatauksen jälkeen.",
       "savedShort": "Kieli tallennettu."
     },
     "country": {

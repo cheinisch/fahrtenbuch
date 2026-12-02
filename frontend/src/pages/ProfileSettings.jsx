@@ -205,7 +205,6 @@ export default function ProfileSettings() {
     setHomeCountry,
   ] = useState("DE");
 
-  const [personalLanguage, setPersonalLanguage] = useState("");
   const [distanceUnit, setDistanceUnit] = useState("km");
   const [dateFormat, setDateFormat] = useState("EU");
   const [timeFormat, setTimeFormat] = useState("24h");
@@ -342,7 +341,6 @@ export default function ProfileSettings() {
           settingsResult.user.themeMode,
       });
 
-      setPersonalLanguage(settingsResult.settings.language || "");
       setDistanceUnit(settingsResult.settings.distanceUnit === "mi" ? "mi" : "km");
       setDateFormat(settingsResult.settings.dateFormat === "US" ? "US" : "EU");
       setTimeFormat(settingsResult.settings.timeFormat === "12h" ? "12h" : "24h");
@@ -810,15 +808,6 @@ export default function ProfileSettings() {
     } finally {
       setSaving("");
     }
-  }
-
-  async function saveLanguage(event) {
-    event.preventDefault(); setSaving("language");
-    try {
-      await updatePersonalSettings(accessToken,{language:personalLanguage || null});
-      showSuccess(t("profile.language.saved"));
-      window.location.reload();
-    } catch(saveError){showError(saveError);} finally{setSaving("");}
   }
 
   async function saveSpeedUnit(event) {
@@ -1363,19 +1352,6 @@ export default function ProfileSettings() {
                 ? t("profile.page.saving")
                 : t("profile.account.save")}
             </button>
-          </div>
-        </Section>
-      </form>
-
-      <form onSubmit={saveLanguage}>
-        <Section id="language" title={t("profile.language.title")} description={t("profile.language.description")}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <label className={labelClass}>{t("profile.language.label")}
-              <select value={personalLanguage} onChange={(e)=>setPersonalLanguage(e.target.value)} className={fieldClass}>
-                <option value="">{t("profile.language.systemDefault")}</option>{LANGUAGES.map((l)=><option key={l.code} value={l.code}>{l.name}</option>)}
-              </select>
-            </label>
-            <button disabled={saving==="language"} className="rounded-lg bg-fb-accent px-4 py-2.5 text-sm font-semibold text-fb-accent-text disabled:opacity-50">{t("profile.language.save")}</button>
           </div>
         </Section>
       </form>

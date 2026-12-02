@@ -1241,12 +1241,7 @@
     },
     "language": {
       "title": "Language",
-      "description": "Overrides the global default language for your account only.",
-      "label": "Interface language",
-      "systemDefault": "System default",
       "german": "German",
-      "save": "Save language",
-      "saved": "Language saved. The change will be fully applied after reloading.",
       "savedShort": "Language saved."
     },
     "country": {

@@ -14,7 +14,6 @@ import {
   getAdminSettings,
   getAdminSetup,
   updateAdminSettings,
-  updatePersonalSettings,
   updateProfile,
 } from "../api/app.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
@@ -95,7 +94,7 @@ export default function SetupWizard() {
       case "welcome":
         // Erste Wahl gilt für den Server und das eigene Konto
         await updateAdminSettings(accessToken, { defaultLanguage: selectedLanguage });
-        await updatePersonalSettings(accessToken, { language: selectedLanguage });
+        updateUser({ ...user, ...(await updateProfile(accessToken, { locale: selectedLanguage })) });
         break;
       case "account": {
         const problem = validatePasswords(passwords, passwordRequired, t);
