@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Gedeeld",
     "financing": "Financiering",
+    "fuelType": "Brandstof",
     "activeShares": "Actieve delingen",
     "acquisition": {
       "owned": "Eigendom",
@@ -613,6 +614,16 @@
     "color": "Kleur",
     "bluetooth": "Bluetooth-MAC",
     "acquisition": "Wijze van aanschaf",
+    "fuelType": "Brandstofsoort",
+    "fuelTypeNone": "Niet ingesteld",
+    "fuelTypes": {
+      "petrol": "Benzine",
+      "diesel": "Diesel",
+      "electric": "Elektrisch",
+      "pluginHybrid": "Plug-in hybride",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Brandstof van de verbrandingsmotor",
     "contractHint": "Contractgegevens zijn optioneel. Als looptijd en kilometerlimiet zijn opgegeven, kunnen de statistieken de kilometerstand voorspellen.",
     "contractStart": "Contractbegin",
     "contractEnd": "Contracteinde",
@@ -800,6 +811,9 @@
       "cleaning": "Verzorging / wasstraat",
       "other": "Overig"
     },
+    "battery": "Accu",
+    "batteryStart": "Accustand vooraf",
+    "batteryEnd": "Accustand achteraf",
     "fuelTypes": {
       "petrol": "Benzine",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Het item kon niet worden opgeslagen.",
       "fullTankHint": "Alleen volle tankbeurten ronden een verbruiksmeting af.",
       "usePeriod": "Beslaat een periode",
-      "periodHint": "bijv. verzekering voor 12 maanden – naar rato verdeeld in het jaaroverzicht."
+      "periodHint": "bijv. verzekering voor 12 maanden – naar rato verdeeld in het jaaroverzicht.",
+      "batteryHint": "Laadniveau volgens het voertuigdisplay in procenten. Optioneel.",
+      "batteryOrder": "De accustand na het laden mag niet lager zijn dan ervoor."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Gravatar-profielfoto’s toestaan",
     "gravatarHint": "Er wordt een hash van het e-mailadres naar gravatar.com gestuurd. Gebruikers kunnen het daarnaast in hun profiel uitschakelen.",
     "gravatarFromEnv": "Momenteel overgenomen uit .env (GRAVATAR_ENABLED) – bij opslaan wordt de waarde in de database bewaard.",
+    "expenses": "Kostenregistratie inschakelen",
+    "expensesHint": "Schakelt brandstof- en voertuigkosten in voor de hele instantie. Het menu-item Kosten verschijnt alleen in web en app als dit is ingeschakeld.",
     "tabUsers": "Gebruikersbeheer",
     "tabGeocoding": "Geocoding",
     "tabAi": "AI",

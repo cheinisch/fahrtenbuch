@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Jaettu",
     "financing": "Rahoitus",
+    "fuelType": "Polttoaine",
     "activeShares": "Aktiiviset jaot",
     "acquisition": {
       "owned": "Oma",
@@ -613,6 +614,16 @@
     "color": "Väri",
     "bluetooth": "Bluetooth-MAC",
     "acquisition": "Hankintatapa",
+    "fuelType": "Polttoainetyyppi",
+    "fuelTypeNone": "Ei määritetty",
+    "fuelTypes": {
+      "petrol": "Bensiini",
+      "diesel": "Diesel",
+      "electric": "Sähkö",
+      "pluginHybrid": "Ladattava hybridi",
+      "gas": "Kaasu"
+    },
+    "secondaryFuelType": "Polttomoottorin polttoaine",
     "contractHint": "Sopimustiedot ovat valinnaisia. Jos kesto ja kilometriraja on annettu, tilastot voivat ennustaa ajomäärän.",
     "contractStart": "Sopimuksen alku",
     "contractEnd": "Sopimuksen loppu",
@@ -800,6 +811,9 @@
       "cleaning": "Hoito / autopesu",
       "other": "Muu"
     },
+    "battery": "Akku",
+    "batteryStart": "Akun varaus ennen",
+    "batteryEnd": "Akun varaus jälkeen",
     "fuelTypes": {
       "petrol": "Bensiini",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Merkintää ei voitu tallentaa.",
       "fullTankHint": "Vain täydet tankkaukset päättävät kulutusmittauksen.",
       "usePeriod": "Kattaa jakson",
-      "periodHint": "esim. 12 kuukauden vakuutus – jaetaan suhteessa vuosiyhteenvedossa."
+      "periodHint": "esim. 12 kuukauden vakuutus – jaetaan suhteessa vuosiyhteenvedossa.",
+      "batteryHint": "Lataustaso ajoneuvon näytön mukaan prosentteina. Valinnainen.",
+      "batteryOrder": "Akun varauksen latauksen jälkeen ei saa olla pienempi kuin ennen latausta."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Salli Gravatar-profiilikuvat",
     "gravatarHint": "Sähköpostiosoitteen tiiviste lähetetään osoitteeseen gravatar.com. Käyttäjät voivat lisäksi poistaa sen käytöstä profiilissaan.",
     "gravatarFromEnv": "Otetaan tällä hetkellä .env-tiedostosta (GRAVATAR_ENABLED) – tallentaminen tallentaa arvon tietokantaan.",
+    "expenses": "Ota kulujen seuranta käyttöön",
+    "expensesHint": "Ottaa polttoaine- ja ajoneuvokulut käyttöön koko instanssissa. Kulut-valikkokohta näkyy verkossa ja sovelluksessa vain, kun tämä on käytössä.",
     "tabUsers": "Käyttäjähallinta",
     "tabGeocoding": "Geokoodaus",
     "tabAi": "Tekoäly",

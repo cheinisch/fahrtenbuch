@@ -550,6 +550,31 @@ export default function Settings() {
                   </label>
                 </div>
 
+                {/* Nur anbieten, wenn der Server-Build die Kostenerfassung enthält (dev-Image / FEATURE_EXPENSES) */}
+                {settings.expensesAvailable && (
+                  <div className="block text-sm font-medium sm:col-span-2 xl:col-span-3">
+                    <label className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={settings.expensesEnabled === true}
+                        onChange={(event) =>
+                          setSettings((current) => ({
+                            ...current,
+                            expensesEnabled: event.target.checked,
+                          }))
+                        }
+                        className="mt-0.5 size-4 accent-fb-accent"
+                      />
+                      <span>
+                        {t("admin.expenses")}
+                        <span className="mt-1 block text-xs font-normal text-fb-muted">
+                          {t("admin.expensesHint")}
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                )}
+
                 {settings.mapDefaults.provider === "protomaps" && (
                   <>
                     <label className="block text-sm font-medium sm:col-span-2">

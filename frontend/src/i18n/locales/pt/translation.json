@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Partilhado",
     "financing": "Financiamento",
+    "fuelType": "Combustível",
     "activeShares": "Partilhas ativas",
     "acquisition": {
       "owned": "Próprio",
@@ -613,6 +614,16 @@
     "color": "Cor",
     "bluetooth": "MAC Bluetooth",
     "acquisition": "Tipo de aquisição",
+    "fuelType": "Tipo de combustível",
+    "fuelTypeNone": "Não definido",
+    "fuelTypes": {
+      "petrol": "Gasolina",
+      "diesel": "Diesel",
+      "electric": "Elétrico",
+      "pluginHybrid": "Híbrido plug-in",
+      "gas": "Gás"
+    },
+    "secondaryFuelType": "Combustível do motor de combustão",
     "contractHint": "Os dados do contrato são opcionais. Se a duração e o limite de quilometragem forem indicados, as estatísticas podem prever a quilometragem.",
     "contractStart": "Início do contrato",
     "contractEnd": "Fim do contrato",
@@ -800,6 +811,9 @@
       "cleaning": "Cuidados / lavagem",
       "other": "Outra"
     },
+    "battery": "Bateria",
+    "batteryStart": "Bateria antes",
+    "batteryEnd": "Bateria depois",
     "fuelTypes": {
       "petrol": "Gasolina",
       "diesel": "Gasóleo",
@@ -833,7 +847,9 @@
       "saveFailed": "Não foi possível guardar a entrada.",
       "fullTankHint": "Só os depósitos cheios concluem uma medição de consumo.",
       "usePeriod": "Cobre um período",
-      "periodHint": "p. ex. seguro de 12 meses – repartido proporcionalmente no resumo anual."
+      "periodHint": "p. ex. seguro de 12 meses – repartido proporcionalmente no resumo anual.",
+      "batteryHint": "Nível de carga indicado pelo veículo, em percentagem. Opcional.",
+      "batteryOrder": "O nível da bateria após o carregamento não pode ser inferior ao anterior."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Permitir imagens de perfil Gravatar",
     "gravatarHint": "É enviado para gravatar.com um hash do endereço de e-mail. Os utilizadores podem ainda desativá-lo no perfil.",
     "gravatarFromEnv": "Atualmente obtido de .env (GRAVATAR_ENABLED) – ao guardar, o valor fica na base de dados.",
+    "expenses": "Ativar o registo de despesas",
+    "expensesHint": "Ativa as despesas de combustível e de veículo para toda a instância. O item de menu Despesas só aparece na web e na app quando esta opção está ativa.",
     "tabUsers": "Gestão de utilizadores",
     "tabGeocoding": "Geocodificação",
     "tabAi": "IA",

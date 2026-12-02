@@ -1379,7 +1379,7 @@ paths:
       tags: [Expenses]
       summary: List vehicle expenses
       description: >-
-        Nur verfügbar, wenn features.expenses in /config/services true ist (sonst 404 FEATURE_DISABLED).
+        Nur verfügbar, wenn features.expenses in /config/services true ist (Build enthält die Funktion und der Administrator hat sie eingeschaltet, siehe GET /config/expenses); sonst 404 FEATURE_DISABLED.
         Tank-/Ladevorgänge und sonstige Fahrzeugkosten des angemeldeten Benutzers (nur eigene Fahrzeuge),
         neueste zuerst.
       parameters:
@@ -1680,6 +1680,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ServiceConfiguration' }
+
+  /config/expenses:
+    get:
+      tags: [Services]
+      summary: Is the cost tracking (expenses) feature active?
+      description: |
+        Clients fragen hier ab, ob der Menüpunkt „Kosten“ angezeigt werden darf.
+        `enabled` ist nur true, wenn die Funktion im Server-Build enthalten ist
+        (`available`: :dev-Image oder `FEATURE_EXPENSES`) **und** der Administrator sie in den
+        Systemeinstellungen eingeschaltet hat (`adminEnabled`, `PATCH /admin/settings` mit
+        `expensesEnabled`; Standard: aus). Ist `enabled` false, antworten alle `/expenses`-Endpunkte
+        mit 404 `FEATURE_DISABLED`. Ältere Server kennen den Endpunkt nicht (404): dann
+        `features.expenses` aus `GET /config/services` verwenden.
+      responses:
+        '200':
+          description: Status der Kostenerfassung
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [available, adminEnabled, enabled]
+                properties:
+                  available: { type: boolean, description: In diesem Server-Build enthalten }
+                  adminEnabled: { type: boolean, description: Vom Administrator eingeschaltet }
+                  enabled: { type: boolean, description: available und adminEnabled }
+        '401':
+          description: Authentication required
 
   /geocoding/search:
     get:
@@ -2418,6 +2445,9 @@ paths:
     get:
       tags: [Admin]
       summary: Get administrative settings
+      description: |
+        Enthält u. a. `gravatarEnabled`, `expensesAvailable` (Kostenerfassung im Build enthalten)
+        und `expensesEnabled` (vom Administrator eingeschaltet).
       responses:
         '200':
           description: Successful response
@@ -2428,6 +2458,10 @@ paths:
     patch:
       tags: [Admin]
       summary: Update administrative settings
+      description: |
+        Unter anderem `gravatarEnabled` und `expensesEnabled` (boolean) – schaltet die
+        Kostenerfassung für die ganze Instanz ein oder aus. Wirkt nur, wenn der Build sie enthält
+        (`expensesAvailable`); nicht mitgeschickte Felder bleiben unverändert.
       responses:
         '200':
           description: Successful response
@@ -3466,6 +3500,14 @@ components:
         color: { type: [string, 'null'] }
         notes: { type: [string, 'null'] }
         bluetoothMac: { type: [string, 'null'] }
+        fuelType:
+          type: [string, 'null']
+          enum: [petrol, diesel, electric, plugin_hybrid, gas, null]
+          description: Fuel / drive type of the vehicle. null = not set.
+        secondaryFuelType:
+          type: [string, 'null']
+          enum: [petrol, diesel, gas, null]
+          description: Only for fuelType plugin_hybrid - fuel of the combustion engine (the electric part is implied). Always null for other drive types.
         businessReimbursementRateEur:
           type: [number, 'null']
           minimum: 0
@@ -3486,6 +3528,14 @@ components:
         bluetoothMac:
           type: [string, 'null']
           pattern: '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$'
+        fuelType:
+          type: [string, 'null']
+          enum: [petrol, diesel, electric, plugin_hybrid, gas, null]
+          description: Fuel / drive type; null removes it. Omitted on update = unchanged.
+        secondaryFuelType:
+          type: [string, 'null']
+          enum: [petrol, diesel, gas, null]
+          description: Only valid together with fuelType plugin_hybrid (otherwise 400); null removes it. Omitted on update = unchanged. Dropped automatically when the drive type changes away from plugin_hybrid.
         businessReimbursementRateEur:
           type: [number, 'null']
           minimum: 0
@@ -4074,6 +4124,8 @@ components:
         quantityUnit: { type: [string, 'null'], enum: [l, kwh, kg, null], description: Standard l (fuel) bzw. kwh (charging) }
         fuelType: { type: [string, 'null'], enum: [petrol, diesel, lpg, cng, electric, hydrogen, other, null] }
         fullTank: { type: boolean, default: false }
+        batteryStartPercent: { type: [number, 'null'], minimum: 0, maximum: 100, description: Akkustand in Prozent vor dem Laden (nur category charging; bei anderen Kategorien verworfen) }
+        batteryEndPercent: { type: [number, 'null'], minimum: 0, maximum: 100, description: Akkustand in Prozent nach dem Laden; nicht kleiner als batteryStartPercent }
         periodStart: { type: [string, 'null'], format: date }
         periodEnd: { type: [string, 'null'], format: date }
         tripId: { type: [string, 'null'], format: uuid }
@@ -4096,6 +4148,8 @@ components:
         pricePerUnit: { type: [number, 'null'] }
         fuelType: { type: [string, 'null'] }
         fullTank: { type: boolean }
+        batteryStartPercent: { type: [number, 'null'] }
+        batteryEndPercent: { type: [number, 'null'] }
         periodStart: { type: [string, 'null'], format: date }
         periodEnd: { type: [string, 'null'], format: date }
         tripId: { type: [string, 'null'], format: uuid }

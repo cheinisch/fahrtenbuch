@@ -16,6 +16,26 @@ export const OTHER_CATEGORIES = [
 ];
 const FUEL_TYPES = ["petrol", "diesel", "lpg", "cng", "hydrogen", "other"];
 
+// Was ein Fahrzeug je nach Antriebsart erfassen kann (Fahrzeugfeld fuelType):
+// Elektro nur Laden, Plug-in-Hybrid Tanken und Laden, Verbrenner nur Tanken.
+// Ohne festgelegte Antriebsart bleibt alles auswählbar.
+function energyCategoriesFor(fuelType) {
+  if (fuelType === "electric") return ["charging"];
+  if (["petrol", "diesel", "gas"].includes(fuelType)) return ["fuel"];
+  return ENERGY_CATEGORIES;
+}
+
+// Kraftstoffsorten beim Tanken; Gas umfasst Autogas (LPG) und Erdgas (CNG).
+// Plug-in-Hybride: der Verbrenner ist am Fahrzeug festgelegt (secondaryFuelType), sonst alle Sorten.
+function fuelTypesFor(vehicle) {
+  const fuelType = vehicle?.fuelType;
+  const byDrive = { petrol: ["petrol"], diesel: ["diesel"], gas: ["lpg", "cng"] };
+  if (fuelType === "plugin_hybrid") {
+    return byDrive[vehicle.secondaryFuelType] || ["petrol", "diesel", "lpg", "cng"];
+  }
+  return byDrive[fuelType] || FUEL_TYPES;
+}
+
 const fieldClass =
   "mt-2 block w-full rounded-lg border border-fb-border bg-fb-surface px-3 py-2.5 text-sm text-fb-text outline-none transition focus:border-fb-accent focus:ring-2 focus:ring-fb-accent-soft";
 
@@ -38,6 +58,8 @@ function initialState(expense, mode, vehicleId) {
     quantityUnit: expense?.quantityUnit || "l",
     fuelType: expense?.fuelType && expense.fuelType !== "electric" ? expense.fuelType : "",
     fullTank: expense ? Boolean(expense.fullTank) : true,
+    batteryStartPercent: expense?.batteryStartPercent ?? "",
+    batteryEndPercent: expense?.batteryEndPercent ?? "",
     usePeriod: Boolean(expense?.periodStart),
     periodStart: expense?.periodStart || "",
     periodEnd: expense?.periodEnd || "",
@@ -68,6 +90,16 @@ export default function ExpenseEditorModal({
   }, [open, expense, mode, defaultVehicleId]);
 
   const isEnergy = ENERGY_CATEGORIES.includes(form.category);
+  const selectedVehicle = vehicles.find((vehicle) => vehicle.id === form.vehicleId);
+  const vehicleFuelType = selectedVehicle?.fuelType || "";
+  // Beim Bearbeiten bleibt die gespeicherte Kategorie auswählbar, auch wenn sie nicht mehr zur Antriebsart passt
+  const energyCategories = energyCategoriesFor(vehicleFuelType).includes(form.category)
+    ? energyCategoriesFor(vehicleFuelType)
+    : [...energyCategoriesFor(vehicleFuelType), form.category];
+  const fuelTypeOptions = fuelTypesFor(selectedVehicle);
+  // Akkustand gibt es bei Elektro und Plug-in-Hybrid, beim Bearbeiten auch wenn schon Werte gespeichert sind
+  const showBattery = form.category === "charging"
+    && (["electric", "plugin_hybrid"].includes(vehicleFuelType) || form.batteryStartPercent !== "" || form.batteryEndPercent !== "");
   const unit = form.category === "charging" ? "kwh" : form.quantityUnit;
   const pricePerUnit = Number(form.amount) > 0 && Number(form.quantity) > 0
     ? Number(form.amount) / Number(form.quantity)
@@ -75,6 +107,23 @@ export default function ExpenseEditorModal({
 
   function update(name, value) {
     setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  // Fahrzeugwechsel: Energie-Kategorie und Kraftstoffsorte an die Antriebsart anpassen
+  function changeVehicle(vehicleId) {
+    const vehicle = vehicles.find((entry) => entry.id === vehicleId);
+    const fuelType = vehicle?.fuelType || "";
+    setForm((current) => {
+      const next = { ...current, vehicleId };
+      if (ENERGY_CATEGORIES.includes(current.category)) {
+        const allowed = energyCategoriesFor(fuelType);
+        if (!allowed.includes(current.category)) next.category = allowed[0];
+      }
+      const fuelOptions = fuelTypesFor(vehicle);
+      if (next.fuelType && !fuelOptions.includes(next.fuelType)) next.fuelType = "";
+      if (!next.fuelType && fuelOptions.length === 1) next.fuelType = fuelOptions[0];
+      return next;
+    });
   }
 
   async function submit(event) {
@@ -87,6 +136,11 @@ export default function ExpenseEditorModal({
     }
     if (form.amount === "" || Number(form.amount) < 0) {
       setError(t("expenses.editor.amountRequired"));
+      return;
+    }
+    if (showBattery && form.batteryStartPercent !== "" && form.batteryEndPercent !== ""
+      && Number(form.batteryEndPercent) < Number(form.batteryStartPercent)) {
+      setError(t("expenses.editor.batteryOrder"));
       return;
     }
     if (!isEnergy && form.usePeriod) {
@@ -117,6 +171,10 @@ export default function ExpenseEditorModal({
       payload.quantityUnit = payload.quantity == null ? null : unit;
       payload.fuelType = form.category === "charging" ? "electric" : form.fuelType || null;
       payload.fullTank = form.fullTank;
+      if (form.category === "charging") {
+        payload.batteryStartPercent = showBattery && form.batteryStartPercent !== "" ? Number(form.batteryStartPercent) : null;
+        payload.batteryEndPercent = showBattery && form.batteryEndPercent !== "" ? Number(form.batteryEndPercent) : null;
+      }
     }
 
     try {
@@ -155,14 +213,14 @@ export default function ExpenseEditorModal({
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="text-sm font-medium">{t("expenses.vehicle")}
-                    <select value={form.vehicleId} onChange={(e) => update("vehicleId", e.target.value)} required className={fieldClass}>
+                    <select value={form.vehicleId} onChange={(e) => changeVehicle(e.target.value)} required className={fieldClass}>
                       <option value="" disabled>{t("expenses.editor.chooseVehicle")}</option>
                       {vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name}{vehicle.licensePlate ? ` (${vehicle.licensePlate})` : ""}</option>)}
                     </select>
                   </label>
                   <label className="text-sm font-medium">{t("expenses.category")}
                     <select value={form.category} onChange={(e) => update("category", e.target.value)} className={fieldClass}>
-                      {(isEnergy ? ENERGY_CATEGORIES : OTHER_CATEGORIES).map((category) => (
+                      {(isEnergy ? energyCategories : OTHER_CATEGORIES).map((category) => (
                         <option key={category} value={category}>{t(`expenses.categories.${category}`)}</option>
                       ))}
                     </select>
@@ -203,11 +261,30 @@ export default function ExpenseEditorModal({
                         <label className="text-sm font-medium">{t("expenses.fuelType")}
                           <select value={form.fuelType} onChange={(e) => update("fuelType", e.target.value)} className={fieldClass}>
                             <option value="">–</option>
-                            {FUEL_TYPES.map((type) => <option key={type} value={type}>{t(`expenses.fuelTypes.${type}`)}</option>)}
+                            {fuelTypeOptions.map((type) => <option key={type} value={type}>{t(`expenses.fuelTypes.${type}`)}</option>)}
                           </select>
                         </label>
                       ) : <div />}
                     </div>
+                    {showBattery && (
+                      <div className="mt-4">
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          <label className="text-sm font-medium">{t("expenses.batteryStart")}
+                            <div className="mt-2 flex">
+                              <input type="number" min="0" max="100" step="1" inputMode="decimal" value={form.batteryStartPercent} onChange={(e) => update("batteryStartPercent", e.target.value)} className="block w-full min-w-0 rounded-l-lg border border-fb-border bg-fb-main px-3 py-2.5 text-sm text-fb-text outline-none focus:border-fb-accent" />
+                              <span className="flex items-center rounded-r-lg border border-l-0 border-fb-border px-3 text-sm text-fb-muted">%</span>
+                            </div>
+                          </label>
+                          <label className="text-sm font-medium">{t("expenses.batteryEnd")}
+                            <div className="mt-2 flex">
+                              <input type="number" min="0" max="100" step="1" inputMode="decimal" value={form.batteryEndPercent} onChange={(e) => update("batteryEndPercent", e.target.value)} className="block w-full min-w-0 rounded-l-lg border border-fb-border bg-fb-main px-3 py-2.5 text-sm text-fb-text outline-none focus:border-fb-accent" />
+                              <span className="flex items-center rounded-r-lg border border-l-0 border-fb-border px-3 text-sm text-fb-muted">%</span>
+                            </div>
+                          </label>
+                        </div>
+                        <p className="mt-2 text-xs text-fb-muted">{t("expenses.editor.batteryHint")}</p>
+                      </div>
+                    )}
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                       <label className="flex items-center gap-3 text-sm">
                         <input type="checkbox" checked={form.fullTank} onChange={(e) => update("fullTank", e.target.checked)} className="size-4 accent-[var(--color-accent)]" />

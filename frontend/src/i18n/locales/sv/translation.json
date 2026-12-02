@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Delad",
     "financing": "Finansiering",
+    "fuelType": "Bränsle",
     "activeShares": "Aktiva delningar",
     "acquisition": {
       "owned": "Ägd",
@@ -613,6 +614,16 @@
     "color": "Färg",
     "bluetooth": "Bluetooth-MAC",
     "acquisition": "Anskaffningstyp",
+    "fuelType": "Bränsletyp",
+    "fuelTypeNone": "Inte angiven",
+    "fuelTypes": {
+      "petrol": "Bensin",
+      "diesel": "Diesel",
+      "electric": "El",
+      "pluginHybrid": "Laddhybrid",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Förbränningsmotorns bränsle",
     "contractHint": "Avtalsdata är valfria. Om löptid och körsträckegräns anges kan statistiken prognostisera körsträckan.",
     "contractStart": "Avtalsstart",
     "contractEnd": "Avtalsslut",
@@ -800,6 +811,9 @@
       "cleaning": "Skötsel / biltvätt",
       "other": "Övrigt"
     },
+    "battery": "Batteri",
+    "batteryStart": "Batteri före",
+    "batteryEnd": "Batteri efter",
     "fuelTypes": {
       "petrol": "Bensin",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Posten kunde inte sparas.",
       "fullTankHint": "Endast fulltankningar avslutar en förbrukningsmätning.",
       "usePeriod": "Täcker en period",
-      "periodHint": "t.ex. försäkring för 12 månader – fördelas proportionellt i årssammanställningen."
+      "periodHint": "t.ex. försäkring för 12 månader – fördelas proportionellt i årssammanställningen.",
+      "batteryHint": "Laddnivå enligt fordonets display i procent. Valfritt.",
+      "batteryOrder": "Batterinivån efter laddning får inte vara lägre än före."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Tillåt Gravatar-profilbilder",
     "gravatarHint": "En hash av e-postadressen skickas till gravatar.com. Användare kan dessutom stänga av det i sin profil.",
     "gravatarFromEnv": "Hämtas för närvarande från .env (GRAVATAR_ENABLED) – när du sparar lagras värdet i databasen.",
+    "expenses": "Aktivera utgiftsregistrering",
+    "expensesHint": "Aktiverar bränsle- och fordonsutgifter för hela instansen. Menyalternativet Utgifter visas bara i webben och appen när detta är aktiverat.",
     "tabUsers": "Användarhantering",
     "tabGeocoding": "Geokodning",
     "tabAi": "AI",

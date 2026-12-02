@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Condiviso",
     "financing": "Finanziamento",
+    "fuelType": "Carburante",
     "activeShares": "Condivisioni attive",
     "acquisition": {
       "owned": "Di proprietà",
@@ -613,6 +614,16 @@
     "color": "Colore",
     "bluetooth": "MAC Bluetooth",
     "acquisition": "Tipo di acquisizione",
+    "fuelType": "Tipo di carburante",
+    "fuelTypeNone": "Non impostato",
+    "fuelTypes": {
+      "petrol": "Benzina",
+      "diesel": "Diesel",
+      "electric": "Elettrico",
+      "pluginHybrid": "Ibrida plug-in",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Carburante del motore termico",
     "contractHint": "I dati del contratto sono facoltativi. Se durata e limite chilometrico sono indicati, le statistiche possono prevedere i chilometri.",
     "contractStart": "Inizio contratto",
     "contractEnd": "Fine contratto",
@@ -800,6 +811,9 @@
       "cleaning": "Cura / autolavaggio",
       "other": "Altro"
     },
+    "battery": "Batteria",
+    "batteryStart": "Batteria prima",
+    "batteryEnd": "Batteria dopo",
     "fuelTypes": {
       "petrol": "Benzina",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Impossibile salvare la voce.",
       "fullTankHint": "Solo i pieni completi chiudono una misurazione del consumo.",
       "usePeriod": "Copre un periodo",
-      "periodHint": "ad es. assicurazione per 12 mesi – ripartita pro rata nel riepilogo annuale."
+      "periodHint": "ad es. assicurazione per 12 mesi – ripartita pro rata nel riepilogo annuale.",
+      "batteryHint": "Livello di carica indicato dal veicolo, in percentuale. Facoltativo.",
+      "batteryOrder": "Il livello della batteria dopo la ricarica non può essere inferiore a quello precedente."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Consenti immagini del profilo Gravatar",
     "gravatarHint": "A gravatar.com viene inviato un hash dell’indirizzo e-mail. Gli utenti possono inoltre disattivarlo nel profilo.",
     "gravatarFromEnv": "Attualmente preso da .env (GRAVATAR_ENABLED) – salvando, il valore viene memorizzato nel database.",
+    "expenses": "Attiva la registrazione delle spese",
+    "expensesHint": "Attiva le spese di carburante e del veicolo per l’intera istanza. La voce di menu Spese compare nel web e nell’app solo se è attiva.",
     "tabUsers": "Gestione utenti",
     "tabGeocoding": "Geocodifica",
     "tabAi": "IA",

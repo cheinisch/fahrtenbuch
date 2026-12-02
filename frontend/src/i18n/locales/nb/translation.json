@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Delt",
     "financing": "Finansiering",
+    "fuelType": "Drivstoff",
     "activeShares": "Aktive delinger",
     "acquisition": {
       "owned": "Eid",
@@ -613,6 +614,16 @@
     "color": "Farge",
     "bluetooth": "Bluetooth-MAC",
     "acquisition": "Anskaffelsestype",
+    "fuelType": "Drivstofftype",
+    "fuelTypeNone": "Ikke angitt",
+    "fuelTypes": {
+      "petrol": "Bensin",
+      "diesel": "Diesel",
+      "electric": "Elektrisk",
+      "pluginHybrid": "Ladbar hybrid",
+      "gas": "Gass"
+    },
+    "secondaryFuelType": "Drivstoff for forbrenningsmotoren",
     "contractHint": "Avtaledata er valgfritt. Hvis løpetid og kilometergrense er angitt, kan statistikken anslå kjørelengden.",
     "contractStart": "Avtalestart",
     "contractEnd": "Avtaleslutt",
@@ -800,6 +811,9 @@
       "cleaning": "Pleie / bilvask",
       "other": "Annet"
     },
+    "battery": "Batteri",
+    "batteryStart": "Batteri før",
+    "batteryEnd": "Batteri etter",
     "fuelTypes": {
       "petrol": "Bensin",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Oppføringen kunne ikke lagres.",
       "fullTankHint": "Bare fulle tankinger avslutter en forbruksmåling.",
       "usePeriod": "Dekker en periode",
-      "periodHint": "f.eks. forsikring for 12 måneder – fordeles forholdsmessig i årsoversikten."
+      "periodHint": "f.eks. forsikring for 12 måneder – fordeles forholdsmessig i årsoversikten.",
+      "batteryHint": "Ladenivå ifølge kjøretøyets display i prosent. Valgfritt.",
+      "batteryOrder": "Batterinivået etter lading kan ikke være lavere enn før."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Tillat Gravatar-profilbilder",
     "gravatarHint": "En hash av e-postadressen sendes til gravatar.com. Brukere kan i tillegg slå det av i profilen.",
     "gravatarFromEnv": "Hentes for øyeblikket fra .env (GRAVATAR_ENABLED) – ved lagring lagres verdien i databasen.",
+    "expenses": "Aktiver utgiftsregistrering",
+    "expensesHint": "Slår på drivstoff- og kjøretøyutgifter for hele instansen. Menyvalget Utgifter vises bare i web og app når dette er aktivert.",
     "tabUsers": "Brukeradministrasjon",
     "tabGeocoding": "Geokoding",
     "tabAi": "KI",

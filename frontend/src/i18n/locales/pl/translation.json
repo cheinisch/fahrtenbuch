@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Udostępniony",
     "financing": "Finansowanie",
+    "fuelType": "Paliwo",
     "activeShares": "Aktywne udostępnienia",
     "acquisition": {
       "owned": "Własność",
@@ -613,6 +614,16 @@
     "color": "Kolor",
     "bluetooth": "MAC Bluetooth",
     "acquisition": "Sposób nabycia",
+    "fuelType": "Rodzaj paliwa",
+    "fuelTypeNone": "Nie ustawiono",
+    "fuelTypes": {
+      "petrol": "Benzyna",
+      "diesel": "Diesel",
+      "electric": "Elektryczny",
+      "pluginHybrid": "Hybryda plug-in",
+      "gas": "Gaz"
+    },
+    "secondaryFuelType": "Paliwo silnika spalinowego",
     "contractHint": "Dane umowy są opcjonalne. Jeśli podano okres i limit przebiegu, statystyki mogą prognozować przebieg.",
     "contractStart": "Początek umowy",
     "contractEnd": "Koniec umowy",
@@ -800,6 +811,9 @@
       "cleaning": "Pielęgnacja / myjnia",
       "other": "Inne"
     },
+    "battery": "Akumulator",
+    "batteryStart": "Poziom akumulatora przed",
+    "batteryEnd": "Poziom akumulatora po",
     "fuelTypes": {
       "petrol": "Benzyna",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Nie udało się zapisać wpisu.",
       "fullTankHint": "Tylko pełne tankowania kończą pomiar zużycia.",
       "usePeriod": "Obejmuje okres",
-      "periodHint": "np. ubezpieczenie na 12 miesięcy – rozkładane proporcjonalnie w podsumowaniu rocznym."
+      "periodHint": "np. ubezpieczenie na 12 miesięcy – rozkładane proporcjonalnie w podsumowaniu rocznym.",
+      "batteryHint": "Poziom naładowania wg wyświetlacza pojazdu w procentach. Opcjonalnie.",
+      "batteryOrder": "Poziom akumulatora po naładowaniu nie może być niższy niż przed."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Zezwalaj na zdjęcia profilowe Gravatar",
     "gravatarHint": "Do gravatar.com wysyłany jest skrót adresu e-mail. Użytkownicy mogą dodatkowo wyłączyć to w profilu.",
     "gravatarFromEnv": "Obecnie pobierane z .env (GRAVATAR_ENABLED) – zapisanie przenosi wartość do bazy danych.",
+    "expenses": "Włącz rejestrowanie wydatków",
+    "expensesHint": "Włącza koszty paliwa i pojazdu dla całej instancji. Pozycja menu Wydatki pojawia się w wersji webowej i aplikacji tylko wtedy, gdy ta opcja jest włączona.",
     "tabUsers": "Zarządzanie użytkownikami",
     "tabGeocoding": "Geokodowanie",
     "tabAi": "AI",

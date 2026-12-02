@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Compartido",
     "financing": "Financiación",
+    "fuelType": "Combustible",
     "activeShares": "Uso compartido activo",
     "acquisition": {
       "owned": "En propiedad",
@@ -613,6 +614,16 @@
     "color": "Color",
     "bluetooth": "MAC de Bluetooth",
     "acquisition": "Tipo de adquisición",
+    "fuelType": "Tipo de combustible",
+    "fuelTypeNone": "No definido",
+    "fuelTypes": {
+      "petrol": "Gasolina",
+      "diesel": "Diésel",
+      "electric": "Eléctrico",
+      "pluginHybrid": "Híbrido enchufable",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Combustible del motor de combustión",
     "contractHint": "Los datos del contrato son opcionales. Si se indican duración y límite de kilometraje, las estadísticas pueden prever el kilometraje.",
     "contractStart": "Inicio del contrato",
     "contractEnd": "Fin del contrato",
@@ -800,6 +811,9 @@
       "cleaning": "Cuidado / lavado",
       "other": "Otro"
     },
+    "battery": "Batería",
+    "batteryStart": "Batería antes",
+    "batteryEnd": "Batería después",
     "fuelTypes": {
       "petrol": "Gasolina",
       "diesel": "Diésel",
@@ -833,7 +847,9 @@
       "saveFailed": "No se ha podido guardar la entrada.",
       "fullTankHint": "Solo los repostajes completos cierran una medición de consumo.",
       "usePeriod": "Cubre un periodo",
-      "periodHint": "p. ej. seguro de 12 meses – repartido proporcionalmente en el resumen anual."
+      "periodHint": "p. ej. seguro de 12 meses – repartido proporcionalmente en el resumen anual.",
+      "batteryHint": "Nivel de carga según el indicador del vehículo, en porcentaje. Opcional.",
+      "batteryOrder": "El nivel de batería después de cargar no puede ser inferior al de antes."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Permitir fotos de perfil de Gravatar",
     "gravatarHint": "Se envía a gravatar.com un hash de la dirección de correo. Los usuarios pueden además desactivarlo en su perfil.",
     "gravatarFromEnv": "Actualmente tomado de .env (GRAVATAR_ENABLED) – al guardar, el valor se almacena en la base de datos.",
+    "expenses": "Activar el registro de gastos",
+    "expensesHint": "Activa los gastos de combustible y de vehículo para toda la instancia. El elemento de menú Gastos solo aparece en la web y la app si está activado.",
     "tabUsers": "Gestión de usuarios",
     "tabGeocoding": "Geocodificación",
     "tabAi": "IA",

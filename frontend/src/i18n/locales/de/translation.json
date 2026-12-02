@@ -517,6 +517,7 @@
   "vehicles": {
     "sharedBadge": "Geteilt",
     "financing": "Finanzierung",
+    "fuelType": "Kraftstoff",
     "activeShares": "Aktive Freigaben",
     "acquisition": {
       "owned": "Eigentum",
@@ -614,6 +615,16 @@
     "color": "Farbe",
     "bluetooth": "Bluetooth-MAC",
     "acquisition": "Finanzierungsart",
+    "fuelType": "Kraftstoffart",
+    "fuelTypeNone": "Nicht festgelegt",
+    "fuelTypes": {
+      "petrol": "Benzin",
+      "diesel": "Diesel",
+      "electric": "Elektro",
+      "pluginHybrid": "Plug-in-Hybrid",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Kraftstoff des Verbrenners",
     "contractHint": "Vertragsdaten sind optional. Wenn Laufzeit und Kilometerlimit hinterlegt werden, kann die Statistik die Fahrleistung prognostizieren.",
     "contractStart": "Vertragsbeginn",
     "contractEnd": "Vertragsende",
@@ -801,6 +812,9 @@
       "cleaning": "Pflege / Wäsche",
       "other": "Sonstiges"
     },
+    "battery": "Akku",
+    "batteryStart": "Akkustand vorher",
+    "batteryEnd": "Akkustand nachher",
     "fuelTypes": {
       "petrol": "Benzin",
       "diesel": "Diesel",
@@ -834,7 +848,9 @@
       "saveFailed": "Der Eintrag konnte nicht gespeichert werden.",
       "fullTankHint": "Nur Volltankungen schließen eine Verbrauchsmessung ab.",
       "usePeriod": "Gilt für einen Zeitraum",
-      "periodHint": "z. B. Versicherung für 12 Monate – wird in der Jahresauswertung anteilig verteilt."
+      "periodHint": "z. B. Versicherung für 12 Monate – wird in der Jahresauswertung anteilig verteilt.",
+      "batteryHint": "Ladestand laut Fahrzeuganzeige in Prozent. Optional.",
+      "batteryOrder": "Der Akkustand nach dem Laden darf nicht unter dem Stand davor liegen."
     }
   },
 
@@ -1519,6 +1535,8 @@
     "gravatar": "Gravatar-Profilbilder erlauben",
     "gravatarHint": "Dabei wird ein Hash der E-Mail-Adresse an gravatar.com übertragen. Benutzer können es zusätzlich im Profil abschalten.",
     "gravatarFromEnv": "Aktuell aus der .env (GRAVATAR_ENABLED) – beim Speichern wird der Wert in die Datenbank übernommen.",
+    "expenses": "Kostenerfassung aktivieren",
+    "expensesHint": "Schaltet Tank- und Fahrzeugkosten für die ganze Instanz ein. Nur wenn aktiv, erscheint der Menüpunkt „Kosten“ in Web und App.",
     "tabUsers": "Benutzerverwaltung",
     "tabGeocoding": "Geocoding",
     "tabAi": "AI",

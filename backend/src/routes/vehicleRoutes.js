@@ -45,6 +45,10 @@ function bluetoothValue(body, required = false) {
   return value?.toUpperCase() ?? value;
 }
 
+const VEHICLE_FUEL_TYPES = ["petrol", "diesel", "electric", "plugin_hybrid", "gas"];
+// Verbrenner eines Plug-in-Hybrids
+const SECONDARY_FUEL_TYPES = ["petrol", "diesel", "gas"];
+
 function parseVehicleInput(body) {
   const input = objectBody(body);
   const name = stringField(input, "name", {
@@ -59,6 +63,20 @@ function parseVehicleInput(body) {
   });
 
   const bluetoothMac = bluetoothValue(input);
+  // undefined = nicht mitgeschickt (ältere Clients) → beim Ändern beibehalten
+  const rawFuelType = stringField(input, "fuelType", { nullable: true, maximum: 32 });
+  const fuelType = rawFuelType === "" ? null : rawFuelType;
+  if (fuelType && !VEHICLE_FUEL_TYPES.includes(fuelType)) {
+    throw badRequest("INVALID_FUEL_TYPE", "Die Kraftstoffart ist ungültig.");
+  }
+  const rawSecondary = stringField(input, "secondaryFuelType", { nullable: true, maximum: 32 });
+  const secondaryFuelType = rawSecondary === "" ? null : rawSecondary;
+  if (secondaryFuelType && !SECONDARY_FUEL_TYPES.includes(secondaryFuelType)) {
+    throw badRequest("INVALID_FUEL_TYPE", "Die zweite Kraftstoffart ist ungültig (Benzin, Diesel oder Gas).");
+  }
+  if (secondaryFuelType && fuelType !== undefined && fuelType !== "plugin_hybrid") {
+    throw badRequest("INVALID_FUEL_TYPE", "Eine zweite Kraftstoffart gibt es nur bei Plug-in-Hybriden.");
+  }
   const acquisitionType = stringField(input, "acquisitionType", { maximum: 32 }) || "owned";
   if (!["owned", "leasing", "financing"].includes(acquisitionType)) {
     throw badRequest("INVALID_ACQUISITION_TYPE", "Die Finanzierungsart ist ungültig.");
@@ -111,6 +129,8 @@ function parseVehicleInput(body) {
     }),
     bluetoothMac,
     isDefault: booleanField(input, "isDefault") ?? false,
+    fuelType,
+    secondaryFuelType,
     acquisitionType,
     isLeased: acquisitionType === "leasing",
     leaseStartDate: hasContractData ? leaseStartDate : null,
@@ -618,9 +638,11 @@ vehicleRoutes.post(
             lease_shortfall_tolerance_km,
             lease_excess_rate_eur,
             lease_shortfall_rate_eur,
-            business_reimbursement_rate_eur
+            business_reimbursement_rate_eur,
+            fuel_type,
+            secondary_fuel_type
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
           RETURNING *
         `,
         [
@@ -645,6 +667,8 @@ vehicleRoutes.post(
           input.leaseExcessRateEur,
           input.leaseShortfallRateEur,
           input.businessReimbursementRateEur ?? null,
+          input.fuelType ?? null,
+          input.fuelType === "plugin_hybrid" ? input.secondaryFuelType ?? null : null,
         ],
       );
 
@@ -735,7 +759,14 @@ vehicleRoutes.put(
             lease_shortfall_tolerance_km = $19,
             lease_excess_rate_eur = $20,
             lease_shortfall_rate_eur = $21,
-            business_reimbursement_rate_eur = CASE WHEN $22::boolean THEN $23::numeric ELSE business_reimbursement_rate_eur END
+            business_reimbursement_rate_eur = CASE WHEN $22::boolean THEN $23::numeric ELSE business_reimbursement_rate_eur END,
+            fuel_type = CASE WHEN $24::boolean THEN $25::text ELSE fuel_type END,
+            -- Zweite Kraftstoffart nur bei Plug-in-Hybriden; fällt beim Wechsel der Antriebsart weg
+            secondary_fuel_type = CASE
+              WHEN (CASE WHEN $24::boolean THEN $25::text ELSE fuel_type END) IS DISTINCT FROM 'plugin_hybrid' THEN NULL
+              WHEN $26::boolean THEN $27::text
+              ELSE secondary_fuel_type
+            END
           WHERE id = $1
             AND user_id = $2
             AND archived_at IS NULL
@@ -765,6 +796,10 @@ vehicleRoutes.put(
           input.leaseShortfallRateEur,
           input.businessReimbursementRateEur !== undefined,
           input.businessReimbursementRateEur ?? null,
+          input.fuelType !== undefined,
+          input.fuelType ?? null,
+          input.secondaryFuelType !== undefined,
+          input.secondaryFuelType ?? null,
         ],
       );
 

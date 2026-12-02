@@ -21,6 +21,8 @@ import { MAX_ROUTED_GAPS, routeBetween, routePath } from "../services/routingSer
 import { MAX_EDITOR_POINTS } from "../services/tripEditorService.js";
 import {
   getSetupState,
+  isExpensesActive,
+  isExpensesEnabled,
   isGravatarEnabled,
   isMailConfigured,
 } from "../services/systemSettingsService.js";
@@ -37,12 +39,28 @@ configRoutes.get(
     response.json({
       ...(await getPublicServiceConfiguration()),
       // Clients blenden Funktionen aus, die auf diesem Server (noch) nicht aktiv sind
-      features: { ...config.features },
+      // expenses: wirksamer Wert (Build + Administrator), damit auch ältere Clients den Menüpunkt richtig ausblenden
+      features: { ...config.features, expenses: isExpensesActive() },
       channel: config.channel,
       // Additiv: Ersteinrichtung abgeschlossen? Ohne SMTP blenden Clients E-Mail-Funktionen aus.
       setup: { completed: (await getSetupState()).completed },
       mail: { enabled: isMailConfigured() },
       gravatar: { enabled: isGravatarEnabled() },
+    });
+  }),
+);
+
+// Eigener Endpunkt für die Kostenerfassung: Clients prüfen damit, ob der Menüpunkt erscheinen darf.
+configRoutes.get(
+  "/expenses",
+  asyncHandler(async (_request, response) => {
+    response.json({
+      // im Build enthalten (dev-Kanal oder FEATURE_EXPENSES)
+      available: Boolean(config.features.expenses),
+      // vom Administrator in den Systemeinstellungen eingeschaltet
+      adminEnabled: isExpensesEnabled(),
+      // nur wenn beides zutrifft, ist die Kostenerfassung nutzbar
+      enabled: isExpensesActive(),
     });
   }),
 );

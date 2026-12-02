@@ -128,6 +128,9 @@ export default function Costs() {
         parts.push(`${number(expense.pricePerUnit, { minimumFractionDigits: 3, maximumFractionDigits: 3 })} ${expense.currency}/${t(`expenses.units.${expense.quantityUnit}`)}`);
       }
     }
+    if (expense.batteryStartPercent != null || expense.batteryEndPercent != null) {
+      parts.push(`${t("expenses.battery")} ${expense.batteryStartPercent ?? "?"} → ${expense.batteryEndPercent ?? "?"} %`);
+    }
     if (expense.odometerKm != null) parts.push(`${number(expense.odometerKm, { maximumFractionDigits: 1 })} km`);
     if (expense.fullTank) parts.push(expense.category === "charging" ? t("expenses.fullCharge") : t("expenses.fullTank"));
     if (expense.periodStart) parts.push(`${formatDate(expense.periodStart)} – ${formatDate(expense.periodEnd)}`);

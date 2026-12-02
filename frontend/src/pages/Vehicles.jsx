@@ -29,6 +29,7 @@ import {
 } from "../api/app.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
+import { codeKey } from "../i18n/translate.js";
 import VehicleEditorModal from "../components/vehicles/VehicleEditorModal.jsx";
 import VehicleLifecycleModal from "../components/vehicles/VehicleLifecycleModal.jsx";
 import PageHeader from "../components/PageHeader.jsx";
@@ -289,6 +290,7 @@ export default function Vehicles() {
                   <div><dt className={fieldLabel}>{t("vehicles.plate")}</dt><dd className="mt-1 font-semibold">{vehicle.licensePlate || "–"}</dd></div>
                   <div><dt className={fieldLabel}>{t("vehicles.odometer")}</dt><dd className="mt-1 font-semibold">{vehicle.odometerKm == null ? "–" : `${Number(vehicle.odometerKm).toLocaleString(locale, { maximumFractionDigits: 1 })} km`}</dd></div>
                   <div className="min-w-0"><dt className={fieldLabel}>{t("vehicles.bluetooth")}</dt><dd className={`mt-1 truncate ${vehicle.bluetoothMac ? "font-mono text-xs font-medium" : "font-medium"}`}>{vehicle.bluetoothMac || t("vehicles.notAssigned")}</dd></div>
+                  {vehicle.fuelType && <div><dt className={fieldLabel}>{t("vehicles.fuelType")}</dt><dd className="mt-1 font-medium">{t(`vehicleEditor.fuelTypes.${codeKey(vehicle.fuelType)}`)}{vehicle.fuelType === "plugin_hybrid" && vehicle.secondaryFuelType ? ` (${t(`vehicleEditor.fuelTypes.${vehicle.secondaryFuelType}`)})` : ""}</dd></div>}
                   <div><dt className={fieldLabel}>{t("vehicles.financing")}</dt><dd className="mt-1 font-medium">{acquisitionLabel(vehicle)}</dd></div>
                 </dl>
                 {!vehicle.isOwner && <div className="rounded-lg bg-fb-accent-soft px-3 py-2 text-xs font-semibold text-fb-accent-strong">{t("vehicles.sharedBy", { user: vehicle.owner?.displayName || vehicle.owner?.username || t("vehicles.otherUser") })}</div>}

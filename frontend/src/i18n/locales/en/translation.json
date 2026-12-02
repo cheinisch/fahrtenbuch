@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Shared",
     "financing": "Financing",
+    "fuelType": "Fuel",
     "activeShares": "Active shares",
     "acquisition": {
       "owned": "Owned",
@@ -613,6 +614,16 @@
     "color": "Color",
     "bluetooth": "Bluetooth MAC",
     "acquisition": "Acquisition type",
+    "fuelType": "Fuel type",
+    "fuelTypeNone": "Not set",
+    "fuelTypes": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "electric": "Electric",
+      "pluginHybrid": "Plug-in hybrid",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Combustion engine fuel",
     "contractHint": "Contract data is optional. If term and mileage limit are provided, statistics can forecast mileage.",
     "contractStart": "Contract start",
     "contractEnd": "Contract end",
@@ -800,6 +811,9 @@
       "cleaning": "Care / car wash",
       "other": "Other"
     },
+    "battery": "Battery",
+    "batteryStart": "Battery before",
+    "batteryEnd": "Battery after",
     "fuelTypes": {
       "petrol": "Petrol",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "The entry could not be saved.",
       "fullTankHint": "Only full fill-ups complete a consumption measurement.",
       "usePeriod": "Covers a period",
-      "periodHint": "e.g. insurance for 12 months – allocated pro rata in the yearly summary."
+      "periodHint": "e.g. insurance for 12 months – allocated pro rata in the yearly summary.",
+      "batteryHint": "Charge level as shown by the vehicle, in percent. Optional.",
+      "batteryOrder": "The battery level after charging must not be lower than before."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Allow Gravatar profile pictures",
     "gravatarHint": "A hash of the e-mail address is sent to gravatar.com. Users can additionally turn it off in their profile.",
     "gravatarFromEnv": "Currently taken from .env (GRAVATAR_ENABLED) – saving stores the value in the database.",
+    "expenses": "Enable expense tracking",
+    "expensesHint": "Turns on fuel and vehicle costs for the whole instance. The Expenses menu item only appears in web and app when this is enabled.",
     "tabUsers": "User management",
     "tabGeocoding": "Geocoding",
     "tabAi": "AI",

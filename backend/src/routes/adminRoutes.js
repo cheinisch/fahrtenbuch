@@ -54,10 +54,12 @@ import {
 } from "../services/aiSettingsService.js";
 import {
   environmentStatus,
+  getExpensesSetting,
   getGravatarSetting,
   getMailStatus,
   getSetupState,
   markSetupCompleted,
+  saveExpensesSetting,
   saveGravatarSetting,
 } from "../services/systemSettingsService.js";
 import { USER_PUBLIC_COLUMNS } from "../users/userMapper.js";
@@ -1698,6 +1700,7 @@ adminRoutes.patch(
     }
 
     const gravatarEnabled = booleanField(body, "gravatarEnabled");
+    const expensesEnabled = booleanField(body, "expensesEnabled");
 
     const client = await pool.connect();
 
@@ -1727,6 +1730,9 @@ adminRoutes.patch(
 
       if (gravatarEnabled !== undefined) {
         await saveGravatarSetting(gravatarEnabled, request.auth.userId, client);
+      }
+      if (expensesEnabled !== undefined) {
+        await saveExpensesSetting(expensesEnabled, request.auth.userId, client);
       }
 
       await client.query("COMMIT");
@@ -1760,7 +1766,13 @@ adminRoutes.patch(
 
 async function gravatarResponse() {
   const gravatar = await getGravatarSetting();
-  return { gravatarEnabled: gravatar.enabled, gravatarSource: gravatar.source };
+  return {
+    gravatarEnabled: gravatar.enabled,
+    gravatarSource: gravatar.source,
+    // Kostenerfassung: im Build vorhanden? / vom Administrator eingeschaltet?
+    expensesAvailable: Boolean(config.features.expenses),
+    expensesEnabled: await getExpensesSetting(),
+  };
 }
 
 // ---------------------------------------------------------------------------

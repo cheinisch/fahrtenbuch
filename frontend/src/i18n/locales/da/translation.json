@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Delt",
     "financing": "Finansiering",
+    "fuelType": "Brændstof",
     "activeShares": "Aktive delinger",
     "acquisition": {
       "owned": "Ejet",
@@ -613,6 +614,16 @@
     "color": "Farve",
     "bluetooth": "Bluetooth-MAC",
     "acquisition": "Anskaffelsestype",
+    "fuelType": "Brændstoftype",
+    "fuelTypeNone": "Ikke angivet",
+    "fuelTypes": {
+      "petrol": "Benzin",
+      "diesel": "Diesel",
+      "electric": "El",
+      "pluginHybrid": "Plug-in-hybrid",
+      "gas": "Gas"
+    },
+    "secondaryFuelType": "Forbrændingsmotorens brændstof",
     "contractHint": "Kontraktdata er valgfri. Hvis løbetid og kilometergrænse er angivet, kan statistikken prognosticere kilometertallet.",
     "contractStart": "Kontraktstart",
     "contractEnd": "Kontraktslut",
@@ -800,6 +811,9 @@
       "cleaning": "Pleje / bilvask",
       "other": "Andet"
     },
+    "battery": "Batteri",
+    "batteryStart": "Batteri før",
+    "batteryEnd": "Batteri efter",
     "fuelTypes": {
       "petrol": "Benzin",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "Posten kunne ikke gemmes.",
       "fullTankHint": "Kun fulde tankninger afslutter en forbrugsmåling.",
       "usePeriod": "Dækker en periode",
-      "periodHint": "f.eks. forsikring for 12 måneder – fordeles forholdsmæssigt i årsoversigten."
+      "periodHint": "f.eks. forsikring for 12 måneder – fordeles forholdsmæssigt i årsoversigten.",
+      "batteryHint": "Ladeniveau ifølge køretøjets display i procent. Valgfrit.",
+      "batteryOrder": "Batteriniveauet efter opladning må ikke være lavere end før."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Tillad Gravatar-profilbilleder",
     "gravatarHint": "En hash af e-mailadressen sendes til gravatar.com. Brugere kan desuden slå det fra i deres profil.",
     "gravatarFromEnv": "Hentes i øjeblikket fra .env (GRAVATAR_ENABLED) – når du gemmer, lagres værdien i databasen.",
+    "expenses": "Aktivér udgiftsregistrering",
+    "expensesHint": "Aktiverer brændstof- og køretøjsudgifter for hele instansen. Menupunktet Udgifter vises kun i web og app, når det er aktiveret.",
     "tabUsers": "Brugeradministration",
     "tabGeocoding": "Geokodning",
     "tabAi": "AI",

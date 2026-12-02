@@ -7,6 +7,11 @@ import {
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
+import { codeKey } from "../../i18n/translate.js";
+
+// Antriebsart je Fahrzeug, siehe Backend vehicles.fuel_type
+const FUEL_TYPES = ["petrol", "diesel", "electric", "plugin_hybrid", "gas"];
+const SECONDARY_FUEL_TYPES = ["petrol", "diesel", "gas"];
 
 const fieldClass =
   "mt-2 block w-full rounded-lg border border-fb-border bg-fb-surface px-3 py-2.5 text-sm text-fb-text outline-none transition focus:border-fb-accent focus:ring-2 focus:ring-fb-accent-soft";
@@ -23,6 +28,8 @@ function initialState(vehicle) {
     bluetoothMac: vehicle?.bluetoothMac || "",
     notes: vehicle?.notes || "",
     isDefault: Boolean(vehicle?.isDefault),
+    fuelType: vehicle?.fuelType || "",
+    secondaryFuelType: vehicle?.secondaryFuelType || "",
     acquisitionType: vehicle?.acquisitionType || (vehicle?.isLeased ? "leasing" : "owned"),
     leaseStartDate: vehicle?.leaseStartDate?.slice?.(0, 10) || "",
     leaseEndDate: vehicle?.leaseEndDate?.slice?.(0, 10) || "",
@@ -78,6 +85,9 @@ export default function VehicleEditorModal({
       bluetoothMac: form.bluetoothMac.trim() || null,
       notes: form.notes.trim() || null,
       isDefault: form.isDefault,
+      fuelType: form.fuelType || null,
+      // Nur der Verbrenner eines Plug-in-Hybriden hat eine zweite Kraftstoffart
+      secondaryFuelType: form.fuelType === "plugin_hybrid" ? form.secondaryFuelType || null : null,
       acquisitionType: form.acquisitionType,
       leaseStartDate: form.acquisitionType !== "owned" && form.leaseStartDate ? form.leaseStartDate : null,
       leaseEndDate: form.acquisitionType !== "owned" && form.leaseEndDate ? form.leaseEndDate : null,
@@ -141,6 +151,20 @@ export default function VehicleEditorModal({
                   <label className="text-sm font-medium">{t("vehicleEditor.model")}<input value={form.model} onChange={(e) => update("model", e.target.value)} maxLength={120} className={fieldClass} /></label>
                   <label className="text-sm font-medium">{t("vehicleEditor.odometer")}<input type="number" min="0" step="0.1" value={form.odometerKm} onChange={(e) => update("odometerKm", e.target.value)} className={fieldClass} /></label>
                   <label className="text-sm font-medium">{t("vehicleEditor.color")}<input value={form.color} onChange={(e) => update("color", e.target.value)} maxLength={64} className={fieldClass} /></label>
+                  <label className="text-sm font-medium">{t("vehicleEditor.fuelType")}
+                    <select value={form.fuelType} onChange={(e) => update("fuelType", e.target.value)} className={fieldClass}>
+                      <option value="">{t("vehicleEditor.fuelTypeNone")}</option>
+                      {FUEL_TYPES.map((type) => <option key={type} value={type}>{t(`vehicleEditor.fuelTypes.${codeKey(type)}`)}</option>)}
+                    </select>
+                  </label>
+                  {form.fuelType === "plugin_hybrid" && (
+                    <label className="text-sm font-medium">{t("vehicleEditor.secondaryFuelType")}
+                      <select value={form.secondaryFuelType} onChange={(e) => update("secondaryFuelType", e.target.value)} className={fieldClass}>
+                        <option value="">{t("vehicleEditor.fuelTypeNone")}</option>
+                        {SECONDARY_FUEL_TYPES.map((type) => <option key={type} value={type}>{t(`vehicleEditor.fuelTypes.${type}`)}</option>)}
+                      </select>
+                    </label>
+                  )}
                   <label className="text-sm font-medium">{t("vehicleEditor.vin")}<input value={form.vin} onChange={(e) => update("vin", e.target.value)} maxLength={64} className={fieldClass} /></label>
                   <label className="text-sm font-medium">{t("vehicleEditor.bluetooth")}<input value={form.bluetoothMac} onChange={(e) => update("bluetoothMac", e.target.value)} maxLength={64} className={fieldClass} placeholder="AA:BB:CC:DD:EE:FF" /></label>
                 </div>

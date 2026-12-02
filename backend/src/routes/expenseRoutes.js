@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { config } from "../config.js";
+import { isExpensesActive } from "../services/systemSettingsService.js";
 import { pool } from "../database/pool.js";
 import { badRequest, notFound } from "../lib/errors.js";
 import { tripLocalStartSql, userTimeZone } from "../lib/timezone.js";
@@ -21,9 +22,9 @@ import { requireAuth } from "../middleware/requireAuth.js";
 // Zunächst nur für den Fahrzeughalter – Kosten geteilter Fahrzeuge bleiben privat.
 
 export const expenseRoutes = Router();
-// Vorerst nur im dev-Kanal (oder mit FEATURE_EXPENSES=true) verfügbar
+// Im Build enthalten (dev-Kanal oder FEATURE_EXPENSES=true) und vom Administrator aktiviert
 expenseRoutes.use((_request, _response, next) => {
-  next(config.features.expenses ? undefined : notFound("FEATURE_DISABLED", "Die Kostenerfassung ist auf diesem Server nicht aktiviert."));
+  next(isExpensesActive() ? undefined : notFound("FEATURE_DISABLED", "Die Kostenerfassung ist auf diesem Server nicht aktiviert."));
 });
 expenseRoutes.use(requireAuth);
 
@@ -39,7 +40,7 @@ const EXPENSE_SELECT = `
   SELECT e.id, e.vehicle_id, v.name AS vehicle_name, e.category,
          to_char(e.expense_date, 'YYYY-MM-DD') AS expense_date,
          e.amount_cents, e.currency, e.odometer_meters, e.quantity, e.quantity_unit,
-         e.fuel_type, e.full_tank,
+         e.fuel_type, e.full_tank, e.battery_start_percent, e.battery_end_percent,
          to_char(e.period_start, 'YYYY-MM-DD') AS period_start,
          to_char(e.period_end, 'YYYY-MM-DD') AS period_end,
          e.trip_id, e.vendor, e.notes, e.source, e.created_at, e.updated_at
@@ -69,6 +70,9 @@ function mapExpense(row) {
     pricePerUnit: quantity ? Math.round((Number(row.amount_cents) / 100 / quantity) * 1000) / 1000 : null,
     fuelType: row.fuel_type,
     fullTank: Boolean(row.full_tank),
+    // Akkustand in Prozent vor/nach dem Laden (nur Ladevorgänge)
+    batteryStartPercent: row.battery_start_percent == null ? null : Number(row.battery_start_percent),
+    batteryEndPercent: row.battery_end_percent == null ? null : Number(row.battery_end_percent),
     periodStart: row.period_start,
     periodEnd: row.period_end,
     tripId: row.trip_id,
@@ -127,6 +131,8 @@ function parseExpenseInput(body, existing = null) {
     quantityUnit: pick(enumField(input, "quantityUnit", QUANTITY_UNITS, { nullable: true }), existing?.quantityUnit ?? null),
     fuelType: pick(enumField(input, "fuelType", FUEL_TYPES, { nullable: true }), existing?.fuelType ?? null),
     fullTank: pick(booleanField(input, "fullTank"), existing?.fullTank ?? false),
+    batteryStartPercent: pick(numberField(input, "batteryStartPercent", { nullable: true, minimum: 0, maximum: 100 }), existing?.batteryStartPercent ?? null),
+    batteryEndPercent: pick(numberField(input, "batteryEndPercent", { nullable: true, minimum: 0, maximum: 100 }), existing?.batteryEndPercent ?? null),
     periodStart: pick(dateField(input, "periodStart", { nullable: true }), existing?.periodStart ?? null),
     periodEnd: pick(dateField(input, "periodEnd", { nullable: true }), existing?.periodEnd ?? null),
     tripId: pick(
@@ -159,6 +165,18 @@ function parseExpenseInput(body, existing = null) {
     merged.fullTank = false;
   }
 
+  // Akkustand gibt es nur beim Laden; bei anderen Kategorien verwerfen statt Fehler
+  if (merged.category !== "charging") {
+    merged.batteryStartPercent = null;
+    merged.batteryEndPercent = null;
+  } else if (
+    merged.batteryStartPercent != null
+    && merged.batteryEndPercent != null
+    && merged.batteryEndPercent < merged.batteryStartPercent
+  ) {
+    throw badRequest("VALIDATION_ERROR", "Der Akkustand nach dem Laden darf nicht unter dem Stand davor liegen.");
+  }
+
   if ((merged.periodStart == null) !== (merged.periodEnd == null)) {
     throw badRequest("VALIDATION_ERROR", "Für einen Leistungszeitraum werden Beginn und Ende benötigt.");
   }
@@ -181,6 +199,8 @@ function rowToState(row) {
     quantityUnit: row.quantity_unit,
     fuelType: row.fuel_type,
     fullTank: Boolean(row.full_tank),
+    batteryStartPercent: row.battery_start_percent == null ? null : Number(row.battery_start_percent),
+    batteryEndPercent: row.battery_end_percent == null ? null : Number(row.battery_end_percent),
     periodStart: row.period_start,
     periodEnd: row.period_end,
     tripId: row.trip_id,
@@ -719,13 +739,15 @@ expenseRoutes.post(
     const inserted = await pool.query(
       `INSERT INTO vehicle_expenses
          (user_id, vehicle_id, category, expense_date, amount_cents, currency, odometer_meters,
-          quantity, quantity_unit, fuel_type, full_tank, period_start, period_end, trip_id, vendor, notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+          quantity, quantity_unit, fuel_type, full_tank, period_start, period_end, trip_id, vendor, notes,
+          battery_start_percent, battery_end_percent)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
        RETURNING id`,
       [
         userId, state.vehicleId, state.category, state.date, state.amountCents, state.currency,
         state.odometerMeters, state.quantity, state.quantityUnit, state.fuelType, state.fullTank,
         state.periodStart, state.periodEnd, state.tripId, state.vendor, state.notes,
+        state.batteryStartPercent, state.batteryEndPercent,
       ],
     );
     response.status(201).json(mapExpense(await loadExpense(pool, userId, inserted.rows[0].id)));
@@ -751,12 +773,14 @@ expenseRoutes.patch(
       `UPDATE vehicle_expenses
           SET vehicle_id = $3, category = $4, expense_date = $5, amount_cents = $6, currency = $7,
               odometer_meters = $8, quantity = $9, quantity_unit = $10, fuel_type = $11, full_tank = $12,
-              period_start = $13, period_end = $14, trip_id = $15, vendor = $16, notes = $17
+              period_start = $13, period_end = $14, trip_id = $15, vendor = $16, notes = $17,
+              battery_start_percent = $18, battery_end_percent = $19
         WHERE id = $1 AND user_id = $2`,
       [
         id, userId, state.vehicleId, state.category, state.date, state.amountCents, state.currency,
         state.odometerMeters, state.quantity, state.quantityUnit, state.fuelType, state.fullTank,
         state.periodStart, state.periodEnd, state.tripId, state.vendor, state.notes,
+        state.batteryStartPercent, state.batteryEndPercent,
       ],
     );
     response.json(mapExpense(await loadExpense(pool, userId, id)));

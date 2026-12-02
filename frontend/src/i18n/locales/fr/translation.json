@@ -516,6 +516,7 @@
   "vehicles": {
     "sharedBadge": "Partagé",
     "financing": "Financement",
+    "fuelType": "Carburant",
     "activeShares": "Partages actifs",
     "acquisition": {
       "owned": "Propriété",
@@ -613,6 +614,16 @@
     "color": "Couleur",
     "bluetooth": "MAC Bluetooth",
     "acquisition": "Mode d’acquisition",
+    "fuelType": "Type de carburant",
+    "fuelTypeNone": "Non défini",
+    "fuelTypes": {
+      "petrol": "Essence",
+      "diesel": "Diesel",
+      "electric": "Électrique",
+      "pluginHybrid": "Hybride rechargeable",
+      "gas": "Gaz"
+    },
+    "secondaryFuelType": "Carburant du moteur thermique",
     "contractHint": "Les données du contrat sont facultatives. Si la durée et la limite kilométrique sont indiquées, les statistiques peuvent prévoir le kilométrage.",
     "contractStart": "Début du contrat",
     "contractEnd": "Fin du contrat",
@@ -800,6 +811,9 @@
       "cleaning": "Entretien / lavage",
       "other": "Autre"
     },
+    "battery": "Batterie",
+    "batteryStart": "Batterie avant",
+    "batteryEnd": "Batterie après",
     "fuelTypes": {
       "petrol": "Essence",
       "diesel": "Diesel",
@@ -833,7 +847,9 @@
       "saveFailed": "L’entrée n’a pas pu être enregistrée.",
       "fullTankHint": "Seuls les pleins complets terminent une mesure de consommation.",
       "usePeriod": "Couvre une période",
-      "periodHint": "p. ex. assurance pour 12 mois – répartie au prorata dans le bilan annuel."
+      "periodHint": "p. ex. assurance pour 12 mois – répartie au prorata dans le bilan annuel.",
+      "batteryHint": "Niveau de charge affiché par le véhicule, en pourcentage. Facultatif.",
+      "batteryOrder": "Le niveau de batterie après la charge ne doit pas être inférieur à celui d'avant."
     }
   },
 
@@ -1518,6 +1534,8 @@
     "gravatar": "Autoriser les photos de profil Gravatar",
     "gravatarHint": "Un hachage de l’adresse e-mail est envoyé à gravatar.com. Les utilisateurs peuvent en plus le désactiver dans leur profil.",
     "gravatarFromEnv": "Actuellement repris du .env (GRAVATAR_ENABLED) – l’enregistrement stocke la valeur dans la base de données.",
+    "expenses": "Activer le suivi des dépenses",
+    "expensesHint": "Active les dépenses de carburant et de véhicule pour toute l’instance. L’entrée de menu Dépenses n’apparaît dans le web et l’application que si cette option est activée.",
     "tabUsers": "Gestion des utilisateurs",
     "tabGeocoding": "Géocodage",
     "tabAi": "IA",

@@ -128,6 +128,49 @@ export async function saveGravatarSetting(enabled, userId, client = pool) {
 }
 
 // ---------------------------------------------------------------------------
+// Kostenerfassung
+// ---------------------------------------------------------------------------
+
+// Zwei Stufen: config.features.expenses sagt, ob der Build/Kanal die Funktion überhaupt
+// enthält (dev-Image oder FEATURE_EXPENSES); der Administrator schaltet sie dann in den
+// Systemeinstellungen ein. Nur wenn beides zutrifft, sind API und Menüpunkte aktiv.
+// Standard: aus. Wie bei Gravatar ein kleiner Cache für den synchronen Zugriff.
+const EXPENSES_KEY = "features.expenses";
+let expensesCache = { enabled: false, loadedAt: 0 };
+let expensesRefresh = null;
+const EXPENSES_TTL_MS = 60_000;
+
+export async function refreshExpensesSetting(client = pool) {
+  const stored = await readRaw(EXPENSES_KEY, client);
+  expensesCache = { enabled: stored?.enabled === true, loadedAt: Date.now() };
+  return expensesCache.enabled;
+}
+
+/** Vom Administrator eingeschaltet? (unabhängig davon, ob der Build die Funktion enthält) */
+export function isExpensesEnabled() {
+  if (Date.now() - expensesCache.loadedAt > EXPENSES_TTL_MS && !expensesRefresh) {
+    expensesRefresh = refreshExpensesSetting()
+      .catch(() => {})
+      .finally(() => { expensesRefresh = null; });
+  }
+  return expensesCache.enabled;
+}
+
+/** Kostenerfassung wirklich nutzbar: im Build enthalten und vom Administrator aktiviert. */
+export function isExpensesActive() {
+  return Boolean(config.features.expenses) && isExpensesEnabled();
+}
+
+export async function getExpensesSetting(client = pool) {
+  return refreshExpensesSetting(client);
+}
+
+export async function saveExpensesSetting(enabled, userId, client = pool) {
+  await writeRaw(EXPENSES_KEY, { enabled: Boolean(enabled) }, userId, client);
+  return refreshExpensesSetting(client);
+}
+
+// ---------------------------------------------------------------------------
 // Ersteinrichtung
 // ---------------------------------------------------------------------------
 

@@ -52,6 +52,10 @@ export function mapVehicle(row) {
     notes: row.notes ?? null,
     bluetoothMac: row.bluetooth_identifier ?? null,
     isDefault: Boolean(row.is_default),
+    // Antriebsart: petrol|diesel|electric|plugin_hybrid|gas, null = nicht festgelegt
+    fuelType: row.fuel_type ?? null,
+    // Nur bei plugin_hybrid: Kraftstoff des Verbrenners (petrol|diesel|gas)
+    secondaryFuelType: row.secondary_fuel_type ?? null,
     acquisitionType: row.acquisition_type || (row.is_leased ? "leasing" : "owned"),
     isLeased: (row.acquisition_type || (row.is_leased ? "leasing" : "owned")) === "leasing",
     leaseStartDate: row.lease_start_date ?? null,
