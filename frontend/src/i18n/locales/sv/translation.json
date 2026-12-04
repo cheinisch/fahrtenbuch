@@ -773,6 +773,7 @@
     "costPerKm": "Kostnad per km",
     "costPerKmHint": "Totala kostnader ÷ km registrerade i körjournalen",
     "consumption": "Snittförbrukning",
+    "consumptionOverTime": "Förbrukning över tid",
     "consumptionHint": "Kräver två fulltankningar med mätarställning.",
     "drivenKm": "Körd sträcka",
     "tripCount": "{count} resor i körjournalen",

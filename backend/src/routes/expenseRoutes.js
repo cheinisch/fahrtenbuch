@@ -277,12 +277,12 @@ async function loadExpense(db, userId, id) {
  * nachgetankte Menge (inkl. Teilbetankungen dazwischen) geteilt durch die gefahrene Strecke
  * den Verbrauch. Getrennt je Einheit, damit Plug-in-Hybride sauber bleiben.
  */
-export function computeConsumption(entries, from, to) {
-  const byUnit = new Map();
+export function consumptionIntervals(entries) {
   const sorted = [...entries].sort((a, b) =>
     a.date === b.date ? (a.odometerMeters ?? 0) - (b.odometerMeters ?? 0) : a.date < b.date ? -1 : 1,
   );
 
+  const intervals = [];
   const state = new Map();
   for (const entry of sorted) {
     if (!entry.quantityUnit || entry.quantity == null) continue;
@@ -301,17 +301,28 @@ export function computeConsumption(entries, from, to) {
 
     if (unitState.lastFullOdometer != null && !unitState.broken) {
       const distanceMeters = entry.odometerMeters - unitState.lastFullOdometer;
-      if (distanceMeters > 0 && entry.date >= from && entry.date <= to) {
-        const total = byUnit.get(entry.quantityUnit) || { quantity: 0, distanceMeters: 0, intervals: 0 };
-        total.quantity += unitState.pending;
-        total.distanceMeters += distanceMeters;
-        total.intervals += 1;
-        byUnit.set(entry.quantityUnit, total);
+      if (distanceMeters > 0) {
+        intervals.push({ entry, unit: entry.quantityUnit, quantity: unitState.pending, distanceMeters });
       }
     }
     unitState.lastFullOdometer = entry.odometerMeters;
     unitState.pending = 0;
     unitState.broken = false;
+  }
+  return intervals;
+}
+
+const per100Km = (quantity, distanceMeters) => Math.round((quantity / (distanceMeters / 1000)) * 100 * 100) / 100;
+
+export function computeConsumption(entries, from, to) {
+  const byUnit = new Map();
+  for (const { entry, unit, quantity, distanceMeters } of consumptionIntervals(entries)) {
+    if (entry.date < from || entry.date > to) continue;
+    const total = byUnit.get(unit) || { quantity: 0, distanceMeters: 0, intervals: 0 };
+    total.quantity += quantity;
+    total.distanceMeters += distanceMeters;
+    total.intervals += 1;
+    byUnit.set(unit, total);
   }
 
   return [...byUnit.entries()].map(([unit, total]) => ({
@@ -319,10 +330,34 @@ export function computeConsumption(entries, from, to) {
     quantity: Math.round(total.quantity * 1000) / 1000,
     distanceKm: total.distanceMeters / 1000,
     intervals: total.intervals,
-    per100Km: total.distanceMeters > 0
-      ? Math.round((total.quantity / (total.distanceMeters / 1000)) * 100 * 100) / 100
-      : null,
+    per100Km: per100Km(total.quantity, total.distanceMeters),
   }));
+}
+
+// Verbrauch je Volltankung. Dafür zählt die gesamte Historie des Fahrzeugs, nicht nur
+// der gefilterte Zeitraum – sonst fehlt der ersten Tankung im Jahr der Vorgänger.
+async function consumptionByExpense(userId, rows) {
+  const vehicleIds = [...new Set(rows.filter((row) => row.quantity != null).map((row) => row.vehicle_id))];
+  const values = new Map();
+  if (vehicleIds.length === 0) return values;
+  const history = await pool.query(
+    `${EXPENSE_SELECT} WHERE e.user_id = $1 AND e.vehicle_id = ANY($2::uuid[]) AND e.quantity IS NOT NULL`,
+    [userId, vehicleIds],
+  );
+  for (const vehicleId of vehicleIds) {
+    const entries = history.rows.filter((row) => row.vehicle_id === vehicleId).map((row) => ({
+      id: row.id,
+      date: row.expense_date,
+      odometerMeters: row.odometer_meters == null ? null : Number(row.odometer_meters),
+      quantity: Number(row.quantity),
+      quantityUnit: row.quantity_unit,
+      fullTank: Boolean(row.full_tank),
+    }));
+    for (const { entry, quantity, distanceMeters } of consumptionIntervals(entries)) {
+      values.set(entry.id, per100Km(quantity, distanceMeters));
+    }
+  }
+  return values;
 }
 
 expenseRoutes.get(
@@ -362,7 +397,8 @@ expenseRoutes.get(
         LIMIT 5000`,
       params,
     );
-    response.json(result.rows.map(mapExpense));
+    const consumption = await consumptionByExpense(userId, result.rows);
+    response.json(result.rows.map((row) => ({ ...mapExpense(row), consumptionPer100Km: consumption.get(row.id) ?? null })));
   }),
 );
 

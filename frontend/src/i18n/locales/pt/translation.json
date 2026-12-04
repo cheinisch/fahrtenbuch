@@ -773,6 +773,7 @@
     "costPerKm": "Custo por km",
     "costPerKmHint": "Custos totais ÷ km registados no registo de viagens",
     "consumption": "Consumo médio",
+    "consumptionOverTime": "Consumo ao longo do tempo",
     "consumptionHint": "Requer dois depósitos cheios com leitura do conta-quilómetros.",
     "drivenKm": "Distância percorrida",
     "tripCount": "{count} viagens no registo",

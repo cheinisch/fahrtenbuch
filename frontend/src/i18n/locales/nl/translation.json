@@ -773,6 +773,7 @@
     "costPerKm": "Kosten per km",
     "costPerKmHint": "Totale kosten ÷ km in de rittenregistratie",
     "consumption": "Gem. verbruik",
+    "consumptionOverTime": "Verbruik in de tijd",
     "consumptionHint": "Vereist twee volle tankbeurten met kilometerstand.",
     "drivenKm": "Gereden afstand",
     "tripCount": "{count} ritten in de registratie",

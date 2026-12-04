@@ -773,6 +773,7 @@
     "costPerKm": "Coste por km",
     "costPerKmHint": "Coste total ÷ km registrados en el libro de trayectos",
     "consumption": "Consumo medio",
+    "consumptionOverTime": "Consumo a lo largo del tiempo",
     "consumptionHint": "Requiere dos repostajes completos con lectura del cuentakilómetros.",
     "drivenKm": "Distancia recorrida",
     "tripCount": "{count} trayectos en el libro",

@@ -773,6 +773,7 @@
     "costPerKm": "Cost per km",
     "costPerKmHint": "Total costs ÷ km recorded in the logbook",
     "consumption": "Avg. consumption",
+    "consumptionOverTime": "Consumption over time",
     "consumptionHint": "Requires two full fill-ups with odometer readings.",
     "drivenKm": "Distance driven",
     "tripCount": "{count} trips in the logbook",

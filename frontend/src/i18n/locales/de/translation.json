@@ -774,6 +774,7 @@
     "costPerKm": "Kosten pro km",
     "costPerKmHint": "Gesamtkosten ÷ im Fahrtenbuch erfasste km",
     "consumption": "Ø Verbrauch",
+    "consumptionOverTime": "Verbrauch im Zeitverlauf",
     "consumptionHint": "Benötigt zwei Volltankungen mit Kilometerstand.",
     "drivenKm": "Gefahrene km",
     "tripCount": "{count} Fahrten im Fahrtenbuch",

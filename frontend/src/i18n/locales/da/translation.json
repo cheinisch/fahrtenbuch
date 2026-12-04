@@ -773,6 +773,7 @@
     "costPerKm": "Pris pr. km",
     "costPerKmHint": "Samlede omkostninger ÷ km registreret i kørebogen",
     "consumption": "Gns. forbrug",
+    "consumptionOverTime": "Forbrug over tid",
     "consumptionHint": "Kræver to fulde tankninger med kilometertælleraflæsning.",
     "drivenKm": "Kørt afstand",
     "tripCount": "{count} ture i kørebogen",

@@ -773,6 +773,7 @@
     "costPerKm": "Koszt na km",
     "costPerKmHint": "Koszty łącznie ÷ km zapisane w ewidencji",
     "consumption": "Śr. zużycie",
+    "consumptionOverTime": "Zużycie w czasie",
     "consumptionHint": "Wymaga dwóch pełnych tankowań ze stanem licznika.",
     "drivenKm": "Przejechany dystans",
     "tripCount": "Przejazdy w ewidencji: {count}",

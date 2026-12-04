@@ -17,6 +17,7 @@ import {
 } from "../api/app.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import ConsumptionChart from "../components/expenses/ConsumptionChart.jsx";
 import ExpenseEditorModal, { ENERGY_CATEGORIES } from "../components/expenses/ExpenseEditorModal.jsx";
 import ExpenseImportModal from "../components/expenses/ExpenseImportModal.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
@@ -35,6 +36,7 @@ export default function Costs() {
   const [year, setYear] = useState(currentYear);
   const [expenses, setExpenses] = useState([]);
   const [summary, setSummary] = useState(null);
+  const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -74,10 +76,13 @@ export default function Costs() {
     setLoading(true);
     setError("");
     try {
-      const [rows, totals] = await Promise.all([
+      // Das Diagramm zeigt die ganze Historie, die Liste nur das gewählte Jahr
+      const [rows, totals, all] = await Promise.all([
         getExpenses(accessToken, { vehicleId, from, to }),
         getExpenseSummary(accessToken, { vehicleId, from, to }),
+        getExpenses(accessToken, { vehicleId }),
       ]);
+      setHistory(all);
       setExpenses(rows);
       setSummary(totals);
     } catch (loadError) {
@@ -120,6 +125,17 @@ export default function Costs() {
   const consumption = summary?.consumption || [];
   const maxCategory = Math.max(1, ...(primaryCost?.byCategory || []).map((entry) => entry.amount));
 
+  // Je Einheit ein eigenes Diagramm (Plug-in-Hybrid: Liter und kWh), älteste zuerst
+  const consumptionSeries = ["l", "kwh", "kg"]
+    .map((unit) => ({
+      unit,
+      points: history
+        .filter((entry) => entry.quantityUnit === unit && entry.consumptionPer100Km != null)
+        .map((entry) => ({ id: entry.id, date: entry.date, value: entry.consumptionPer100Km }))
+        .reverse(),
+    }))
+    .filter((series) => series.points.length > 1);
+
   function details(expense) {
     const parts = [];
     if (expense.quantity != null) {
@@ -132,6 +148,9 @@ export default function Costs() {
       parts.push(`${t("expenses.battery")} ${expense.batteryStartPercent ?? "?"} → ${expense.batteryEndPercent ?? "?"} %`);
     }
     if (expense.odometerKm != null) parts.push(`${number(expense.odometerKm, { maximumFractionDigits: 1 })} km`);
+    if (expense.consumptionPer100Km != null) {
+      parts.push(`${number(expense.consumptionPer100Km, { maximumFractionDigits: 2 })} ${t(`expenses.units.${expense.quantityUnit}`)}/100 km`);
+    }
     if (expense.fullTank) parts.push(expense.category === "charging" ? t("expenses.fullCharge") : t("expenses.fullTank"));
     if (expense.periodStart) parts.push(`${formatDate(expense.periodStart)} – ${formatDate(expense.periodEnd)}`);
     if (expense.vendor) parts.push(expense.vendor);
@@ -229,6 +248,19 @@ export default function Costs() {
               <p className="mt-4 text-xs text-fb-muted">{t("expenses.taxHint")}</p>
             </article>
           </section>
+
+          {consumptionSeries.map((series) => (
+            <section key={`${vehicleId}-${series.unit}`} className="rounded-xl border border-fb-border bg-fb-main p-5">
+              <h2 className="text-lg font-bold">{t("expenses.consumptionOverTime")}</h2>
+              <p className="mt-1 text-sm text-fb-muted">{t(`expenses.units.${series.unit}`)}/100 km</p>
+              <ConsumptionChart
+                points={series.points}
+                label={`${t(`expenses.units.${series.unit}`)}/100 km`}
+                formatValue={(value) => number(value, { maximumFractionDigits: 2 })}
+                formatDate={formatDate}
+              />
+            </section>
+          ))}
 
           <section className="rounded-xl border border-fb-border bg-fb-main">
             <h2 className="border-b border-fb-border px-5 py-4 text-lg font-bold">{t("expenses.entries", { year })}</h2>

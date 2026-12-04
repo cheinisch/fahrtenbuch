@@ -773,6 +773,7 @@
     "costPerKm": "Costo al km",
     "costPerKmHint": "Costi totali ÷ km registrati nel registro di viaggio",
     "consumption": "Consumo medio",
+    "consumptionOverTime": "Consumo nel tempo",
     "consumptionHint": "Richiede due pieni completi con lettura del contachilometri.",
     "drivenKm": "Distanza percorsa",
     "tripCount": "{count} viaggi nel registro",

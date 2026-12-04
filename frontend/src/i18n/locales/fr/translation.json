@@ -773,6 +773,7 @@
     "costPerKm": "Coût au km",
     "costPerKmHint": "Coût total ÷ km enregistrés dans le carnet de bord",
     "consumption": "Consommation moy.",
+    "consumptionOverTime": "Consommation dans le temps",
     "consumptionHint": "Nécessite deux pleins complets avec relevé du compteur.",
     "drivenKm": "Distance parcourue",
     "tripCount": "{count} trajets dans le carnet de bord",

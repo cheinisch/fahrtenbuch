@@ -4160,6 +4160,11 @@ components:
         quantity: { type: [number, 'null'] }
         quantityUnit: { type: [string, 'null'] }
         pricePerUnit: { type: [number, 'null'] }
+        consumptionPer100Km:
+          type: [number, 'null']
+          description: >-
+            Verbrauch je 100 km seit der vorigen Volltankung (nur in der Liste, nur bei Volltankungen
+            mit Kilometerstand).
         fuelType: { type: [string, 'null'] }
         fullTank: { type: boolean }
         batteryStartPercent: { type: [number, 'null'] }

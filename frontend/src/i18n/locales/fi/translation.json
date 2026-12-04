@@ -773,6 +773,7 @@
     "costPerKm": "Kustannus per km",
     "costPerKmHint": "Kokonaiskulut ÷ ajopäiväkirjaan kirjatut km",
     "consumption": "Keskikulutus",
+    "consumptionOverTime": "Kulutus ajan mittaan",
     "consumptionHint": "Edellyttää kahta täyttä tankkausta matkamittarilukemineen.",
     "drivenKm": "Ajettu matka",
     "tripCount": "{count} ajoa ajopäiväkirjassa",
