@@ -8,7 +8,7 @@ commits are not listed.
 ## [Unreleased]
 
 ### Added
-- Vehicle costs: every full tank / full charge in the list shows its consumption per 100 km since the previous full one (`consumptionPer100Km` in `GET /expenses`).
+- Vehicle costs: every fueling / charge in the list shows its consumption per 100 km between two full ones (partial ones marked with Ø) (`consumptionPer100Km` in `GET /expenses`).
 - Vehicle costs: chart of the consumption over time (whole history of the vehicle, one chart per unit).
 - **Odometer reminders for the apps**: per vehicle you can set that the apps remind you to enter the odometer reading – weekly (weekday), monthly (day 1–28) or at the end of the month – from a chosen hour in the account's local time. The worker checks every 15 minutes and creates one reminder per vehicle and day (skipped if a reading was already entered); the apps fetch open reminders and show a notification. Migration `0040` (`odometer_reminders`); new `GET /odometer/reminders`, `POST /odometer/reminders/{id}/ack` and `GET`/`PUT /odometer/reminder-settings/{vehicleId}`. The web dashboard has no settings page for this yet.
 - **Merge window in the profile** (`tripMergeGapSeconds`, 0–900 s, default 120): sets the longest pause between two recordings of the same vehicle up to which the server merges them into one trip (multi-device reconciliation). 0 merges only recordings that overlap in time. Editable in the web profile (Tracking) and via `PATCH /users/me/settings`. Trips recorded by the same device are never merged any more, so a short stop (e.g. at the baker) no longer glues two trips together.
