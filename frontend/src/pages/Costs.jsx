@@ -130,7 +130,7 @@ export default function Costs() {
     .map((unit) => ({
       unit,
       points: history
-        .filter((entry) => entry.quantityUnit === unit && entry.fullTank && entry.consumptionPer100Km != null)
+        .filter((entry) => entry.quantityUnit === unit && entry.consumptionPer100Km != null)
         .map((entry) => ({ id: entry.id, date: entry.date, value: entry.consumptionPer100Km }))
         .reverse(),
     }))
@@ -149,8 +149,7 @@ export default function Costs() {
     }
     if (expense.odometerKm != null) parts.push(`${number(expense.odometerKm, { maximumFractionDigits: 1 })} km`);
     if (expense.consumptionPer100Km != null) {
-      // Ø: Teiltankung, Wert gilt für den ganzen Abschnitt bis zur nächsten Volltankung
-      parts.push(`${expense.fullTank ? "" : "Ø "}${number(expense.consumptionPer100Km, { maximumFractionDigits: 2 })} ${t(`expenses.units.${expense.quantityUnit}`)}/100 km`);
+      parts.push(`${number(expense.consumptionPer100Km, { maximumFractionDigits: 2 })} ${t(`expenses.units.${expense.quantityUnit}`)}/100 km`);
     }
     if (expense.fullTank) parts.push(expense.category === "charging" ? t("expenses.fullCharge") : t("expenses.fullTank"));
     if (expense.periodStart) parts.push(`${formatDate(expense.periodStart)} – ${formatDate(expense.periodEnd)}`);

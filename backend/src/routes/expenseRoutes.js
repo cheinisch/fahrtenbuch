@@ -286,30 +286,27 @@ export function consumptionIntervals(entries) {
   const state = new Map();
   for (const entry of sorted) {
     if (!entry.quantityUnit || entry.quantity == null) continue;
-    const unitState = state.get(entry.quantityUnit) || { lastFullOdometer: null, pending: 0, members: [], broken: false };
+    const unitState = state.get(entry.quantityUnit) || { lastFullOdometer: null, pending: 0, broken: false };
     state.set(entry.quantityUnit, unitState);
 
     if (entry.odometerMeters == null) {
       // Ohne Kilometerstand lässt sich das Intervall nicht schließen
       unitState.broken = true;
       unitState.pending += entry.quantity;
-      unitState.members.push(entry);
       continue;
     }
 
     unitState.pending += entry.quantity;
-    unitState.members.push(entry);
     if (!entry.fullTank) continue;
 
     if (unitState.lastFullOdometer != null && !unitState.broken) {
       const distanceMeters = entry.odometerMeters - unitState.lastFullOdometer;
       if (distanceMeters > 0) {
-        intervals.push({ entry, members: unitState.members, unit: entry.quantityUnit, quantity: unitState.pending, distanceMeters });
+        intervals.push({ entry, unit: entry.quantityUnit, quantity: unitState.pending, distanceMeters });
       }
     }
     unitState.lastFullOdometer = entry.odometerMeters;
     unitState.pending = 0;
-    unitState.members = [];
     unitState.broken = false;
   }
   return intervals;
@@ -337,7 +334,7 @@ export function computeConsumption(entries, from, to) {
   }));
 }
 
-// Verbrauch je Tankung; Teiltankungen erhalten den Wert der abschließenden Volltankung. Dafür zählt die gesamte Historie des Fahrzeugs, nicht nur
+// Verbrauch je Volltankung. Dafür zählt die gesamte Historie des Fahrzeugs, nicht nur
 // der gefilterte Zeitraum – sonst fehlt der ersten Tankung im Jahr der Vorgänger.
 async function consumptionByExpense(userId, rows) {
   const vehicleIds = [...new Set(rows.filter((row) => row.quantity != null).map((row) => row.vehicle_id))];
@@ -356,8 +353,8 @@ async function consumptionByExpense(userId, rows) {
       quantityUnit: row.quantity_unit,
       fullTank: Boolean(row.full_tank),
     }));
-    for (const { members, quantity, distanceMeters } of consumptionIntervals(entries)) {
-      for (const member of members) values.set(member.id, per100Km(quantity, distanceMeters));
+    for (const { entry, quantity, distanceMeters } of consumptionIntervals(entries)) {
+      values.set(entry.id, per100Km(quantity, distanceMeters));
     }
   }
   return values;

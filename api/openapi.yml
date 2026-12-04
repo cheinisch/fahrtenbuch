@@ -4163,8 +4163,8 @@ components:
         consumptionPer100Km:
           type: [number, 'null']
           description: >-
-            Verbrauch je 100 km zwischen zwei Volltankungen (nur in der Liste). Teiltankungen tragen
-            den Wert der Volltankung, die den Abschnitt abschließt; null, solange er offen ist.
+            Verbrauch je 100 km seit der vorigen Volltankung (nur in der Liste, nur bei Volltankungen
+            mit Kilometerstand).
         fuelType: { type: [string, 'null'] }
         fullTank: { type: boolean }
         batteryStartPercent: { type: [number, 'null'] }
