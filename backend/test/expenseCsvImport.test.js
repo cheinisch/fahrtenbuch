@@ -109,3 +109,18 @@ test("Hilfsfunktionen", () => {
   assert.equal(mapCostCategory("Parkhaus Mainz"), "parking");
   assert.equal(mapCostCategory("Kaffee"), "other");
 });
+
+test("Spritmonitor-Kosten mit Spalte „Gesamtkosten“, neueste zuerst", () => {
+  const csv = [
+    "Datum;Km-Stand;Kostenart;Gesamtkosten;Währung;Bemerkung;Wiederholung",
+    '20.04.2024;23800,00;Wagenpflege;50,00;"EUR";"";0',
+    '20.04.2024;23778,00;Ölwechsel;20,00;"EUR";"";0',
+  ].join("\n");
+  const { suggestion, mapping, result } = analyzeCsv(Buffer.from(csv));
+  assert.equal(suggestion.kind, "costs");
+  assert.equal(mapping.amount, 3);
+  assert.equal(mapping.costType, 2);
+  assert.deepEqual(result.entries.map((entry) => [entry.category, entry.amountCents]), [["cleaning", 5000], ["maintenance", 2000]]);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings, []);
+});

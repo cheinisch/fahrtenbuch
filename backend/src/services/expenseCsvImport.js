@@ -14,7 +14,7 @@ const HEADER_SYNONYMS = {
   date: ["datum", "date", "tankdatum", "day"],
   odometer: ["kmstand", "kilometerstand", "odometer", "mileage", "tachostand", "milesodometer"],
   quantity: ["spritmenge", "menge", "quantity", "liter", "litres", "liters", "volume", "kwh", "fuelquantity"],
-  amount: ["kosten", "betrag", "preis", "gesamtpreis", "totalprice", "price", "cost", "costs", "total", "amount", "summe"],
+  amount: ["kosten", "betrag", "preis", "gesamtpreis", "totalprice", "price", "cost", "costs", "gesamtkosten", "totalcost", "totalcosts", "total", "amount", "summe"],
   currency: ["wahrung", "waehrung", "currency"],
   tankType: ["tankart", "tanktype", "type", "fillingtype", "fulltank", "vollgetankt"],
   costType: ["kostenart", "costtype", "kategorie", "category", "art"],
@@ -71,16 +71,17 @@ export function readCsv(text) {
 export function suggestMapping(headers) {
   const normalized = headers.map(normalizeHeader);
   const mapping = {};
+  const assign = (field, index) => {
+    if (index >= 0 && !Object.values(mapping).includes(index)) mapping[field] = index;
+  };
+  // Erst alle exakten Treffer, dann Präfixe – sonst belegt „kosten“ (Betrag) die Spalte „Kostenart“
   for (const field of IMPORT_FIELDS) {
-    const synonyms = HEADER_SYNONYMS[field];
-    // Exakte Treffer zuerst, damit z. B. „Kosten“ nicht „Kostenart“ verdrängt
-    let index = normalized.findIndex((header) => synonyms.includes(header));
-    if (index < 0) {
-      index = normalized.findIndex((header) => synonyms.some((synonym) => synonym.length > 3 && header.startsWith(synonym)));
-    }
-    if (index >= 0 && !Object.values(mapping).includes(index)) {
-      mapping[field] = index;
-    }
+    assign(field, normalized.findIndex((header) => HEADER_SYNONYMS[field].includes(header)));
+  }
+  for (const field of IMPORT_FIELDS) {
+    if (mapping[field] != null) continue;
+    assign(field, normalized.findIndex((header, index) => !Object.values(mapping).includes(index)
+      && HEADER_SYNONYMS[field].some((synonym) => synonym.length > 3 && header.startsWith(synonym))));
   }
 
   const hasCostColumns = mapping.costType != null || mapping.title != null;
@@ -178,7 +179,7 @@ const COST_KEYWORDS = [
   ["financing", ["finanzierung", "kredit", "rate", "financing", "loan"]],
   ["parking", ["parken", "parking", "parkhaus", "parkgebuhr", "parkticket"]],
   ["toll", ["maut", "toll", "vignette", "fahre", "faehre", "ferry", "tunnel"]],
-  ["cleaning", ["wasche", "waesche", "pflege", "reinigung", "wash", "cleaning", "care", "waschanlage"]],
+  ["cleaning", ["wasche", "waesche", "pflege", "reinigung", "wagenpflege", "wash", "cleaning", "care", "waschanlage"]],
   ["charging", ["laden", "ladestrom", "charging", "strom", "wallbox"]],
   ["fuel", ["tanken", "kraftstoff", "benzin", "diesel", "adblue"]],
 ];
@@ -300,7 +301,7 @@ export function normalizeRows(rows, mapping, options) {
   }
 
   // Kilometerstände sollten mit dem Datum steigen – nur Hinweis, Import bleibt möglich
-  const sorted = entries.filter((entry) => entry.odometerMeters != null).sort((a, b) => (a.date === b.date ? a.line - b.line : a.date < b.date ? -1 : 1));
+  const sorted = entries.filter((entry) => entry.odometerMeters != null).sort((a, b) => (a.date === b.date ? a.odometerMeters - b.odometerMeters : a.date < b.date ? -1 : 1));
   for (let index = 1; index < sorted.length; index += 1) {
     if (sorted[index].odometerMeters < sorted[index - 1].odometerMeters) {
       warnings.push({ line: sorted[index].line, message: `Kilometerstand ${sorted[index].odometerMeters / 1000} km ist kleiner als der vorherige (${sorted[index - 1].odometerMeters / 1000} km).` });
