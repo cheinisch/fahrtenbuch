@@ -58,6 +58,7 @@ function initialState(expense, mode, vehicleId) {
     quantityUnit: expense?.quantityUnit || "l",
     fuelType: expense?.fuelType && expense.fuelType !== "electric" ? expense.fuelType : "",
     fullTank: expense ? Boolean(expense.fullTank) : true,
+    consumptionInvalid: Boolean(expense?.consumptionInvalid),
     batteryStartPercent: expense?.batteryStartPercent ?? "",
     batteryEndPercent: expense?.batteryEndPercent ?? "",
     usePeriod: Boolean(expense?.periodStart),
@@ -171,6 +172,7 @@ export default function ExpenseEditorModal({
       payload.quantityUnit = payload.quantity == null ? null : unit;
       payload.fuelType = form.category === "charging" ? "electric" : form.fuelType || null;
       payload.fullTank = form.fullTank;
+      payload.consumptionInvalid = form.fullTank && form.consumptionInvalid;
       if (form.category === "charging") {
         payload.batteryStartPercent = showBattery && form.batteryStartPercent !== "" ? Number(form.batteryStartPercent) : null;
         payload.batteryEndPercent = showBattery && form.batteryEndPercent !== "" ? Number(form.batteryEndPercent) : null;
@@ -296,6 +298,12 @@ export default function ExpenseEditorModal({
                         </p>
                       )}
                     </div>
+                    {form.fullTank && (
+                      <label className="mt-3 flex items-center gap-3 text-sm">
+                        <input type="checkbox" checked={form.consumptionInvalid} onChange={(e) => update("consumptionInvalid", e.target.checked)} className="size-4 accent-[var(--color-accent)]" />
+                        <span><span className="font-semibold">{t("expenses.consumptionInvalid")}</span><span className="block text-xs text-fb-muted">{t("expenses.editor.consumptionInvalidHint")}</span></span>
+                      </label>
+                    )}
                   </div>
                 ) : (
                   <div className="rounded-xl border border-fb-border bg-fb-surface p-4">

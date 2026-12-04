@@ -151,6 +151,7 @@ export default function Costs() {
     if (expense.consumptionPer100Km != null) {
       parts.push(`${number(expense.consumptionPer100Km, { maximumFractionDigits: 2 })} ${t(`expenses.units.${expense.quantityUnit}`)}/100 km`);
     }
+    if (expense.consumptionInvalid) parts.push(t("expenses.consumptionInvalid"));
     if (expense.fullTank) parts.push(expense.category === "charging" ? t("expenses.fullCharge") : t("expenses.fullTank"));
     if (expense.periodStart) parts.push(`${formatDate(expense.periodStart)} – ${formatDate(expense.periodEnd)}`);
     if (expense.vendor) parts.push(expense.vendor);

@@ -4138,6 +4138,7 @@ components:
         quantityUnit: { type: [string, 'null'], enum: [l, kwh, kg, null], description: Standard l (fuel) bzw. kwh (charging) }
         fuelType: { type: [string, 'null'], enum: [petrol, diesel, lpg, cng, electric, hydrogen, other, null] }
         fullTank: { type: boolean, default: false }
+        consumptionInvalid: { type: boolean, default: false, description: Verbrauch des mit dieser Volltankung abgeschlossenen Abschnitts nicht werten }
         batteryStartPercent: { type: [number, 'null'], minimum: 0, maximum: 100, description: Akkustand in Prozent vor dem Laden (nur category charging; bei anderen Kategorien verworfen) }
         batteryEndPercent: { type: [number, 'null'], minimum: 0, maximum: 100, description: Akkustand in Prozent nach dem Laden; nicht kleiner als batteryStartPercent }
         periodStart: { type: [string, 'null'], format: date }
@@ -4167,6 +4168,7 @@ components:
             mit Kilometerstand).
         fuelType: { type: [string, 'null'] }
         fullTank: { type: boolean }
+        consumptionInvalid: { type: boolean }
         batteryStartPercent: { type: [number, 'null'] }
         batteryEndPercent: { type: [number, 'null'] }
         periodStart: { type: [string, 'null'], format: date }

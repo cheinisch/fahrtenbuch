@@ -8,6 +8,7 @@ commits are not listed.
 ## [Unreleased]
 
 ### Added
+- Vehicle costs: the consumption of a full-tank interval can be marked as invalid (e.g. missing fueling); it is left out of list, average and chart (`consumptionInvalid`, migration `0046`).
 - Vehicle costs: every full tank / full charge in the list shows its consumption per 100 km since the previous full one (`consumptionPer100Km` in `GET /expenses`).
 - Vehicle costs: chart of the consumption over time (whole history of the vehicle, one chart per unit).
 - **Odometer reminders for the apps**: per vehicle you can set that the apps remind you to enter the odometer reading – weekly (weekday), monthly (day 1–28) or at the end of the month – from a chosen hour in the account's local time. The worker checks every 15 minutes and creates one reminder per vehicle and day (skipped if a reading was already entered); the apps fetch open reminders and show a notification. Migration `0040` (`odometer_reminders`); new `GET /odometer/reminders`, `POST /odometer/reminders/{id}/ack` and `GET`/`PUT /odometer/reminder-settings/{vehicleId}`. The web dashboard has no settings page for this yet.
@@ -31,6 +32,7 @@ commits are not listed.
 - **Employer mileage reimbursement**: vehicles get a default rate (€/km, `businessReimbursementRateEur`). When a trip becomes a business trip and has no rate yet, the vehicle default is copied into the trip (`reimbursementRateEur`); it can be adjusted per trip and is kept when the type changes later. Existing trips are not filled in. Trips return `reimbursementEur` (business trips only); statistics show the reimbursement per month and year (`GET /statistics`, `/statistics/monthly-odometer`, `/statistics/monthly-trips`).
 
 ### Fixed
+- Consumption: a fueling without quantity is no longer ignored. A full one starts a new measurement, a partial one makes the open interval incomputable.
 - CSV import: Spritmonitor cost exports with a `Gesamtkosten` column were rejected completely because `Kostenart` was taken as the amount. Several fuelings on one day no longer cause false odometer warnings.
 - "Deleted trips" (trip archive) showed "Das Feld „id“ muss eine UUID sein." and never listed archived trips: `GET /trips/archive` was registered after `GET /trips/{id}` and treated "archive" as a trip id. A test now checks that no fixed trip or vehicle path is shadowed by a `/:id` route.
 - Road routing in the trip editor no longer drives a section back and forth when a GPS point lies on the opposite carriageway of a dual carriageway: sections where the route turns around (comes back within 40 m after at least 300 m) are routed again via map matching of the neighbouring points, which keeps the point on the carriageway in the direction of travel. `POST /geocoding/route-path` additionally returns `uTurnGaps` and `correctedGaps`.
