@@ -1,7 +1,7 @@
 # ------------------------------------------------------------
 # Build Stage
 # ------------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:22-alpine3.23 AS builder
 
 WORKDIR /app
 
@@ -30,7 +30,7 @@ RUN npm prune --omit=dev
 # ------------------------------------------------------------
 # Runtime Stage
 # ------------------------------------------------------------
-FROM node:22-alpine
+FROM node:22-alpine3.23
 
 WORKDIR /app
 
@@ -53,7 +53,8 @@ COPY --from=builder /app .
 
 # PostgreSQL-Werkzeuge für `fahrtenbuch backup/restore`. Mehrere
 # Hauptversionen, damit pg_dump zur Serverversion passt (16 = Compose-Standard,
-# 17/18 für eigene neuere Datenbankserver).
+# 17/18 für eigene neuere Datenbankserver). Das Basis-Image ist auf Alpine 3.23
+# festgesetzt: ab Alpine 3.25 gibt es postgresql16-client nicht mehr.
 RUN apk add --no-cache postgresql16-client \
     && (apk add --no-cache postgresql17-client postgresql18-client || true) \
     && chmod +x /app/backend/src/cli/fahrtenbuch.js \
