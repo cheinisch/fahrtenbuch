@@ -692,6 +692,23 @@
 
   // ===== Costs =====
   "expenses": {
+    "filter": {
+      "title": "Filtro",
+      "month": "Mes",
+      "allMonths": "Todos los meses",
+      "category": "Tipo de gasto",
+      "allCategories": "Todos los tipos de gasto",
+      "search": "Buscar",
+      "searchPlaceholder": "Proveedor o nota",
+      "reset": "Restablecer filtros",
+      "noMatches": "No hay entradas para estos filtros."
+    },
+    "pagination": {
+      "summary": "{from}–{to} de {total}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pages}"
+    },
     "imported": "Importado",
     "import": {
       "open": "Importación CSV",

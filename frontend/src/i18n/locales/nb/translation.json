@@ -692,6 +692,23 @@
 
   // ===== Costs =====
   "expenses": {
+    "filter": {
+      "title": "Filter",
+      "month": "Måned",
+      "allMonths": "Alle måneder",
+      "category": "Kostnadstype",
+      "allCategories": "Alle kostnadstyper",
+      "search": "Søk",
+      "searchPlaceholder": "Leverandør eller notat",
+      "reset": "Tilbakestill filtre",
+      "noMatches": "Ingen oppføringer for disse filtrene."
+    },
+    "pagination": {
+      "summary": "{from}–{to} av {total}",
+      "previous": "Forrige",
+      "next": "Neste",
+      "page": "Side {page} av {pages}"
+    },
     "imported": "Importert",
     "import": {
       "open": "CSV-import",

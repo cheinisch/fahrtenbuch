@@ -692,6 +692,23 @@
 
   // ===== Costs =====
   "expenses": {
+    "filter": {
+      "title": "Filtr",
+      "month": "Miesiąc",
+      "allMonths": "Wszystkie miesiące",
+      "category": "Rodzaj kosztu",
+      "allCategories": "Wszystkie rodzaje kosztów",
+      "search": "Szukaj",
+      "searchPlaceholder": "Dostawca lub notatka",
+      "reset": "Resetuj filtry",
+      "noMatches": "Brak wpisów dla tych filtrów."
+    },
+    "pagination": {
+      "summary": "{from}–{to} z {total}",
+      "previous": "Wstecz",
+      "next": "Dalej",
+      "page": "Strona {page} z {pages}"
+    },
     "imported": "Zaimportowano",
     "import": {
       "open": "Import CSV",

@@ -22,6 +22,8 @@ import ExpenseEditorModal, { ENERGY_CATEGORIES } from "../components/expenses/Ex
 import ExpenseImportModal from "../components/expenses/ExpenseImportModal.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 
+const PAGE_SIZE = 25;
+const CATEGORIES = ["fuel", "charging", "insurance", "tax", "maintenance", "repair", "tires", "leasing", "financing", "parking", "toll", "cleaning", "inspection", "other"];
 const TRIP_TYPES = ["business", "commute", "private", "unclassified"];
 const selectClass = "mt-1 block h-11 rounded-lg border border-fb-border bg-fb-main px-3 text-sm text-fb-text";
 const fieldLabel = "text-[11px] uppercase tracking-[0.06em] text-fb-muted";
@@ -43,6 +45,11 @@ export default function Costs() {
   const [editor, setEditor] = useState({ open: false, expense: null, mode: "energy" });
   const [saving, setSaving] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  // Filter der Eintragsliste (Jahr gilt zusätzlich für die Auswertung oben); max. 25 Einträge pro Seite
+  const [category, setCategory] = useState("");
+  const [month, setMonth] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
@@ -93,6 +100,8 @@ export default function Costs() {
   }
 
   useEffect(() => { load(); }, [accessToken, vehicleId, year]);
+  // Fahrzeug- oder Jahreswechsel: Monat bleibt sinnvoll, zurück auf Seite 1
+  useEffect(() => { setPage(1); }, [vehicleId, year]);
 
   async function save(payload) {
     setSaving(true);
@@ -118,6 +127,30 @@ export default function Costs() {
     } catch (actionError) {
       setError(actionError.message);
     }
+  }
+
+  const monthNames = useMemo(
+    () => Array.from({ length: 12 }, (_, index) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "long" }).format(new Date(Date.UTC(2000, index, 1)))),
+    [locale],
+  );
+  const query = search.trim().toLowerCase();
+  const filtered = expenses.filter((expense) => {
+    if (category && expense.category !== category) return false;
+    if (month && expense.date?.slice(5, 7) !== month) return false;
+    if (query && !`${expense.vendor || ""} ${expense.notes || ""}`.toLowerCase().includes(query)) return false;
+    return true;
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+  const filtersActive = Boolean(category || month || query);
+
+  function resetFilters() {
+    setCategory("");
+    setMonth("");
+    setSearch("");
+    setPage(1);
   }
 
   const primaryCost = summary?.costs?.[0] || null;
@@ -168,11 +201,6 @@ export default function Costs() {
         <label className="text-xs font-medium text-fb-muted">{t("expenses.vehicle")}
           <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)} className={`${selectClass} min-w-[200px]`} disabled={vehicles.length === 0}>
             {vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name}</option>)}
-          </select>
-        </label>
-        <label className="text-xs font-medium text-fb-muted">{t("expenses.year")}
-          <select value={year} onChange={(e) => setYear(e.target.value)} className={selectClass}>
-            {years.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
           </select>
         </label>
         <button type="button" disabled={!vehicleId} onClick={() => setEditor({ open: true, expense: null, mode: "energy" })} className={primaryButton}><PlusIcon className="size-[18px]" />{t("expenses.addEnergy")}</button>
@@ -265,27 +293,64 @@ export default function Costs() {
 
           <section className="rounded-xl border border-fb-border bg-fb-main">
             <h2 className="border-b border-fb-border px-5 py-4 text-lg font-bold">{t("expenses.entries", { year })}</h2>
+            <div role="group" aria-label={t("expenses.filter.title")} className="flex flex-wrap items-end gap-3 border-b border-fb-border px-5 py-4">
+              <label className="text-xs font-medium text-fb-muted">{t("expenses.year")}
+                <select value={year} onChange={(e) => setYear(e.target.value)} className={selectClass}>
+                  {years.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-medium text-fb-muted">{t("expenses.filter.month")}
+                <select value={month} onChange={(e) => { setMonth(e.target.value); setPage(1); }} className={selectClass}>
+                  <option value="">{t("expenses.filter.allMonths")}</option>
+                  {monthNames.map((name, index) => <option key={name} value={String(index + 1).padStart(2, "0")}>{name}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-medium text-fb-muted">{t("expenses.filter.category")}
+                <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className={selectClass}>
+                  <option value="">{t("expenses.filter.allCategories")}</option>
+                  {CATEGORIES.map((entry) => <option key={entry} value={entry}>{t(`expenses.categories.${entry}`)}</option>)}
+                </select>
+              </label>
+              <label className="min-w-[180px] flex-1 text-xs font-medium text-fb-muted">{t("expenses.filter.search")}
+                <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t("expenses.filter.searchPlaceholder")} className={`${selectClass} w-full`} />
+              </label>
+              {filtersActive && <button type="button" onClick={resetFilters} className={secondaryButton}>{t("expenses.filter.reset")}</button>}
+            </div>
             {loading ? (
               <p className="p-5 text-sm text-fb-muted">{t("common.loading")}</p>
             ) : expenses.length === 0 ? (
               <p className="p-5 text-sm text-fb-muted">{t("expenses.empty")}</p>
+            ) : filtered.length === 0 ? (
+              <p className="p-5 text-sm text-fb-muted">{t("expenses.filter.noMatches")}</p>
             ) : (
-              <ul className="divide-y divide-fb-border">
-                {expenses.map((expense) => (
-                  <li key={expense.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
-                    <span className="w-28 shrink-0 text-sm text-fb-muted">{formatDate(expense.date)}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold">{t(`expenses.categories.${expense.category}`)}</p>
-                      <p className="truncate text-xs text-fb-muted">{details(expense) || expense.notes || "–"}</p>
+              <>
+                <ul className="divide-y divide-fb-border">
+                  {pageRows.map((expense) => (
+                    <li key={expense.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
+                      <span className="w-28 shrink-0 text-sm text-fb-muted">{formatDate(expense.date)}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold">{t(`expenses.categories.${expense.category}`)}</p>
+                        <p className="truncate text-xs text-fb-muted">{details(expense) || expense.notes || "–"}</p>
+                      </div>
+                      <span className="text-sm font-semibold">{money(expense.amount, expense.currency)}</span>
+                      <div className="flex gap-1">
+                        <button type="button" onClick={() => setEditor({ open: true, expense, mode: ENERGY_CATEGORIES.includes(expense.category) ? "energy" : "other" })} className="rounded-lg p-2 text-fb-muted hover:bg-fb-surface hover:text-fb-text"><span className="sr-only">{t("expenses.edit")}</span><PencilSquareIcon className="size-5" /></button>
+                        <button type="button" onClick={() => remove(expense)} className="rounded-lg p-2 text-fb-muted hover:bg-fb-surface hover:text-fb-danger"><span className="sr-only">{t("expenses.delete")}</span><TrashIcon className="size-5" /></button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <nav aria-label={t("expenses.pagination.page", { page: currentPage, pages: pageCount })} className="flex flex-wrap items-center justify-between gap-3 border-t border-fb-border px-5 py-3 text-sm">
+                  <span className="text-fb-muted">{t("expenses.pagination.summary", { from: pageStart + 1, to: pageStart + pageRows.length, total: filtered.length })}</span>
+                  {pageCount > 1 && (
+                    <div className="flex items-center gap-3">
+                      <button type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} className={secondaryButton}>{t("expenses.pagination.previous")}</button>
+                      <span className="text-fb-muted">{t("expenses.pagination.page", { page: currentPage, pages: pageCount })}</span>
+                      <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)} className={secondaryButton}>{t("expenses.pagination.next")}</button>
                     </div>
-                    <span className="text-sm font-semibold">{money(expense.amount, expense.currency)}</span>
-                    <div className="flex gap-1">
-                      <button type="button" onClick={() => setEditor({ open: true, expense, mode: ENERGY_CATEGORIES.includes(expense.category) ? "energy" : "other" })} className="rounded-lg p-2 text-fb-muted hover:bg-fb-surface hover:text-fb-text"><span className="sr-only">{t("expenses.edit")}</span><PencilSquareIcon className="size-5" /></button>
-                      <button type="button" onClick={() => remove(expense)} className="rounded-lg p-2 text-fb-muted hover:bg-fb-surface hover:text-fb-danger"><span className="sr-only">{t("expenses.delete")}</span><TrashIcon className="size-5" /></button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                  )}
+                </nav>
+              </>
             )}
           </section>
         </>

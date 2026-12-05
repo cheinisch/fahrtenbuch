@@ -693,6 +693,23 @@
 
   // ===== Kosten =====
   "expenses": {
+    "filter": {
+      "title": "Filter",
+      "month": "Monat",
+      "allMonths": "Alle Monate",
+      "category": "Kostenart",
+      "allCategories": "Alle Kostenarten",
+      "search": "Suche",
+      "searchPlaceholder": "Anbieter oder Notiz",
+      "reset": "Filter zurücksetzen",
+      "noMatches": "Keine Einträge für diese Filter."
+    },
+    "pagination": {
+      "summary": "{from}–{to} von {total}",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "page": "Seite {page} von {pages}"
+    },
     "imported": "Import",
     "import": {
       "open": "CSV-Import",

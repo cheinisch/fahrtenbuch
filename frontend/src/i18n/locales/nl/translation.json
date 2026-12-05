@@ -692,6 +692,23 @@
 
   // ===== Costs =====
   "expenses": {
+    "filter": {
+      "title": "Filter",
+      "month": "Maand",
+      "allMonths": "Alle maanden",
+      "category": "Kostensoort",
+      "allCategories": "Alle kostensoorten",
+      "search": "Zoeken",
+      "searchPlaceholder": "Leverancier of notitie",
+      "reset": "Filters resetten",
+      "noMatches": "Geen items voor deze filters."
+    },
+    "pagination": {
+      "summary": "{from}–{to} van {total}",
+      "previous": "Vorige",
+      "next": "Volgende",
+      "page": "Pagina {page} van {pages}"
+    },
     "imported": "Geïmporteerd",
     "import": {
       "open": "CSV-import",

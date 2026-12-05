@@ -692,6 +692,23 @@
 
   // ===== Costs =====
   "expenses": {
+    "filter": {
+      "title": "Suodatin",
+      "month": "Kuukausi",
+      "allMonths": "Kaikki kuukaudet",
+      "category": "Kulutyyppi",
+      "allCategories": "Kaikki kulutyypit",
+      "search": "Haku",
+      "searchPlaceholder": "Toimittaja tai muistiinpano",
+      "reset": "Nollaa suodattimet",
+      "noMatches": "Ei merkintöjä näillä suodattimilla."
+    },
+    "pagination": {
+      "summary": "{from}–{to} / {total}",
+      "previous": "Edellinen",
+      "next": "Seuraava",
+      "page": "Sivu {page} / {pages}"
+    },
     "imported": "Tuotu",
     "import": {
       "open": "CSV-tuonti",
