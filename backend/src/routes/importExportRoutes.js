@@ -654,6 +654,10 @@ function addPdfFooter(document) {
 
   for (let index = range.start; index < range.start + range.count; index += 1) {
     document.switchToPage(index);
+    // Die Fußzeile liegt unterhalb des unteren Rands; ohne margins.bottom = 0
+    // hängt pdfkit bei jedem text() eine leere Seite an.
+    const bottomMargin = document.page.margins.bottom;
+    document.page.margins.bottom = 0;
     document
       .font("Helvetica")
       .fontSize(7.5)
@@ -664,6 +668,7 @@ function addPdfFooter(document) {
         566,
         { width: 770, align: "right" },
       );
+    document.page.margins.bottom = bottomMargin;
   }
 }
 

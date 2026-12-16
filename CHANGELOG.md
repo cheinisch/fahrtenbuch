@@ -32,6 +32,7 @@ commits are not listed.
 - **Employer mileage reimbursement**: vehicles get a default rate (€/km, `businessReimbursementRateEur`). When a trip becomes a business trip and has no rate yet, the vehicle default is copied into the trip (`reimbursementRateEur`); it can be adjusted per trip and is kept when the type changes later. Existing trips are not filled in. Trips return `reimbursementEur` (business trips only); statistics show the reimbursement per month and year (`GET /statistics`, `/statistics/monthly-odometer`, `/statistics/monthly-trips`).
 
 ### Fixed
+- PDF export: the page footer no longer appends a blank page for every content page.
 - CSV and PDF export: start and end odometer of a trip were always empty. They are now taken from odometer readings with a time of day on the same day, before or after the trip (no values are calculated).
 - Consumption: a fueling without quantity is no longer ignored. A full one starts a new measurement, a partial one makes the open interval incomputable.
 - CSV import: Spritmonitor cost exports with a `Gesamtkosten` column were rejected completely because `Kostenart` was taken as the amount. Several fuelings on one day no longer cause false odometer warnings.
