@@ -945,6 +945,7 @@ export const deleteSkodaConnection = (token) => apiRequest(token, "/api/v1/users
 export const getSkodaMeasurements = (token) => apiRequest(token, "/api/v1/users/me/skoda/measurements");
 export const pollSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda/poll", { method: "POST" });
 
+export const getManufacturers = (token) => apiRequest(token, "/api/v1/vehicles/manufacturers");
 export const getTeslamateConnection = (token) => apiRequest(token, "/api/v1/users/me/teslamate");
 export const saveTeslamateConnection = (token, payload) =>
   apiRequest(token, "/api/v1/users/me/teslamate", { method: "PUT", body: JSON.stringify(payload) });

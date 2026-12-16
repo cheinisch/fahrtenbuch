@@ -16,7 +16,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Changed
 
-- The vehicle manufacturer is selected from a list (Skoda or Other with free text).
+- The vehicle manufacturer is selected from a list (BMW, MINI, Skoda, Tesla or Other with free text).
 - Splitting and merging trips carries the odometer values along; the export continues counting from a value stored on a trip.
 - Internal cleanup: shared helpers for date and distance formatting, downloads, data transfer and home/work location routes.
 
@@ -25,6 +25,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 - `PUT /trips/{id}/odometer`; trips now return `startOdometerKm` and `endOdometerKm`.
 - `GET/PUT/DELETE /users/me/skoda`, `POST /users/me/skoda/poll`, `GET /users/me/skoda/measurements`.
 - `GET/PUT/DELETE /users/me/teslamate`, `POST /users/me/teslamate/sync`.
+- `GET /vehicles/manufacturers` with the selectable manufacturers.
 - `GET/PUT/DELETE /users/me/bmw`, `POST /users/me/bmw/auth`, `/auth/complete`, `/poll`.
 
 ### Upgrade notes

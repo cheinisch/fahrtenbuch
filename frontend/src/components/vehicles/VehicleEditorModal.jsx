@@ -8,7 +8,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 import { codeKey } from "../../i18n/translate.js";
-import { getSkodaConnection, getVehicles } from "../../api/app.js";
+import { getManufacturers, getSkodaConnection, getVehicles } from "../../api/app.js";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 
 // Antriebsart je Fahrzeug, siehe Backend vehicles.fuel_type
@@ -16,13 +16,14 @@ const FUEL_TYPES = ["petrol", "diesel", "electric", "plugin_hybrid", "gas"];
 const SECONDARY_FUEL_TYPES = ["petrol", "diesel", "gas"];
 
 // Auswählbare Hersteller; alles andere läuft über „Anderer“ mit Freitext
-const MANUFACTURERS = ["Skoda"];
+// Rückfall, falls die Liste vom Server noch nicht geladen ist
+const DEFAULT_MANUFACTURERS = ["BMW", "MINI", "Skoda", "Tesla"];
 const OTHER_MANUFACTURER = "other";
 
-function manufacturerState(value) {
+function manufacturerState(value, manufacturers = DEFAULT_MANUFACTURERS) {
   const text = (value || "").trim();
   if (!text) return { manufacturer: "", customManufacturer: "" };
-  const known = MANUFACTURERS.find((name) => name.toLowerCase() === text.toLowerCase().replace("š", "s"));
+  const known = manufacturers.find((name) => name.toLowerCase() === text.toLowerCase().replace("š", "s"));
   return known
     ? { manufacturer: known, customManufacturer: "" }
     : { manufacturer: OTHER_MANUFACTURER, customManufacturer: text };
@@ -78,6 +79,23 @@ export default function VehicleEditorModal({
     Promise.all([getSkodaConnection(accessToken), getVehicles(accessToken)])
       .then(([connection, vehicles]) => {
         if (active) setSkoda({ vins: connection.vins || [], vehicles: vehicles.filter((entry) => entry.isOwner) });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [open, accessToken]);
+
+  const [manufacturers, setManufacturers] = useState(DEFAULT_MANUFACTURERS);
+  useEffect(() => {
+    if (!open) return undefined;
+    let active = true;
+    getManufacturers(accessToken)
+      .then((value) => {
+        if (!active) return;
+        const names = value.manufacturers.map((entry) => entry.name);
+        setManufacturers(names);
+        setForm((current) => (current.manufacturer === OTHER_MANUFACTURER
+          ? { ...current, ...manufacturerState(current.customManufacturer, names) }
+          : current));
       })
       .catch(() => {});
     return () => { active = false; };
@@ -183,7 +201,7 @@ export default function VehicleEditorModal({
                   <label className="text-sm font-medium">{t("vehicleEditor.manufacturer")}
                     <select value={form.manufacturer} onChange={(e) => update("manufacturer", e.target.value)} className={fieldClass}>
                       <option value="">{t("vehicleEditor.manufacturerNone")}</option>
-                      {MANUFACTURERS.map((name) => <option key={name} value={name}>{name}</option>)}
+                      {manufacturers.map((name) => <option key={name} value={name}>{name}</option>)}
                       <option value={OTHER_MANUFACTURER}>{t("vehicleEditor.manufacturerOther")}</option>
                     </select>
                   </label>

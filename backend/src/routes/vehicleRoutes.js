@@ -1,3 +1,4 @@
+import { MANUFACTURERS } from "../lib/manufacturers.js";
 import crypto from "node:crypto";
 import { Router } from "express";
 
@@ -248,6 +249,11 @@ async function assertBluetoothTrackingAvailable(client, userId, bluetoothMac, ex
     );
   }
 }
+
+// Vor "/:id" registrieren
+vehicleRoutes.get("/manufacturers", (request, response) => {
+  response.json({ manufacturers: MANUFACTURERS });
+});
 
 vehicleRoutes.get(
   "/",

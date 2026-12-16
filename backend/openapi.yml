@@ -628,6 +628,27 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Vehicle' }
 
+  /vehicles/manufacturers:
+    get:
+      tags: [Vehicles]
+      summary: Selectable vehicle manufacturers
+      description: The vehicle field stays free text; clients offer this list plus an "other" input.
+      responses:
+        '200':
+          description: Hersteller
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  manufacturers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        vehicleApi: { type: [string, 'null'], enum: [bmw, skoda, teslamate, null] }
+
   /vehicles/{id}:
     get:
       tags: [Vehicles]
