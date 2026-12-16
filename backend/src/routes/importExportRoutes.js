@@ -17,6 +17,7 @@ import {
   xmlEscape,
 } from "../lib/exportFormat.js";
 import { routeDistance } from "../lib/geo.js";
+import { assignOdometerReadings } from "../lib/odometerAssignment.js";
 import { mapTrip } from "../lib/mappers.js";
 import {
   dateQuery,
@@ -195,8 +196,49 @@ async function loadExportTrips(request, options = {}) {
 
   return {
     ...filter,
-    trips: result.rows,
+    trips: await attachOdometerReadings(request.auth.userId, result.rows),
   };
+}
+
+/** Ergänzt fehlende Start-/Endstände aus den Ablesungen des Fahrzeugs. */
+async function attachOdometerReadings(userId, trips) {
+  if (trips.length === 0) {
+    return trips;
+  }
+
+  const vehicleIds = [...new Set(trips.map((trip) => trip.vehicle_id))];
+  const [allTrips, readings] = await Promise.all([
+    // Ohne Filter und inklusive Fahrten von Mitnutzern: sie begrenzen die Zuordnung
+    pool.query(
+      `SELECT id, vehicle_id, started_at, ended_at, start_timezone, end_timezone
+         FROM trips
+        WHERE vehicle_id = ANY($1::uuid[]) AND archived_at IS NULL`,
+      [vehicleIds],
+    ),
+    pool.query(
+      `SELECT vehicle_id, reading_at, odometer_meters
+         FROM vehicle_odometer_readings
+        WHERE user_id = $1 AND vehicle_id = ANY($2::uuid[]) AND reading_at IS NOT NULL`,
+      [userId, vehicleIds],
+    ),
+  ]);
+
+  const assigned = new Map();
+  for (const vehicleId of vehicleIds) {
+    const ofVehicle = (row) => row.vehicle_id === vehicleId;
+    const values = assignOdometerReadings(
+      allTrips.rows.filter(ofVehicle),
+      readings.rows.filter(ofVehicle),
+      trips[0].user_timezone,
+    );
+    values.forEach((value, tripId) => assigned.set(tripId, value));
+  }
+
+  return trips.map((trip) => ({
+    ...trip,
+    start_odometer_meters: trip.start_odometer_meters ?? assigned.get(trip.id)?.start ?? null,
+    end_odometer_meters: trip.end_odometer_meters ?? assigned.get(trip.id)?.end ?? null,
+  }));
 }
 
 function summarizeTrips(trips) {
