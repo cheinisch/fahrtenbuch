@@ -30,9 +30,10 @@ commits are not listed.
 - **First sign-in assistant** for accounts created by an administrator: own password, profile, linking Google/Microsoft (only enabled providers), shared and own vehicles, pairing the app. If only a password change is required, just that step is shown.
 - **E-mail tab** in the administration: shows the SMTP configuration detected from `SMTP_*` and sends a test e-mail. New optional `SMTP_FROM_NAME`.
 - **Employer mileage reimbursement**: vehicles get a default rate (€/km, `businessReimbursementRateEur`). When a trip becomes a business trip and has no rate yet, the vehicle default is copied into the trip (`reimbursementRateEur`); it can be adjusted per trip and is kept when the type changes later. Existing trips are not filled in. Trips return `reimbursementEur` (business trips only); statistics show the reimbursement per month and year (`GET /statistics`, `/statistics/monthly-odometer`, `/statistics/monthly-trips`).
-- CSV and PDF export: missing odometer values are calculated from the last reading plus trip distances and marked as calculated (`~` in the PDF, `startOdometerSource`/`endOdometerSource` in the CSV). Differences to the next reading are listed.
+- CSV and PDF export: missing odometer values are calculated from the last reading plus trip distances and marked as calculated (`~` in the PDF, `startOdometerSource`/`endOdometerSource` in the CSV). Differences to the next reading and overlapping trips are listed; values are still calculated.
 
 ### Fixed
+- Export (CSV, PDF, GPX): source trips and duplicates from the multi-device reconciliation were exported in addition to the merged trip and counted twice.
 - PDF export: the page footer no longer appends a blank page for every content page.
 - CSV and PDF export: start and end odometer of a trip were always empty. They are now taken from odometer readings with a time of day on the same day, before or after the trip.
 - Consumption: a fueling without quantity is no longer ignored. A full one starts a new measurement, a partial one makes the open interval incomputable.

@@ -59,8 +59,9 @@ const OVERLAP_TOLERANCE_MS = 60_000;
  * Wie assignOdometerReadings, füllt aber die Lücken: vom letzten abgelesenen Stand
  * aus werden die Fahrtstrecken addiert. Berechnete Werte sind als solche markiert,
  * Ablesungen haben Vorrang. Die Differenz zur nächsten Ablesung wird gemeldet und
- * nicht auf die Fahrten verteilt. Ein Abschnitt bleibt leer, wenn die Fahrten mehr
- * ergeben als der Tacho, sich überschneiden oder unvollständig sind.
+ * nicht auf die Fahrten verteilt. Auch wenn die Fahrten mehr ergeben als der Tacho
+ * oder sich überschneiden, wird weitergerechnet, damit man den Fehler findet.
+ * Nur ohne Ende oder Strecke einer Fahrt ist der folgende Stand unbekannt.
  */
 export function fillOdometerValues(trips, readings, userTimeZone) {
   const time = (value) => new Date(value).getTime();
@@ -93,43 +94,44 @@ export function fillOdometerValues(trips, readings, userTimeZone) {
   anchors.forEach((anchor, index) => {
     const next = anchors[index + 1];
     const segment = sorted.slice(anchor.position, next?.position);
-    const computed = [];
     let meters = anchor.meters;
-    let problem = null;
+    let incomplete = false;
     let previousEnd = -Infinity;
+    const overlaps = [];
 
     for (const trip of segment) {
-      if (trip.ended_at == null || trip.distance_meters == null) problem = "incomplete";
-      else if (time(trip.started_at) < previousEnd - OVERLAP_TOLERANCE_MS) problem = "overlap";
-      if (problem) break;
-      previousEnd = time(trip.ended_at);
-      computed.push({ id: trip.id, start: meters, end: meters + Number(trip.distance_meters) });
-      meters += Number(trip.distance_meters);
-    }
-
-    const difference = next ? next.meters - meters : null;
-    if (next && !problem && difference < 0) problem = "exceeds";
-
-    // Ohne folgende Ablesung gilt alles bis zum ersten Problem
-    if (!next || !problem) {
-      for (const entry of computed) {
-        const value = values.get(entry.id);
-        if (value.start == null) Object.assign(value, { start: entry.start, startSource: "berechnet" });
-        if (value.end == null) Object.assign(value, { end: entry.end, endSource: "berechnet" });
+      if (trip.ended_at == null || trip.distance_meters == null) {
+        incomplete = true;
+        break;
       }
+      if (time(trip.started_at) < previousEnd - OVERLAP_TOLERANCE_MS) overlaps.push(trip);
+      previousEnd = Math.max(previousEnd, time(trip.ended_at));
+
+      const end = meters + Number(trip.distance_meters);
+      const value = values.get(trip.id);
+      if (value.start == null) Object.assign(value, { start: meters, startSource: "berechnet" });
+      if (value.end == null) Object.assign(value, { end, endSource: "berechnet" });
+      meters = end;
     }
 
-    if (problem || (next && difference >= MIN_DIFFERENCE_METERS)) {
-      const neighbors = segment.length
-        ? segment
-        : sorted.slice(Math.max(0, anchor.position - 1), anchor.position + 1);
-      issues.push({
-        from: anchor.at,
-        to: next?.at ?? null,
-        problem: problem ?? "unrecorded",
-        differenceMeters: problem && problem !== "exceeds" ? null : Math.abs(difference),
-        tripIds: neighbors.map((trip) => trip.id),
-      });
+    const neighbors = segment.length
+      ? segment
+      : sorted.slice(Math.max(0, anchor.position - 1), anchor.position + 1);
+    const report = (problem, differenceMeters = null, at = anchor.at) => issues.push({
+      from: at,
+      to: next?.at ?? null,
+      problem,
+      differenceMeters,
+      tripIds: neighbors.map((trip) => trip.id),
+    });
+
+    for (const trip of overlaps) report("overlap", null, trip.started_at);
+    if (incomplete) {
+      report("incomplete");
+    } else if (next) {
+      const difference = next.meters - meters;
+      if (difference < 0) report("exceeds", -difference);
+      else if (difference >= MIN_DIFFERENCE_METERS) report("unrecorded", difference);
     }
   });
 

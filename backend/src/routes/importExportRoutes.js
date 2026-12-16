@@ -109,6 +109,8 @@ function buildExportFilter(request, { allowTripId = false } = {}) {
   const conditions = [
     "t.user_id = $1",
     "t.archived_at IS NULL",
+    // Ursprungsfahrten und Dubletten aus dem Geräte-Abgleich nicht doppelt zählen
+    "COALESCE(t.reconciliation_status, 'canonical') = 'canonical'",
     "t.status = 'completed'",
   ];
 
@@ -212,7 +214,8 @@ async function attachOdometerReadings(userId, trips) {
     pool.query(
       `SELECT id, vehicle_id, started_at, ended_at, start_timezone, end_timezone, distance_meters
          FROM trips
-        WHERE vehicle_id = ANY($1::uuid[]) AND archived_at IS NULL`,
+        WHERE vehicle_id = ANY($1::uuid[]) AND archived_at IS NULL
+          AND COALESCE(reconciliation_status, 'canonical') = 'canonical'`,
       [vehicleIds],
     ),
     pool.query(
@@ -257,12 +260,15 @@ async function attachOdometerReadings(userId, trips) {
 
 function describeOdometerIssue(issue) {
   const date = (value) => formatInTimeZone(value, issue.timeZone, "de-DE", { dateStyle: "short" });
+  if (issue.problem === "overlap") {
+    // Mit Uhrzeit, damit sich die doppelte Fahrt finden lässt
+    return `${issue.vehicleName}, ${formatInTimeZone(issue.from, issue.timeZone)}: Fahrt überschneidet sich mit einer früheren`;
+  }
   const period = issue.to ? `${date(issue.from)} bis ${date(issue.to)}` : `ab ${date(issue.from)}`;
   const km = issue.differenceMeters == null ? "" : `${formatKm(issue.differenceMeters)} km`;
   const text = {
     unrecorded: `${km} laut Tacho ohne erfasste Fahrt`,
-    exceeds: `Fahrten ergeben ${km} mehr als der Tacho, nicht berechnet`,
-    overlap: "Fahrten überschneiden sich, nicht weiter berechnet",
+    exceeds: `Fahrten ergeben ${km} mehr als der Tacho, bitte Fahrten prüfen`,
     incomplete: "Fahrt ohne Ende oder Strecke, nicht weiter berechnet",
   }[issue.problem];
   return `${issue.vehicleName}, ${period}: ${text}`;
@@ -500,7 +506,7 @@ exportRoutes.get(
         loaded.odometerIssues.length > 0 && {
           code: "ODOMETER_DIFFERENCE",
           level: "warning",
-          message: `${loaded.odometerIssues.length} Abschnitt(e), in denen Tacho und Fahrten nicht zusammenpassen (Details im PDF).`,
+          message: `${loaded.odometerIssues.length} Unstimmigkeit(en) zwischen Tacho und Fahrten (Details im PDF).`,
         },
         summary.missingPurposeCount > 0 && {
           code: "MISSING_BUSINESS_PURPOSE",

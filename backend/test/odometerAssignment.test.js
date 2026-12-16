@@ -68,21 +68,21 @@ test("meldet die Differenz zur nächsten Ablesung, ohne sie zu verteilen", () =>
   assert.equal(issues[0].differenceMeters, 10000);
 });
 
-test("lässt den Abschnitt leer, wenn die Fahrten mehr ergeben als der Tacho", () => {
+test("rechnet auch weiter, wenn die Fahrten mehr ergeben als der Tacho", () => {
   const { values, issues } = fill(two, [reading("2026-03-02T07:00:00Z", 100), reading("2026-03-04T07:00:00Z", 150)]);
-  assert.equal(values.get("a").end, null);
-  assert.equal(values.get("b").start, null);
+  assert.equal(values.get("a").end, 140000);
+  assert.equal(values.get("b").end, 170000);
   assert.equal(issues[0].problem, "exceeds");
   assert.equal(issues[0].differenceMeters, 20000);
 });
 
-test("rechnet bei überschneidenden Fahrten nicht weiter", () => {
+test("rechnet bei überschneidenden Fahrten weiter und meldet sie", () => {
   const { values, issues } = fill(
     [two[0], driven("x", "2026-03-02T08:00:00Z", "2026-03-02T09:00:00Z", 40)],
     [reading("2026-03-02T07:00:00Z", 100)],
   );
   assert.equal(issues[0].problem, "overlap");
-  assert.equal([...values.values()].filter((value) => value.end != null).length, 1);
+  assert.equal([...values.values()].filter((value) => value.end != null).length, 2);
 });
 
 test("ohne vorherige Ablesung bleibt alles leer", () => {
