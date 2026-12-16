@@ -17,7 +17,7 @@ import {
   xmlEscape,
 } from "../lib/exportFormat.js";
 import { routeDistance } from "../lib/geo.js";
-import { assignOdometerReadings } from "../lib/odometerAssignment.js";
+import { fillOdometerValues } from "../lib/odometerAssignment.js";
 import { mapTrip } from "../lib/mappers.js";
 import {
   dateQuery,
@@ -196,21 +196,21 @@ async function loadExportTrips(request, options = {}) {
 
   return {
     ...filter,
-    trips: await attachOdometerReadings(request.auth.userId, result.rows),
+    ...(await attachOdometerReadings(request.auth.userId, result.rows)),
   };
 }
 
-/** Ergänzt fehlende Start-/Endstände aus den Ablesungen des Fahrzeugs. */
+/** Ergänzt fehlende Start-/Endstände aus Ablesungen und Fahrtstrecken. */
 async function attachOdometerReadings(userId, trips) {
   if (trips.length === 0) {
-    return trips;
+    return { trips, odometerIssues: [] };
   }
 
   const vehicleIds = [...new Set(trips.map((trip) => trip.vehicle_id))];
   const [allTrips, readings] = await Promise.all([
     // Ohne Filter und inklusive Fahrten von Mitnutzern: sie begrenzen die Zuordnung
     pool.query(
-      `SELECT id, vehicle_id, started_at, ended_at, start_timezone, end_timezone
+      `SELECT id, vehicle_id, started_at, ended_at, start_timezone, end_timezone, distance_meters
          FROM trips
         WHERE vehicle_id = ANY($1::uuid[]) AND archived_at IS NULL`,
       [vehicleIds],
@@ -224,22 +224,52 @@ async function attachOdometerReadings(userId, trips) {
   ]);
 
   const assigned = new Map();
+  const issues = [];
+  const exported = new Set(trips.map((trip) => trip.id));
   for (const vehicleId of vehicleIds) {
     const ofVehicle = (row) => row.vehicle_id === vehicleId;
-    const values = assignOdometerReadings(
+    const result = fillOdometerValues(
       allTrips.rows.filter(ofVehicle),
       readings.rows.filter(ofVehicle),
       trips[0].user_timezone,
     );
-    values.forEach((value, tripId) => assigned.set(tripId, value));
+    result.values.forEach((value, tripId) => assigned.set(tripId, value));
+    const vehicleName = trips.find(ofVehicle).vehicle_name;
+    issues.push(...result.issues
+      .filter((issue) => issue.tripIds.some((id) => exported.has(id)))
+      .map((issue) => ({ ...issue, vehicleName, timeZone: resolveTimeZone(trips[0].user_timezone) })));
   }
 
-  return trips.map((trip) => ({
-    ...trip,
-    start_odometer_meters: trip.start_odometer_meters ?? assigned.get(trip.id)?.start ?? null,
-    end_odometer_meters: trip.end_odometer_meters ?? assigned.get(trip.id)?.end ?? null,
-  }));
+  return {
+    odometerIssues: issues,
+    trips: trips.map((trip) => {
+      const value = assigned.get(trip.id);
+      return {
+        ...trip,
+        start_odometer_meters: trip.start_odometer_meters ?? value?.start ?? null,
+        end_odometer_meters: trip.end_odometer_meters ?? value?.end ?? null,
+        start_odometer_source: trip.start_odometer_meters != null ? "abgelesen" : value?.startSource ?? null,
+        end_odometer_source: trip.end_odometer_meters != null ? "abgelesen" : value?.endSource ?? null,
+      };
+    }),
+  };
 }
+
+function describeOdometerIssue(issue) {
+  const date = (value) => formatInTimeZone(value, issue.timeZone, "de-DE", { dateStyle: "short" });
+  const period = issue.to ? `${date(issue.from)} bis ${date(issue.to)}` : `ab ${date(issue.from)}`;
+  const km = issue.differenceMeters == null ? "" : `${formatKm(issue.differenceMeters)} km`;
+  const text = {
+    unrecorded: `${km} laut Tacho ohne erfasste Fahrt`,
+    exceeds: `Fahrten ergeben ${km} mehr als der Tacho, nicht berechnet`,
+    overlap: "Fahrten überschneiden sich, nicht weiter berechnet",
+    incomplete: "Fahrt ohne Ende oder Strecke, nicht weiter berechnet",
+  }[issue.problem];
+  return `${issue.vehicleName}, ${period}: ${text}`;
+}
+
+const isCalculated = (trip) =>
+  trip.start_odometer_source === "berechnet" || trip.end_odometer_source === "berechnet";
 
 function summarizeTrips(trips) {
   const byType = Object.fromEntries(
@@ -462,6 +492,16 @@ exportRoutes.get(
           level: "warning",
           message: `${summary.missingOdometerCount} Fahrt(en) ohne vollständigen Start- und Endkilometerstand.`,
         },
+        trips.some(isCalculated) && {
+          code: "CALCULATED_ODOMETER",
+          level: "information",
+          message: `${trips.filter(isCalculated).length} Fahrt(en) mit berechneten Kilometerständen (keine Ablesung).`,
+        },
+        loaded.odometerIssues.length > 0 && {
+          code: "ODOMETER_DIFFERENCE",
+          level: "warning",
+          message: `${loaded.odometerIssues.length} Abschnitt(e), in denen Tacho und Fahrten nicht zusammenpassen (Details im PDF).`,
+        },
         summary.missingPurposeCount > 0 && {
           code: "MISSING_BUSINESS_PURPOSE",
           level: "warning",
@@ -505,6 +545,8 @@ exportRoutes.get(
       "distanceKm",
       "durationSeconds",
       "updatedAt",
+      "startOdometerSource",
+      "endOdometerSource",
     ];
 
     const lines = [headers.join(";")];
@@ -541,6 +583,8 @@ exportRoutes.get(
             : Number(trip.distance_meters) / 1000,
           trip.duration_seconds,
           trip.updated_at?.toISOString?.() || trip.updated_at,
+          trip.start_odometer_source,
+          trip.end_odometer_source,
         ]
           .map(csvCell)
           .join(";"),
@@ -750,8 +794,9 @@ function drawTripRow(document, trip, y, rowIndex) {
   );
   document.text(route, 112, y + 5, { width: 208, height: 28, ellipsis: true });
   document.text(purpose || "-", 326, y + 5, { width: 178, height: 28, ellipsis: true });
-  document.text(formatOdometer(trip.start_odometer_meters), 510, y + 6, { width: 60, align: "right" });
-  document.text(formatOdometer(trip.end_odometer_meters), 575, y + 6, { width: 60, align: "right" });
+  const odometer = (meters, source) => `${source === "berechnet" ? "~ " : ""}${formatOdometer(meters)}`;
+  document.text(odometer(trip.start_odometer_meters, trip.start_odometer_source), 510, y + 6, { width: 60, align: "right" });
+  document.text(odometer(trip.end_odometer_meters, trip.end_odometer_source), 575, y + 6, { width: 60, align: "right" });
   document.text(`${formatKm(trip.distance_meters)} km`, 640, y + 6, { width: 56, align: "right" });
   document.text(String(trip.change_count || 0), 702, y + 6, { width: 40, align: "center" });
   document.text(trip.license_plate || trip.vehicle_name, 750, y + 5, { width: 52, height: 28, ellipsis: true });
@@ -835,6 +880,31 @@ exportRoutes.get(
         .fillColor("#1d1d1d")
         .text(warnings.join("; "), { width: 746 });
       y += 42;
+    }
+
+    const notes = [
+      ...(trips.some(isCalculated)
+        ? ["~ = aus der letzten Ablesung und den erfassten Fahrtstrecken berechnet, keine Ablesung."]
+        : []),
+      ...loaded.odometerIssues.map(describeOdometerIssue),
+    ];
+    document.font("Helvetica").fontSize(7.5);
+    for (const note of notes) {
+      const height = document.heightOfString(note, { width: 770 }) + 3;
+      if (y + height > 540) {
+        document.addPage();
+        addPdfHeader(document, "Fahrtenbuch - Hinweise", `Inhaber: ${userLabel} | Zeitraum: ${period}`);
+        y = 88;
+        document.font("Helvetica").fontSize(7.5);
+      }
+      document.fillColor("#444444").text(note, 36, y, { width: 770 });
+      y += height;
+    }
+    if (notes.length > 0) y += 6;
+    // Kopfzeile und erste Fahrt gehören zusammen
+    if (y + 66 > 552) {
+      document.addPage();
+      y = 36;
     }
 
     y = drawTableHeader(document, y);
