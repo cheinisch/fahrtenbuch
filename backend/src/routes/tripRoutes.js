@@ -1,3 +1,6 @@
+import { userTimeZone } from "../lib/timezone.js";
+import { fillOdometerValues } from "../lib/odometerAssignment.js";
+import { loadOdometerData } from "../services/odometerFillService.js";
 import { Router } from "express";
 import { timeZoneField } from "../lib/timezone.js";
 
@@ -233,6 +236,33 @@ function parseManualTripExtras(body) {
   };
 }
 
+/** Gespeicherte Stände haben Vorrang, berechnete sind über *OdometerSource markiert. */
+async function withCalculatedOdometer(userId, trips) {
+  if (trips.length === 0) return trips;
+  const vehicleIds = [...new Set(trips.map((trip) => trip.vehicleId))];
+  const [data, timeZone] = await Promise.all([
+    loadOdometerData(userId, vehicleIds),
+    userTimeZone(pool, userId),
+  ]);
+  const values = new Map(vehicleIds.flatMap((vehicleId) => {
+    const ofVehicle = (row) => row.vehicle_id === vehicleId;
+    return [...fillOdometerValues(data.trips.filter(ofVehicle), data.readings.filter(ofVehicle), timeZone).values];
+  }));
+  const source = (value) => (value === "berechnet" ? "calculated" : "reading");
+  return trips.map((trip) => {
+    const value = values.get(trip.id);
+    const result = { ...trip };
+    for (const [key, side] of [["startOdometer", "start"], ["endOdometer", "end"]]) {
+      if (trip[`${key}Km`] != null) result[`${key}Source`] = "stored";
+      else if (value?.[side] != null) {
+        result[`${key}Km`] = value[side] / 1000;
+        result[`${key}Source`] = source(value[`${side}Source`]);
+      }
+    }
+    return result;
+  });
+}
+
 tripRoutes.get(
   "/",
   asyncHandler(async (request, response) => {
@@ -329,7 +359,11 @@ tripRoutes.get(
       parameters,
     );
 
-    response.json(result.rows.map(mapTrip));
+    const trips = result.rows.map(mapTrip);
+    // Opt-in: fehlende Stände aus Ablesungen und Fahrtstrecken berechnen
+    response.json(request.query.odometer === "calculated"
+      ? await withCalculatedOdometer(request.auth.userId, trips)
+      : trips);
   }),
 );
 

@@ -815,7 +815,7 @@ export function getLeasingLiveKm(accessToken, vehicleId) {
 export async function getTripList(accessToken, filters = {}) {
   const trips = [];
   for (let offset = 0; ; offset += 500) {
-    const query = new URLSearchParams({ limit: "500", offset: String(offset) });
+    const query = new URLSearchParams({ limit: "500", offset: String(offset), odometer: "calculated" });
     for (const key of ["vehicleId", "from", "to"]) {
       if (filters[key]) query.set(key, filters[key]);
     }
@@ -950,6 +950,15 @@ export const saveTeslamateConnection = (token, payload) =>
   apiRequest(token, "/api/v1/users/me/teslamate", { method: "PUT", body: JSON.stringify(payload) });
 export const deleteTeslamateConnection = (token) => apiRequest(token, "/api/v1/users/me/teslamate", { method: "DELETE" });
 export const syncTeslamateConnection = (token) => apiRequest(token, "/api/v1/users/me/teslamate/sync", { method: "POST" });
+
+export const getBmwConnection = (token) => apiRequest(token, "/api/v1/users/me/bmw");
+export const saveBmwSettings = (token, payload) =>
+  apiRequest(token, "/api/v1/users/me/bmw", { method: "PUT", body: JSON.stringify(payload) });
+export const deleteBmwConnection = (token) => apiRequest(token, "/api/v1/users/me/bmw", { method: "DELETE" });
+export const startBmwAuth = (token, payload) =>
+  apiRequest(token, "/api/v1/users/me/bmw/auth", { method: "POST", body: JSON.stringify(payload) });
+export const completeBmwAuth = (token) => apiRequest(token, "/api/v1/users/me/bmw/auth/complete", { method: "POST" });
+export const pollBmwConnection = (token) => apiRequest(token, "/api/v1/users/me/bmw/poll", { method: "POST" });
 
 // Lücken einer Fahrt mit Punkten aus Dawarich füllen
 // preview: nur die passenden Punkte liefern, nichts speichern (Fahrt-Editor)

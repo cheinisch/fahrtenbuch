@@ -704,6 +704,10 @@ paths:
         - { name: to, in: query, schema: { type: string, format: date-time } }
         - { name: limit, in: query, schema: { type: integer, default: 100, maximum: 500 } }
         - { name: offset, in: query, schema: { type: integer, default: 0 } }
+        - name: odometer
+          in: query
+          description: "calculated fills missing startOdometerKm/endOdometerKm and adds startOdometerSource/endOdometerSource (stored, reading, calculated)"
+          schema: { type: string, enum: [calculated] }
       responses:
         '200':
           description: Fahrten
@@ -949,6 +953,68 @@ paths:
         '404': { description: TRIP_NOT_FOUND }
         '409': { description: TRIP_PERIOD_LOCKED – die Fahrt liegt in einem abgeschlossenen Zeitraum }
         '503': { description: "ROUTING_DISABLED, ROUTING_UNREACHABLE oder ROUTING_FAILED" }
+
+  /users/me/bmw:
+    get:
+      tags: [Users]
+      summary: Get the BMW CarData connection
+      responses:
+        '200': { description: "Verbindung: connected, pending (userCode, verificationUrl, expiresAt), clientId, vins, pollsPerDay, lastPollAt, lastError, results" }
+    put:
+      tags: [Users]
+      summary: Save polling interval and vehicle assignments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pollsPerDay]
+              properties:
+                pollsPerDay: { type: integer, minimum: 1, maximum: 24 }
+                assignments:
+                  type: object
+                  additionalProperties: { type: [string, 'null'], format: uuid }
+                  description: VIN to own vehicle id
+      responses:
+        '200': { description: Gespeichert }
+        '400': { description: VALIDATION_ERROR }
+    delete:
+      tags: [Users]
+      summary: Remove the BMW CarData connection
+      responses:
+        '204': { description: "Entfernt" }
+
+  /users/me/bmw/auth:
+    post:
+      tags: [Users]
+      summary: Start the BMW device code login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientId]
+              properties:
+                clientId: { type: string }
+      responses:
+        '200': { description: Verbindung mit pending }
+        '400': { description: VALIDATION_ERROR or BMW_AUTH_FAILED }
+
+  /users/me/bmw/auth/complete:
+    post:
+      tags: [Users]
+      summary: Finish the login after confirming the code at BMW
+      responses:
+        '200': { description: "Verbindung. 400 mit BMW_AUTH_PENDING, BMW_AUTH_EXPIRED oder BMW_AUTH_FAILED" }
+
+  /users/me/bmw/poll:
+    post:
+      tags: [Users]
+      summary: Query the odometer now
+      responses:
+        '200': { description: "Verbindung mit results" }
 
   /users/me/teslamate:
     get:

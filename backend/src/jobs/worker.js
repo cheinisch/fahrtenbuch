@@ -7,6 +7,7 @@ import { generateAiSuggestion } from "../services/tripClassificationService.js";
 import { runMonthlyReportJob, scheduleDueMonthlyReports } from "../services/monthlyReportDelivery.js";
 import { enqueueJob, reserveJob, acknowledgeJob, retryJob, failJob, recoverAndPromote, promoteDueJobs } from "./queue.js";
 import { redisCommand } from "./redisClient.js";
+import { pollBmwConnection, scheduleDueBmwPolls } from "../services/bmwService.js";
 import { pollSkodaConnection, scheduleDueSkodaPolls } from "../services/skodaService.js";
 import { scheduleDueTeslamateSyncs, syncTeslamateConnection } from "../services/teslamateService.js";
 import { cleanupExpiredSessions } from "../services/sessionCleanupService.js";
@@ -36,6 +37,9 @@ const handlers = {
   },
   "teslamate.sync": async ({ userId }) => {
     await syncTeslamateConnection(userId);
+  },
+  "bmw.poll": async ({ userId }) => {
+    await pollBmwConnection(userId);
   },
   "skoda.poll": async ({ userId }) => {
     await pollSkodaConnection(userId);
@@ -99,6 +103,7 @@ async function main() {
       }
       if (Date.now() >= nextSkodaPolls) {
         await scheduleDueSkodaPolls(enqueueJob);
+        await scheduleDueBmwPolls(enqueueJob);
         await scheduleDueTeslamateSyncs(enqueueJob);
         nextSkodaPolls = Date.now() + 30 * 1000;
       }

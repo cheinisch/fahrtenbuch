@@ -6,7 +6,8 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Added
 
-- Page **Trips** (`/trips`): trip list grouped by day with search, date range and minimum distance filters, totals, start and end odometer, and estimated fuel use and cost based on recorded refuelings.
+- Page **Trips** (`/trips`): trip list grouped by day with search, date range and minimum distance filters, totals, start and end odometer (missing values calculated from readings and trip distances, marked with `~`), and estimated fuel use and cost based on recorded refuelings.
+- **BMW CarData** (BMW and MINI): connect with your own client ID in the profile; the odometer is read at 00:01 and up to 24 times a day (BMW allows 50 requests per day).
 - **TeslaMate import**: connect a TeslaMateApi instance in the profile and drives are imported hourly as unclassified trips with addresses, distance and odometer values. Existing trips of the same time are not duplicated.
 - Profile tab **Vehicle APIs** with a connection to the official MyŠkoda Public API (API key, up to 5 VINs, 1–20 requests per hour per vehicle). One odometer reading per day, queried at 00:01 local time in addition to the chosen interval; manual readings are never overwritten.
 - VINs can be assigned to vehicles, both in the Škoda settings dialog and in the vehicle settings.
@@ -24,9 +25,10 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 - `PUT /trips/{id}/odometer`; trips now return `startOdometerKm` and `endOdometerKm`.
 - `GET/PUT/DELETE /users/me/skoda`, `POST /users/me/skoda/poll`, `GET /users/me/skoda/measurements`.
 - `GET/PUT/DELETE /users/me/teslamate`, `POST /users/me/teslamate/sync`.
+- `GET/PUT/DELETE /users/me/bmw`, `POST /users/me/bmw/auth`, `/auth/complete`, `/poll`.
 
 ### Upgrade notes
 
-- Migrations `0047` to `0049` run automatically on start.
+- Migrations `0047` to `0050` run automatically on start.
 - Automatic polling needs the background worker (Redis). "Query now" and "Import now" work without it.
 - Imported TeslaMate trips have no GPS track. Protect TeslaMateApi (for example with Basic auth on a reverse proxy); it has no authentication of its own for reading.

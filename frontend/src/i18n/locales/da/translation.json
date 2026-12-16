@@ -46,6 +46,7 @@
     "averageFuel": "Gennemsnitligt forbrug",
     "totalCost": "Samlede omkostninger (estimeret)",
     "estimateHint": "Estimat ud fra dine tankninger og opladninger: forbrug × strækning × gennemsnitspris.",
+    "calculatedHint": "~ = beregnet ud fra den seneste aflæsning og de kørte strækninger, ingen aflæsning.",
     "startOdometer": "Start (km)",
     "endOdometer": "Slut (km)",
     "distance": "Strækning",
@@ -1297,6 +1298,31 @@
         "rateLimited": "forespørgselsgrænse nået",
         "unreachable": "Škoda-serveren kan ikke nås",
         "error": "forespørgsel mislykkedes"
+      }
+    },
+    "bmw": {
+      "connected": "Forbundet",
+      "description": "Læser kilometertallet for dine BMW- og MINI-køretøjer via BMW CarData. Ture leveres ikke af grænsefladen.",
+      "clientId": "Klient-ID",
+      "clientIdHint": "Opret klient-ID'et i BMW CarData-portalen, og aktiver CarData API dér.",
+      "portalLink": "BMW CarData-portalen",
+      "requestCode": "Anmod om login-kode",
+      "reconnect": "Log ind igen",
+      "confirmHint": "Åbn BMW-login, bekræft denne kode, og klik derefter på „Jeg har bekræftet“.",
+      "openLogin": "Åbn BMW-login",
+      "confirmed": "Jeg har bekræftet",
+      "assign": "Køretøj for {vin}",
+      "assignNone": "Ikke tilknyttet",
+      "pollsPerDay": "Forespørgsler pr. dag",
+      "limitHint": "Derudover forespørges kl. 00:01. BMW tillader 50 kald pr. dag; ved flere køretøjer forespørges sjældnere.",
+      "lastPoll": "Seneste forespørgsel: {date}",
+      "disconnect": "Afbryd forbindelsen",
+      "disconnectConfirm": "Afbryd forbindelsen til BMW CarData? Gemte aflæsninger bliver bevaret.",
+      "pollNow": "Forespørg nu",
+      "status": {
+        "noData": "Ingen kilometertal leveret",
+        "noVehicle": "Intet køretøj tilknyttet",
+        "implausible": "Værdien passer ikke til de eksisterende aflæsninger"
       }
     },
     "teslamate": {

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 import { codeKey } from "../../i18n/translate.js";
+import BmwCard from "./BmwCard.jsx";
 import TeslaMateCard from "./TeslaMateCard.jsx";
 import {
   deleteSkodaConnection,
@@ -310,6 +311,8 @@ export default function VehicleApiTab({ accessToken }) {
           )}
         </section>
       )}
+
+      <BmwCard accessToken={accessToken} />
 
       <TeslaMateCard accessToken={accessToken} />
 

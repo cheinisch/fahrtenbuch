@@ -46,6 +46,7 @@
     "averageFuel": "Średnie zużycie",
     "totalCost": "Łączny koszt (szacunek)",
     "estimateHint": "Szacunek na podstawie Twoich tankowań i ładowań: zużycie × dystans × średnia cena.",
+    "calculatedHint": "~ = obliczone na podstawie ostatniego odczytu i przejechanych tras, nie odczyt.",
     "startOdometer": "Początek (km)",
     "endOdometer": "Koniec (km)",
     "distance": "Dystans",
@@ -1297,6 +1298,31 @@
         "rateLimited": "osiągnięto limit zapytań",
         "unreachable": "serwer Škoda jest niedostępny",
         "error": "zapytanie nie powiodło się"
+      }
+    },
+    "bmw": {
+      "connected": "Połączono",
+      "description": "Odczytuje przebieg pojazdów BMW i MINI przez BMW CarData. Interfejs nie dostarcza przejazdów.",
+      "clientId": "ID klienta",
+      "clientIdHint": "Utwórz ID klienta w portalu BMW CarData i włącz tam CarData API.",
+      "portalLink": "portal BMW CarData",
+      "requestCode": "Poproś o kod logowania",
+      "reconnect": "Połącz ponownie",
+      "confirmHint": "Otwórz logowanie BMW, potwierdź ten kod, a następnie kliknij „Potwierdziłem”.",
+      "openLogin": "Otwórz logowanie BMW",
+      "confirmed": "Potwierdziłem",
+      "assign": "Pojazd dla {vin}",
+      "assignNone": "Nieprzypisany",
+      "pollsPerDay": "Odpytania dziennie",
+      "limitHint": "Dodatkowo odpytywanie odbywa się o 00:01. BMW zezwala na 50 wywołań dziennie; przy kilku pojazdach odpytywanie jest rzadsze.",
+      "lastPoll": "Ostatnie odpytanie: {date}",
+      "disconnect": "Rozłącz",
+      "disconnectConfirm": "Rozłączyć BMW CarData? Zapisane odczyty zostaną zachowane.",
+      "pollNow": "Odpytaj teraz",
+      "status": {
+        "noData": "Nie przekazano przebiegu",
+        "noVehicle": "Nie przypisano pojazdu",
+        "implausible": "Wartość nie pasuje do istniejących odczytów"
       }
     },
     "teslamate": {

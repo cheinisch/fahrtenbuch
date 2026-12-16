@@ -46,6 +46,7 @@
     "averageFuel": "Gemiddeld verbruik",
     "totalCost": "Totale kosten (geschat)",
     "estimateHint": "Schatting op basis van je tankbeurten en laadsessies: verbruik × afstand × gemiddelde prijs.",
+    "calculatedHint": "~ = berekend op basis van de laatste meterstand en de ritafstanden, geen meterstand.",
     "startOdometer": "Begin (km)",
     "endOdometer": "Eind (km)",
     "distance": "Afstand",
@@ -1297,6 +1298,31 @@
         "rateLimited": "limiet voor opvragen bereikt",
         "unreachable": "Škoda-server niet bereikbaar",
         "error": "opvragen mislukt"
+      }
+    },
+    "bmw": {
+      "connected": "Verbonden",
+      "description": "Leest de kilometerstand van je BMW- en MINI-voertuigen via BMW CarData. De interface levert geen ritten.",
+      "clientId": "Client-ID",
+      "clientIdHint": "Maak de client-ID aan in het BMW CarData-portaal en schakel daar de CarData API in.",
+      "portalLink": "BMW CarData-portaal",
+      "requestCode": "Inlogcode aanvragen",
+      "reconnect": "Opnieuw verbinden",
+      "confirmHint": "Open de BMW-inlog, bevestig deze code en klik daarna op „Ik heb bevestigd“.",
+      "openLogin": "BMW-inlog openen",
+      "confirmed": "Ik heb bevestigd",
+      "assign": "Voertuig voor {vin}",
+      "assignNone": "Niet toegewezen",
+      "pollsPerDay": "Opvragingen per dag",
+      "limitHint": "Daarnaast wordt om 00:01 opgevraagd. BMW staat 50 aanroepen per dag toe; bij meerdere voertuigen wordt minder vaak opgevraagd.",
+      "lastPoll": "Laatste opvraging: {date}",
+      "disconnect": "Verbinding verbreken",
+      "disconnectConfirm": "Verbinding met BMW CarData verbreken? Opgeslagen meterstanden blijven bewaard.",
+      "pollNow": "Nu opvragen",
+      "status": {
+        "noData": "Geen kilometerstand ontvangen",
+        "noVehicle": "Geen voertuig toegewezen",
+        "implausible": "Waarde past niet bij de bestaande meterstanden"
       }
     },
     "teslamate": {

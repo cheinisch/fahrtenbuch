@@ -168,7 +168,7 @@ export default function Trips() {
       <div className="text-sm font-semibold tabular-nums">{value}</div>
     </div>
   );
-  const km = (value) => (value == null ? "–" : number(value, 0));
+  const km = (value, source) => (value == null ? "–" : `${source === "calculated" ? "~ " : ""}${number(value, 0)}`);
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-8 sm:px-6">
@@ -212,6 +212,10 @@ export default function Trips() {
         ))}
       </section>
 
+      {visible.some((trip) => trip.startOdometerSource === "calculated" || trip.endOdometerSource === "calculated") && (
+        <p className="text-xs text-fb-muted">{t("trips.calculatedHint")}</p>
+      )}
+
       {loading && <p className="text-sm text-fb-muted">{t("common.loading")}</p>}
       {!loading && !error && visible.length === 0 && <p className="text-sm text-fb-muted">{t("trips.empty")}</p>}
 
@@ -235,8 +239,8 @@ export default function Trips() {
                       <div className="order-first col-span-full text-sm font-semibold lg:order-none lg:col-span-1">
                         {trip.startAddress || "–"} → {trip.endAddress || "–"}
                       </div>
-                      {cell(t("trips.startOdometer"), km(trip.startOdometerKm))}
-                      {cell(t("trips.endOdometer"), km(trip.endOdometerKm))}
+                      {cell(t("trips.startOdometer"), km(trip.startOdometerKm, trip.startOdometerSource))}
+                      {cell(t("trips.endOdometer"), km(trip.endOdometerKm, trip.endOdometerSource))}
                       {cell(t("trips.distance"), `${number((trip.distanceMeters || 0) / 1000)} km`)}
                       {cell(t("trips.duration"), duration(trip.durationSeconds))}
                       {cell(t("trips.fuel"), entries.map((entry) => `${number(entry.quantity)} ${unitLabel(entry.unit)}`).join(" · ") || "–")}

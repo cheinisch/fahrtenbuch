@@ -46,6 +46,7 @@
     "averageFuel": "Consumo medio",
     "totalCost": "Coste total (estimado)",
     "estimateHint": "Estimación a partir de tus repostajes y recargas: consumo × distancia × precio medio.",
+    "calculatedHint": "~ = calculado a partir de la última lectura y de los trayectos recorridos, no es una lectura.",
     "startOdometer": "Inicio (km)",
     "endOdometer": "Fin (km)",
     "distance": "Distancia",
@@ -1297,6 +1298,31 @@
         "rateLimited": "límite de consultas alcanzado",
         "unreachable": "servidor de Škoda no disponible",
         "error": "la consulta falló"
+      }
+    },
+    "bmw": {
+      "connected": "Conectado",
+      "description": "Lee el kilometraje de tus vehículos BMW y MINI a través de BMW CarData. La interfaz no proporciona viajes.",
+      "clientId": "ID de cliente",
+      "clientIdHint": "Crea el ID de cliente en el portal de BMW CarData y activa allí la API de CarData.",
+      "portalLink": "portal de BMW CarData",
+      "requestCode": "Solicitar código de acceso",
+      "reconnect": "Volver a conectar",
+      "confirmHint": "Abre el inicio de sesión de BMW, confirma este código y luego haz clic en «He confirmado».",
+      "openLogin": "Abrir inicio de sesión de BMW",
+      "confirmed": "He confirmado",
+      "assign": "Vehículo para {vin}",
+      "assignNone": "Sin asignar",
+      "pollsPerDay": "Consultas por día",
+      "limitHint": "Además, se consulta a las 00:01. BMW permite 50 llamadas al día; con varios vehículos se consulta con menos frecuencia.",
+      "lastPoll": "Última consulta: {date}",
+      "disconnect": "Desconectar",
+      "disconnectConfirm": "¿Desconectar de BMW CarData? Las lecturas guardadas se conservan.",
+      "pollNow": "Consultar ahora",
+      "status": {
+        "noData": "No se ha recibido ningún kilometraje",
+        "noVehicle": "Ningún vehículo asignado",
+        "implausible": "El valor no encaja con las lecturas existentes"
       }
     },
     "teslamate": {

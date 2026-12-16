@@ -44,6 +44,14 @@ import {
   saveSkodaConnection,
 } from "../services/skodaService.js";
 import {
+  completeBmwAuth,
+  deleteBmwConnection,
+  getBmwConnection,
+  pollBmwConnection,
+  saveBmwSettings,
+  startBmwAuth,
+} from "../services/bmwService.js";
+import {
   deleteTeslamateConnection,
   getTeslamateConnection,
   saveTeslamateConnection,
@@ -583,6 +591,49 @@ userRoutes.put("/me/work-location", saveLocation("workLocation"));
 userRoutes.delete("/me/work-location", deleteLocation("workLocation"));
 
 // MyŠkoda Public API: Kilometerstände der eigenen Fahrzeuge; der Key kommt nie zurück
+userRoutes.get(
+  "/me/bmw",
+  asyncHandler(async (request, response) => {
+    response.json(await getBmwConnection(request.auth.userId));
+  }),
+);
+
+userRoutes.put(
+  "/me/bmw",
+  asyncHandler(async (request, response) => {
+    response.json(await saveBmwSettings(request.auth.userId, request.body || {}));
+  }),
+);
+
+userRoutes.post(
+  "/me/bmw/auth",
+  asyncHandler(async (request, response) => {
+    response.json(await startBmwAuth(request.auth.userId, request.body || {}));
+  }),
+);
+
+userRoutes.post(
+  "/me/bmw/auth/complete",
+  asyncHandler(async (request, response) => {
+    response.json(await completeBmwAuth(request.auth.userId));
+  }),
+);
+
+userRoutes.post(
+  "/me/bmw/poll",
+  asyncHandler(async (request, response) => {
+    response.json(await pollBmwConnection(request.auth.userId));
+  }),
+);
+
+userRoutes.delete(
+  "/me/bmw",
+  asyncHandler(async (request, response) => {
+    await deleteBmwConnection(request.auth.userId);
+    response.status(204).end();
+  }),
+);
+
 userRoutes.get(
   "/me/teslamate",
   asyncHandler(async (request, response) => {

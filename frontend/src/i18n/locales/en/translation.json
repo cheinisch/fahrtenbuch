@@ -46,6 +46,7 @@
     "averageFuel": "Average consumption",
     "totalCost": "Total cost (estimated)",
     "estimateHint": "Estimate from your refuelings and charges: consumption × distance × average price.",
+    "calculatedHint": "~ = calculated from the last odometer reading and the trip distances, not a reading.",
     "startOdometer": "Start (km)",
     "endOdometer": "End (km)",
     "distance": "Distance",
@@ -1297,6 +1298,31 @@
         "rateLimited": "request limit reached",
         "unreachable": "Škoda server unreachable",
         "error": "request failed"
+      }
+    },
+    "bmw": {
+      "connected": "Connected",
+      "description": "Reads the mileage of your BMW and MINI vehicles via BMW CarData. The interface does not provide trips.",
+      "clientId": "Client ID",
+      "clientIdHint": "Create the client ID in the BMW CarData portal and enable the CarData API there.",
+      "portalLink": "BMW CarData portal",
+      "requestCode": "Request login code",
+      "reconnect": "Reconnect",
+      "confirmHint": "Open the BMW login, confirm this code and then click “I have confirmed”.",
+      "openLogin": "Open BMW login",
+      "confirmed": "I have confirmed",
+      "assign": "Vehicle for {vin}",
+      "assignNone": "Not assigned",
+      "pollsPerDay": "Polls per day",
+      "limitHint": "An additional poll runs at 00:01. BMW allows 50 calls per day; with several vehicles, polling is less frequent.",
+      "lastPoll": "Last poll: {date}",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Disconnect from BMW CarData? Saved readings are kept.",
+      "pollNow": "Poll now",
+      "status": {
+        "noData": "No mileage reported",
+        "noVehicle": "No vehicle assigned",
+        "implausible": "Value does not match the existing readings"
       }
     },
     "teslamate": {

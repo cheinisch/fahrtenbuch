@@ -46,6 +46,7 @@
     "averageFuel": "Genomsnittlig förbrukning",
     "totalCost": "Totala kostnader (uppskattade)",
     "estimateHint": "Uppskattning från dina tankningar och laddningar: förbrukning × sträcka × medelpris.",
+    "calculatedHint": "~ = beräknat utifrån senaste avläsningen och körsträckorna, ingen avläsning.",
     "startOdometer": "Start (km)",
     "endOdometer": "Slut (km)",
     "distance": "Sträcka",
@@ -1297,6 +1298,31 @@
         "rateLimited": "gräns för förfrågningar nådd",
         "unreachable": "Škoda-servern kan inte nås",
         "error": "förfrågan misslyktes"
+      }
+    },
+    "bmw": {
+      "connected": "Ansluten",
+      "description": "Läser mätarställningen för dina BMW- och MINI-fordon via BMW CarData. Gränssnittet levererar inga resor.",
+      "clientId": "Klient-ID",
+      "clientIdHint": "Skapa klient-ID i BMW CarData-portalen och aktivera CarData API där.",
+      "portalLink": "BMW CarData-portalen",
+      "requestCode": "Begär inloggningskod",
+      "reconnect": "Anslut igen",
+      "confirmHint": "Öppna BMW-inloggningen, bekräfta den här koden och klicka sedan på ”Jag har bekräftat”.",
+      "openLogin": "Öppna BMW-inloggningen",
+      "confirmed": "Jag har bekräftat",
+      "assign": "Fordon för {vin}",
+      "assignNone": "Inte tilldelad",
+      "pollsPerDay": "Frågor per dag",
+      "limitHint": "Dessutom frågas det kl. 00:01. BMW tillåter 50 anrop per dag; med flera fordon frågas det mer sällan.",
+      "lastPoll": "Senaste fråga: {date}",
+      "disconnect": "Koppla bort",
+      "disconnectConfirm": "Koppla bort BMW CarData? Sparade avläsningar behålls.",
+      "pollNow": "Fråga nu",
+      "status": {
+        "noData": "Ingen mätarställning levererad",
+        "noVehicle": "Inget fordon tilldelat",
+        "implausible": "Värdet stämmer inte med befintliga avläsningar"
       }
     },
     "teslamate": {

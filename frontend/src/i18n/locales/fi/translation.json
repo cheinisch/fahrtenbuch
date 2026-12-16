@@ -46,6 +46,7 @@
     "averageFuel": "Keskikulutus",
     "totalCost": "Kokonaiskustannukset (arvio)",
     "estimateHint": "Arvio tankkauksistasi ja latauksistasi: kulutus × matka × keskihinta.",
+    "calculatedHint": "~ = laskettu viimeisestä mittarilukemasta ja ajomatkoista, ei mittarilukema.",
     "startOdometer": "Alku (km)",
     "endOdometer": "Loppu (km)",
     "distance": "Matka",
@@ -1297,6 +1298,31 @@
         "rateLimited": "kyselyraja saavutettu",
         "unreachable": "Škoda-palvelin ei tavoitettavissa",
         "error": "kysely epäonnistui"
+      }
+    },
+    "bmw": {
+      "connected": "Yhdistetty",
+      "description": "Lukee BMW- ja MINI-ajoneuvojesi mittarilukeman BMW CarData -palvelun kautta. Rajapinta ei tarjoa matkoja.",
+      "clientId": "Asiakastunnus",
+      "clientIdHint": "Luo asiakastunnus BMW CarData -portaalissa ja ota siellä CarData API käyttöön.",
+      "portalLink": "BMW CarData -portaali",
+      "requestCode": "Pyydä kirjautumiskoodi",
+      "reconnect": "Kirjaudu uudelleen",
+      "confirmHint": "Avaa BMW-kirjautuminen, vahvista tämä koodi ja napsauta sen jälkeen „Vahvistin“.",
+      "openLogin": "Avaa BMW-kirjautuminen",
+      "confirmed": "Vahvistin",
+      "assign": "Ajoneuvo, {vin}",
+      "assignNone": "Ei liitetty",
+      "pollsPerDay": "Kyselyt päivässä",
+      "limitHint": "Lisäksi kysely tehdään kello 00.01. BMW sallii 50 kutsua päivässä; useammalla ajoneuvolla kysytään harvemmin.",
+      "lastPoll": "Viimeisin kysely: {date}",
+      "disconnect": "Katkaise yhteys",
+      "disconnectConfirm": "Katkaistaanko yhteys BMW CarData -palveluun? Tallennetut lukemat säilyvät.",
+      "pollNow": "Kysy nyt",
+      "status": {
+        "noData": "Mittarilukemaa ei saatu",
+        "noVehicle": "Ajoneuvoa ei ole liitetty",
+        "implausible": "Arvo ei vastaa olemassa olevia lukemia"
       }
     },
     "teslamate": {

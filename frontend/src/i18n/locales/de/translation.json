@@ -47,6 +47,7 @@
     "averageFuel": "Durchschnittlicher Verbrauch",
     "totalCost": "Gesamtkosten (geschätzt)",
     "estimateHint": "Schätzung aus deinen Tankungen und Ladungen: Verbrauch × Strecke × Durchschnittspreis.",
+    "calculatedHint": "~ = aus der letzten Ablesung und den Fahrtstrecken berechnet, keine Ablesung.",
     "startOdometer": "Anfang (km)",
     "endOdometer": "Ende (km)",
     "distance": "Strecke",
@@ -1298,6 +1299,31 @@
         "rateLimited": "Abfragelimit erreicht",
         "unreachable": "Škoda-Server nicht erreichbar",
         "error": "Abfrage fehlgeschlagen"
+      }
+    },
+    "bmw": {
+      "connected": "Verbunden",
+      "description": "Liest den Kilometerstand deiner BMW- und MINI-Fahrzeuge über BMW CarData. Fahrten liefert die Schnittstelle nicht.",
+      "clientId": "Client-ID",
+      "clientIdHint": "Erzeuge die Client-ID im BMW-CarData-Portal und schalte dafür die CarData API frei.",
+      "portalLink": "BMW-CarData-Portal",
+      "requestCode": "Anmeldecode anfordern",
+      "reconnect": "Neu anmelden",
+      "confirmHint": "Öffne die BMW-Anmeldung, bestätige diesen Code und klicke danach auf „Ich habe bestätigt“.",
+      "openLogin": "BMW-Anmeldung öffnen",
+      "confirmed": "Ich habe bestätigt",
+      "assign": "Fahrzeug für {vin}",
+      "assignNone": "Nicht zugeordnet",
+      "pollsPerDay": "Abfragen pro Tag",
+      "limitHint": "Zusätzlich wird um 00:01 abgefragt. BMW erlaubt 50 Aufrufe pro Tag; bei mehreren Fahrzeugen wird seltener abgefragt.",
+      "lastPoll": "Letzte Abfrage: {date}",
+      "disconnect": "Verbindung trennen",
+      "disconnectConfirm": "Verbindung zu BMW CarData trennen? Gespeicherte Ablesungen bleiben erhalten.",
+      "pollNow": "Jetzt abfragen",
+      "status": {
+        "noData": "Kein Kilometerstand geliefert",
+        "noVehicle": "Kein Fahrzeug zugeordnet",
+        "implausible": "Wert passt nicht zu den vorhandenen Ablesungen"
       }
     },
     "teslamate": {

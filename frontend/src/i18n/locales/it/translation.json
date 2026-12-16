@@ -46,6 +46,7 @@
     "averageFuel": "Consumo medio",
     "totalCost": "Costi totali (stimati)",
     "estimateHint": "Stima basata sui tuoi rifornimenti e ricariche: consumo × distanza × prezzo medio.",
+    "calculatedHint": "~ = calcolato dall'ultima lettura e dai percorsi, non è una lettura.",
     "startOdometer": "Inizio (km)",
     "endOdometer": "Fine (km)",
     "distance": "Distanza",
@@ -1297,6 +1298,31 @@
         "rateLimited": "limite di richieste raggiunto",
         "unreachable": "server Škoda non raggiungibile",
         "error": "richiesta non riuscita"
+      }
+    },
+    "bmw": {
+      "connected": "Connesso",
+      "description": "Legge il chilometraggio dei tuoi veicoli BMW e MINI tramite BMW CarData. L’interfaccia non fornisce i viaggi.",
+      "clientId": "ID client",
+      "clientIdHint": "Crea l’ID client nel portale BMW CarData e attiva lì l’API CarData.",
+      "portalLink": "portale BMW CarData",
+      "requestCode": "Richiedi codice di accesso",
+      "reconnect": "Ricollega",
+      "confirmHint": "Apri l’accesso BMW, conferma questo codice e poi fai clic su «Ho confermato».",
+      "openLogin": "Apri accesso BMW",
+      "confirmed": "Ho confermato",
+      "assign": "Veicolo per {vin}",
+      "assignNone": "Non assegnato",
+      "pollsPerDay": "Interrogazioni al giorno",
+      "limitHint": "In aggiunta, l’interrogazione avviene alle 00:01. BMW consente 50 chiamate al giorno; con più veicoli si interroga con minore frequenza.",
+      "lastPoll": "Ultima interrogazione: {date}",
+      "disconnect": "Disconnetti",
+      "disconnectConfirm": "Disconnettere BMW CarData? Le letture salvate vengono conservate.",
+      "pollNow": "Interroga ora",
+      "status": {
+        "noData": "Nessun chilometraggio ricevuto",
+        "noVehicle": "Nessun veicolo assegnato",
+        "implausible": "Il valore non corrisponde alle letture esistenti"
       }
     },
     "teslamate": {
