@@ -950,6 +950,48 @@ paths:
         '409': { description: TRIP_PERIOD_LOCKED – die Fahrt liegt in einem abgeschlossenen Zeitraum }
         '503': { description: "ROUTING_DISABLED, ROUTING_UNREACHABLE oder ROUTING_FAILED" }
 
+  /users/me/skoda:
+    get:
+      tags: [Users]
+      summary: Get the Skoda API connection
+      responses:
+        '200': { description: "connected, username, apiKeyHint, vins, pollsPerHour, lastPollAt, nextPollAt, keyExpiresAt, results" }
+    put:
+      tags: [Users]
+      summary: Save the Skoda API connection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vins, pollsPerHour]
+              properties:
+                username: { type: [string, 'null'], description: Label only, not sent to Skoda }
+                apiKey: { type: [string, 'null'], description: Empty keeps the stored key }
+                vins: { type: array, items: { type: string }, minItems: 1, maxItems: 5 }
+                pollsPerHour: { type: integer, minimum: 1, maximum: 20 }
+                assignments:
+                  type: object
+                  additionalProperties: { type: [string, 'null'], format: uuid }
+                  description: VIN to own vehicle id (sets the vehicle's VIN); null removes the link
+      responses:
+        '200': { description: Gespeichert }
+        '400': { description: VALIDATION_ERROR }
+    delete:
+      tags: [Users]
+      summary: Remove the Skoda API connection
+      responses:
+        '204': { description: Entfernt }
+
+  /users/me/skoda/poll:
+    post:
+      tags: [Users]
+      summary: Query the Skoda API now and store odometer readings
+      responses:
+        '200': { description: Verbindung mit Ergebnis je Fahrgestellnummer }
+        '404': { description: SKODA_NOT_CONNECTED }
+
   /trips/{id}/dawarich-import:
     post:
       tags: [Trips]

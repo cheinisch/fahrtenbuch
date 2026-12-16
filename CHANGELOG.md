@@ -8,6 +8,7 @@ commits are not listed.
 ## [Unreleased]
 
 ### Added
+- Profile tab "Vehicle APIs": official MyŠkoda API connection stores odometer readings; VINs can be assigned to vehicles there and in the vehicle settings (migration `0047`, `/users/me/skoda`).
 - Trips: start and end odometer can be viewed and edited; new endpoint `PUT /trips/{id}/odometer`.
 - Vehicles: manufacturer is selected from a list (Skoda or Other with free text).
 - Vehicle costs: the consumption of a full-tank interval can be marked as invalid (e.g. missing fueling); it is left out of list, average and chart (`consumptionInvalid`, migration `0046`).

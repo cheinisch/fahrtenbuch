@@ -8,6 +8,8 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 import { codeKey } from "../../i18n/translate.js";
+import { getSkodaConnection, getVehicles } from "../../api/app.js";
+import { useAuth } from "../../auth/AuthProvider.jsx";
 
 // Antriebsart je Fahrzeug, siehe Backend vehicles.fuel_type
 const FUEL_TYPES = ["petrol", "diesel", "electric", "plugin_hybrid", "gas"];
@@ -65,6 +67,24 @@ export default function VehicleEditorModal({
   const { t } = useI18n();
   const [form, setForm] = useState(initialState(vehicle));
   const [error, setError] = useState("");
+  const { accessToken } = useAuth();
+  // Fahrgestellnummern aus der Škoda-API-Verbindung zum Zuordnen
+  const [skoda, setSkoda] = useState({ vins: [], vehicles: [] });
+  const normalizedVin = form.vin.replace(/\s/g, "").toUpperCase();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    let active = true;
+    Promise.all([getSkodaConnection(accessToken), getVehicles(accessToken)])
+      .then(([connection, vehicles]) => {
+        if (active) setSkoda({ vins: connection.vins || [], vehicles: vehicles.filter((entry) => entry.isOwner) });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [open, accessToken]);
+
+  const usedBy = (vin) => skoda.vehicles.find((entry) => entry.id !== vehicle?.id
+    && (entry.vin || "").replace(/\s/g, "").toUpperCase() === vin);
 
   useEffect(() => {
     if (open) {
@@ -188,6 +208,17 @@ export default function VehicleEditorModal({
                     </label>
                   )}
                   <label className="text-sm font-medium">{t("vehicleEditor.vin")}<input value={form.vin} onChange={(e) => update("vin", e.target.value)} maxLength={64} className={fieldClass} /></label>
+                  {skoda.vins.length > 0 && (
+                    <label className="text-sm font-medium">{t("vehicleEditor.skodaLink")}
+                      <select value={skoda.vins.includes(normalizedVin) ? normalizedVin : ""} onChange={(e) => update("vin", e.target.value)} className={fieldClass}>
+                        <option value="">{t("vehicleEditor.skodaLinkNone")}</option>
+                        {skoda.vins.map((vin) => {
+                          const other = usedBy(vin);
+                          return <option key={vin} value={vin} disabled={Boolean(other)}>{other ? `${vin} (${other.name})` : vin}</option>;
+                        })}
+                      </select>
+                    </label>
+                  )}
                   <label className="text-sm font-medium">{t("vehicleEditor.bluetooth")}<input value={form.bluetoothMac} onChange={(e) => update("bluetoothMac", e.target.value)} maxLength={64} className={fieldClass} placeholder="AA:BB:CC:DD:EE:FF" /></label>
                 </div>
                 <div className="rounded-xl border border-fb-border bg-fb-surface p-4">

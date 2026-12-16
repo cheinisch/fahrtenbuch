@@ -923,6 +923,13 @@ export const deleteDawarichConnection = (token) =>
 export const testDawarichConnection = (token) =>
   apiRequest(token, "/api/v1/users/me/dawarich/test", { method: "POST" });
 
+// MyŠkoda-API; der API-Key kommt nie zurück (nur apiKeyHint)
+export const getSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda");
+export const saveSkodaConnection = (token, payload) =>
+  apiRequest(token, "/api/v1/users/me/skoda", { method: "PUT", body: JSON.stringify(payload) });
+export const deleteSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda", { method: "DELETE" });
+export const pollSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda/poll", { method: "POST" });
+
 // Lücken einer Fahrt mit Punkten aus Dawarich füllen
 // preview: nur die passenden Punkte liefern, nichts speichern (Fahrt-Editor)
 export const importTripPointsFromDawarich = (token, tripId, { preview = false } = {}) =>

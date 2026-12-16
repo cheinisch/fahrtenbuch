@@ -1,0 +1,255 @@
+import { pool } from "../database/pool.js";
+import { badRequest, notFound } from "../lib/errors.js";
+import { userTimeZone } from "../lib/timezone.js";
+import { uuidValue } from "../lib/validation.js";
+import { decryptSecret, encryptSecret } from "../security/encryption.js";
+
+// Offizielle API: https://public.api.connect.skoda-auto.cz/docs
+const BASE_URL = process.env.SKODA_API_BASE_URL || "https://public.api.connect.skoda-auto.cz";
+const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
+
+async function connectionRow(userId) {
+  const result = await pool.query(`SELECT * FROM user_skoda_connections WHERE user_id = $1`, [userId]);
+  return result.rows[0] || null;
+}
+
+function mapConnection(row) {
+  if (!row) return { connected: false };
+  return {
+    connected: true,
+    username: row.username,
+    apiKeyHint: row.api_key_hint,
+    vins: row.vins,
+    pollsPerHour: row.polls_per_hour,
+    lastPollAt: row.last_poll_at,
+    nextPollAt: row.next_poll_at,
+    keyExpiresAt: row.key_expires_at,
+    results: row.last_results,
+  };
+}
+
+export function parseVins(value) {
+  if (!Array.isArray(value)) throw badRequest("VALIDATION_ERROR", "vins muss eine Liste sein.");
+  const vins = [...new Set(value.map((vin) => String(vin).trim().toUpperCase()).filter(Boolean))];
+  if (vins.length === 0 || vins.length > 5) {
+    throw badRequest("VALIDATION_ERROR", "Bitte 1 bis 5 Fahrgestellnummern angeben.");
+  }
+  const invalid = vins.find((vin) => !VIN_PATTERN.test(vin));
+  if (invalid) throw badRequest("VALIDATION_ERROR", `Ungültige Fahrgestellnummer: ${invalid.slice(0, 30)}`);
+  return vins;
+}
+
+export async function getSkodaConnection(userId) {
+  return mapConnection(await connectionRow(userId));
+}
+
+/**
+ * Zuordnung FIN → Fahrzeug. Verknüpft wird über vehicles.vin, damit Profil und
+ * Fahrzeugeinstellungen denselben Stand zeigen. null löst die Zuordnung.
+ */
+export function parseAssignments(value, vins) {
+  if (value == null) return [];
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw badRequest("VALIDATION_ERROR", "assignments muss ein Objekt sein.");
+  }
+  return Object.entries(value).map(([rawVin, vehicleId]) => {
+    const vin = rawVin.trim().toUpperCase();
+    if (!vins.includes(vin)) throw badRequest("VALIDATION_ERROR", "Zuordnung für eine nicht gespeicherte Fahrgestellnummer.");
+    return [vin, vehicleId ? uuidValue(vehicleId, "vehicleId") : null];
+  });
+}
+
+async function assignVehicles(userId, assignments) {
+  if (assignments.length === 0) return;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    for (const [vin] of assignments) {
+      await client.query(
+        `UPDATE vehicles SET vin = NULL WHERE user_id = $1 AND upper(replace(vin, ' ', '')) = $2`,
+        [userId, vin],
+      );
+    }
+    for (const [vin, vehicleId] of assignments) {
+      if (!vehicleId) continue;
+      const updated = await client.query(
+        `UPDATE vehicles SET vin = $3 WHERE id = $2 AND user_id = $1 AND archived_at IS NULL`,
+        [userId, vehicleId, vin],
+      );
+      if (updated.rowCount === 0) throw notFound("VEHICLE_NOT_FOUND", "Das Fahrzeug wurde nicht gefunden.");
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Ohne neuen API-Key bleibt der gespeicherte erhalten. */
+export async function saveSkodaConnection(userId, { username, apiKey, vins, pollsPerHour, assignments }) {
+  const list = parseVins(vins);
+  const links = parseAssignments(assignments, list);
+  if (!Number.isInteger(pollsPerHour) || pollsPerHour < 1 || pollsPerHour > 20) {
+    throw badRequest("VALIDATION_ERROR", "Das Abfrageintervall muss zwischen 1 und 20 pro Stunde liegen.");
+  }
+  const key = typeof apiKey === "string" ? apiKey.trim() : "";
+  const existing = await connectionRow(userId);
+  if (!key && !existing) throw badRequest("VALIDATION_ERROR", "Bitte einen API-Key angeben.");
+  // Der Key landet in einem HTTP-Header
+  if (key && !/^[\x21-\x7e]+$/.test(key)) throw badRequest("VALIDATION_ERROR", "Der API-Key enthält ungültige Zeichen.");
+
+  await assignVehicles(userId, links);
+
+  const result = await pool.query(
+    `INSERT INTO user_skoda_connections
+       (user_id, username, api_key_encrypted, api_key_hint, vins, polls_per_hour)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (user_id) DO UPDATE SET
+       username = EXCLUDED.username,
+       api_key_encrypted = EXCLUDED.api_key_encrypted,
+       api_key_hint = EXCLUDED.api_key_hint,
+       vins = EXCLUDED.vins,
+       polls_per_hour = EXCLUDED.polls_per_hour,
+       next_poll_at = now(),
+       updated_at = now()
+     RETURNING *`,
+    [
+      userId,
+      username || null,
+      key ? encryptSecret(key) : existing.api_key_encrypted,
+      key ? key.slice(-4) : existing.api_key_hint,
+      list,
+      pollsPerHour,
+    ],
+  );
+  return mapConnection(result.rows[0]);
+}
+
+export async function deleteSkodaConnection(userId) {
+  await pool.query(`DELETE FROM user_skoda_connections WHERE user_id = $1`, [userId]);
+}
+
+async function fetchOdometer(vin, apiKey) {
+  let response;
+  try {
+    response = await fetch(`${BASE_URL}/api/v1/vehicles/${encodeURIComponent(vin)}?include=odometer`, {
+      headers: { "X-API-Key": apiKey, Accept: "application/json, application/problem+json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    return { status: "unreachable" };
+  }
+  const expiresAt = new Date(response.headers.get("X-API-Key-Expires-At") || "");
+  const meta = { keyExpiresAt: Number.isNaN(expiresAt.getTime()) ? null : expiresAt };
+  if (response.status === 401) return { ...meta, status: "unauthorized" };
+  if (response.status === 403) return { ...meta, status: "forbidden" };
+  if (response.status === 429) {
+    return { ...meta, status: "rate_limited", retryAfter: Number(response.headers.get("Retry-After")) || 3600 };
+  }
+  if (!response.ok) return { ...meta, status: "error", httpStatus: response.status };
+
+  const body = await response.json().catch(() => null);
+  const odometer = body?.vehicle?.odometer;
+  const km = Number(odometer?.mileageInKm ?? NaN);
+  if (!Number.isFinite(km) || km < 0 || km > 10_000_000) return { ...meta, status: "no_odometer" };
+  const captured = new Date(odometer.carCapturedTimestamp || Date.now());
+  return {
+    ...meta,
+    status: "ok",
+    odometerKm: km,
+    capturedAt: Number.isNaN(captured.getTime()) || captured > new Date() ? new Date() : captured,
+  };
+}
+
+/**
+ * Stand als Ablesung (source 'vehicle_api') speichern – je Tag der letzte.
+ * Manuelle Ablesungen werden nie überschrieben, rückläufige Werte nicht übernommen.
+ */
+async function storeReading(userId, vin, km, capturedAt) {
+  const vehicle = await pool.query(
+    `SELECT id FROM vehicles WHERE user_id = $1 AND upper(replace(vin, ' ', '')) = $2 AND archived_at IS NULL LIMIT 1`,
+    [userId, vin],
+  );
+  if (vehicle.rowCount === 0) return "no_vehicle";
+  const vehicleId = vehicle.rows[0].id;
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: await userTimeZone(pool, userId), year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(capturedAt);
+  const meters = Math.round(km * 1000);
+
+  const conflict = await pool.query(
+    `SELECT 1 FROM vehicle_odometer_readings
+      WHERE user_id = $1 AND vehicle_id = $2
+        AND ((reading_date < $3::date AND odometer_meters > $4)
+          OR (reading_date > $3::date AND odometer_meters < $4))
+      LIMIT 1`,
+    [userId, vehicleId, date, meters],
+  );
+  if (conflict.rowCount) return "implausible";
+
+  const saved = await pool.query(
+    `INSERT INTO vehicle_odometer_readings AS r
+       (user_id, vehicle_id, reading_month, reading_date, odometer_meters, source, recorded_at, reading_at)
+     VALUES ($1, $2, date_trunc('month', $3::date)::date, $3::date, $4, 'vehicle_api', now(), $5)
+     ON CONFLICT (user_id, vehicle_id, reading_date) DO UPDATE
+       SET odometer_meters = EXCLUDED.odometer_meters, recorded_at = now(), reading_at = EXCLUDED.reading_at
+       WHERE r.source = 'vehicle_api' AND EXCLUDED.reading_at > r.reading_at
+     RETURNING id`,
+    [userId, vehicleId, date, meters, capturedAt],
+  );
+  return saved.rowCount ? "ok" : "unchanged";
+}
+
+/** Alle Fahrzeuge der Verbindung abfragen und das Ergebnis vermerken. */
+export async function pollSkodaConnection(userId) {
+  const row = await connectionRow(userId);
+  if (!row) throw notFound("SKODA_NOT_CONNECTED", "Es ist keine Škoda-Verbindung eingerichtet.");
+  const apiKey = decryptSecret(row.api_key_encrypted);
+
+  const results = [];
+  let keyExpiresAt = null;
+  let retryAfter = 0;
+  for (const vin of row.vins) {
+    const { keyExpiresAt: expires, retryAfter: wait, capturedAt, ...result } = await fetchOdometer(vin, apiKey);
+    keyExpiresAt = expires || keyExpiresAt;
+    retryAfter = Math.max(retryAfter, wait || 0);
+    if (result.status === "ok") {
+      result.status = await storeReading(userId, vin, result.odometerKm, capturedAt);
+      result.capturedAt = capturedAt.toISOString();
+    }
+    // Letzte erfolgreiche Messung behalten, auch wenn diese Abfrage fehlschlug
+    const previous = row.last_results.find((entry) => entry.vin === vin);
+    const measured = result.status === "ok" || result.status === "unchanged";
+    results.push({
+      vin,
+      ...result,
+      lastSuccessAt: measured ? result.capturedAt : previous?.lastSuccessAt ?? null,
+      lastOdometerKm: measured ? result.odometerKm : previous?.lastOdometerKm ?? null,
+    });
+  }
+
+  const updated = await pool.query(
+    `UPDATE user_skoda_connections
+        SET last_poll_at = now(), last_results = $2::jsonb,
+            key_expires_at = COALESCE($3, key_expires_at),
+            next_poll_at = GREATEST(next_poll_at, now() + make_interval(secs => $4))
+      WHERE user_id = $1 RETURNING *`,
+    [userId, JSON.stringify(results), keyExpiresAt, retryAfter],
+  );
+  return mapConnection(updated.rows[0]);
+}
+
+/** Fällige Verbindungen reservieren (nächster Termin) und als Job einreihen. */
+export async function scheduleDueSkodaPolls(enqueue) {
+  const due = await pool.query(
+    `UPDATE user_skoda_connections
+        SET next_poll_at = now() + make_interval(secs => 3600.0 / polls_per_hour)
+      WHERE next_poll_at <= now()
+      RETURNING user_id`,
+  );
+  for (const row of due.rows) await enqueue("skoda.poll", { userId: row.user_id });
+  return due.rowCount;
+}

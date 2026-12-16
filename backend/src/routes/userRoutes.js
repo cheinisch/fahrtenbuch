@@ -36,6 +36,12 @@ import {
   saveDawarichConnection,
   testDawarichConnection,
 } from "../services/dawarichService.js";
+import {
+  deleteSkodaConnection,
+  getSkodaConnection,
+  pollSkodaConnection,
+  saveSkodaConnection,
+} from "../services/skodaService.js";
 import { USER_PUBLIC_COLUMNS } from "../users/userMapper.js";
 
 export const userRoutes = Router();
@@ -568,6 +574,43 @@ userRoutes.put("/me/home-location", saveLocation("homeLocation"));
 userRoutes.delete("/me/home-location", deleteLocation("homeLocation"));
 userRoutes.put("/me/work-location", saveLocation("workLocation"));
 userRoutes.delete("/me/work-location", deleteLocation("workLocation"));
+
+// MyŠkoda Public API: Kilometerstände der eigenen Fahrzeuge; der Key kommt nie zurück
+userRoutes.get(
+  "/me/skoda",
+  asyncHandler(async (request, response) => {
+    response.json(await getSkodaConnection(request.auth.userId));
+  }),
+);
+
+userRoutes.put(
+  "/me/skoda",
+  asyncHandler(async (request, response) => {
+    const body = objectBody(request.body);
+    response.json(await saveSkodaConnection(request.auth.userId, {
+      username: stringField(body, "username", { nullable: true, maximum: 200 }),
+      apiKey: stringField(body, "apiKey", { nullable: true, maximum: 500 }),
+      vins: body.vins,
+      pollsPerHour: body.pollsPerHour,
+      assignments: body.assignments,
+    }));
+  }),
+);
+
+userRoutes.delete(
+  "/me/skoda",
+  asyncHandler(async (request, response) => {
+    await deleteSkodaConnection(request.auth.userId);
+    response.status(204).end();
+  }),
+);
+
+userRoutes.post(
+  "/me/skoda/poll",
+  asyncHandler(async (request, response) => {
+    response.json(await pollSkodaConnection(request.auth.userId));
+  }),
+);
 
 // Persönliche Dawarich-Verbindung: Standortdaten von dort füllen Lücken in Fahrten.
 // Der API-Key wird nie zurückgegeben, nur seine letzten vier Zeichen.

@@ -7,6 +7,7 @@ import { generateAiSuggestion } from "../services/tripClassificationService.js";
 import { runMonthlyReportJob, scheduleDueMonthlyReports } from "../services/monthlyReportDelivery.js";
 import { enqueueJob, reserveJob, acknowledgeJob, retryJob, failJob, recoverAndPromote, promoteDueJobs } from "./queue.js";
 import { redisCommand } from "./redisClient.js";
+import { pollSkodaConnection, scheduleDueSkodaPolls } from "../services/skodaService.js";
 import { cleanupExpiredSessions } from "../services/sessionCleanupService.js";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -31,6 +32,9 @@ const handlers = {
   },
   "report.monthly": async ({ userId, month }) => {
     await runMonthlyReportJob({ userId, month });
+  },
+  "skoda.poll": async ({ userId }) => {
+    await pollSkodaConnection(userId);
   },
   "auth.sessionCleanup": async () => {
     const result = await cleanupExpiredSessions();
@@ -69,6 +73,7 @@ async function main() {
   let nextReports = 0;
   let nextOdometerReminders = 0;
   let nextSessionCleanup = 0;
+  let nextSkodaPolls = 0;
   while (running) {
     try {
       await promoteDueJobs();
@@ -87,6 +92,10 @@ async function main() {
         const created = await scheduleDueOdometerReminders();
         if (created) console.info("Kilometerstand-Erinnerungen angelegt:", created);
         nextOdometerReminders = Date.now() + 15 * 60 * 1000;
+      }
+      if (Date.now() >= nextSkodaPolls) {
+        await scheduleDueSkodaPolls(enqueueJob);
+        nextSkodaPolls = Date.now() + 30 * 1000;
       }
       if (Date.now() >= nextSessionCleanup) {
         await enqueueJob("auth.sessionCleanup", {});
