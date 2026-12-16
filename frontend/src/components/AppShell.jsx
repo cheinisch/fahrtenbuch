@@ -30,6 +30,7 @@ import { withBasePath } from "../lib/basePath.js";
 
 const NAV_ITEMS = [
   { to: "/", key: "nav.dashboard", end: true },
+  { to: "/trips", key: "nav.trips" },
   { to: "/vehicles", key: "nav.vehicles" },
   { to: "/costs", key: "nav.costs", feature: "expenses" },
   { to: "/statistics", key: "nav.statistics" },

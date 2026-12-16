@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Panel",
+    "trips": "Viajes",
     "vehicles": "Vehículos",
     "costs": "Costes",
     "statistics": "Estadísticas",
@@ -26,6 +27,36 @@
     "profile": "Perfil",
     "settings": "Administración",
     "logout": "Cerrar sesión"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Viajes",
+    "search": "Buscar viajes",
+    "searchPlaceholder": "Buscar lugares y notas",
+    "from": "Desde",
+    "to": "Hasta",
+    "minDistance": "Distancia mínima (km)",
+    "reset": "Restablecer filtros",
+    "vehicle": "Vehículo",
+    "allVehicles": "Todos los vehículos",
+    "found": "Viajes encontrados",
+    "totalDistance": "Distancia total",
+    "totalDuration": "Duración total",
+    "totalFuel": "Combustible total (estimado)",
+    "averageFuel": "Consumo medio",
+    "totalCost": "Coste total (estimado)",
+    "estimateHint": "Estimación a partir de tus repostajes y recargas: consumo × distancia × precio medio.",
+    "startOdometer": "Inicio (km)",
+    "endOdometer": "Fin (km)",
+    "distance": "Distancia",
+    "duration": "Duración",
+    "fuel": "Combustible",
+    "cost": "Coste",
+    "countOne": "1 viaje",
+    "count": "{count} viajes",
+    "empty": "No se han encontrado viajes.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
   },
   "shell": {
     "mainNavigation": "Navegación principal",
@@ -1267,6 +1298,21 @@
         "unreachable": "servidor de Škoda no disponible",
         "error": "la consulta falló"
       }
+    },
+    "teslamate": {
+      "connected": "Conectado",
+      "description": "Importa los trayectos detectados por TeslaMate a través de TeslaMateApi. El motivo del trayecto queda abierto y se completa en el libro de trayectos.",
+      "url": "Dirección de TeslaMateApi",
+      "importFrom": "Importar trayectos desde",
+      "username": "Nombre de usuario (opcional)",
+      "secret": "Contraseña o token de API (opcional)",
+      "authHint": "Con nombre de usuario se usa autenticación básica; sin él, un token Bearer. TeslaMateApi nunca debería ser accesible desde internet sin protección.",
+      "assign": "Vehículo para «{car}»",
+      "assignNone": "No importar",
+      "lastSync": "Última importación: {date} · {imported} nuevos, {matched} ya existentes",
+      "disconnect": "Desconectar",
+      "disconnectConfirm": "¿Desconectar de TeslaMate? Los trayectos importados se conservan.",
+      "syncNow": "Importar ahora"
     },
     "mapMatching": {
       "title": "Map matching",

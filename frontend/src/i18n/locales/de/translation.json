@@ -19,6 +19,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "trips": "Fahrten",
     "vehicles": "Fahrzeuge",
     "costs": "Kosten",
     "statistics": "Statistiken",
@@ -27,6 +28,36 @@
     "profile": "Profil",
     "settings": "Administration",
     "logout": "Abmelden"
+  },
+  // ===== Fahrten =====
+  "trips": {
+    "title": "Fahrten",
+    "search": "Fahrten suchen",
+    "searchPlaceholder": "Orte und Notizen suchen",
+    "from": "Von",
+    "to": "Bis",
+    "minDistance": "Mindeststrecke (km)",
+    "reset": "Filter zurücksetzen",
+    "vehicle": "Fahrzeug",
+    "allVehicles": "Alle Fahrzeuge",
+    "found": "Gefundene Fahrten",
+    "totalDistance": "Gesamtstrecke",
+    "totalDuration": "Gesamtdauer",
+    "totalFuel": "Kraftstoff gesamt (geschätzt)",
+    "averageFuel": "Durchschnittlicher Verbrauch",
+    "totalCost": "Gesamtkosten (geschätzt)",
+    "estimateHint": "Schätzung aus deinen Tankungen und Ladungen: Verbrauch × Strecke × Durchschnittspreis.",
+    "startOdometer": "Anfang (km)",
+    "endOdometer": "Ende (km)",
+    "distance": "Strecke",
+    "duration": "Dauer",
+    "fuel": "Kraftstoff",
+    "cost": "Kosten",
+    "countOne": "1 Fahrt",
+    "count": "{count} Fahrten",
+    "empty": "Keine Fahrten gefunden.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
   },
   "shell": {
     "mainNavigation": "Hauptnavigation",
@@ -1268,6 +1299,21 @@
         "unreachable": "Škoda-Server nicht erreichbar",
         "error": "Abfrage fehlgeschlagen"
       }
+    },
+    "teslamate": {
+      "connected": "Verbunden",
+      "description": "Importiert die von TeslaMate erkannten Fahrten über TeslaMateApi. Der Fahrtzweck bleibt offen und wird im Fahrtenbuch ergänzt.",
+      "url": "Adresse von TeslaMateApi",
+      "importFrom": "Fahrten importieren ab",
+      "username": "Benutzername (optional)",
+      "secret": "Passwort oder API-Token (optional)",
+      "authHint": "Mit Benutzername wird Basic-Auth verwendet, ohne ihn ein Bearer-Token. TeslaMateApi sollte nie ungeschützt aus dem Internet erreichbar sein.",
+      "assign": "Fahrzeug für „{car}“",
+      "assignNone": "Nicht importieren",
+      "lastSync": "Letzter Import: {date} · {imported} neu, {matched} bereits vorhanden",
+      "disconnect": "Verbindung trennen",
+      "disconnectConfirm": "Verbindung zu TeslaMate trennen? Importierte Fahrten bleiben erhalten.",
+      "syncNow": "Jetzt importieren"
     },
     "mapMatching": {
       "title": "Map-Matching",

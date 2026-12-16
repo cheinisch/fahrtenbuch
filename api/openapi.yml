@@ -950,6 +950,49 @@ paths:
         '409': { description: TRIP_PERIOD_LOCKED – die Fahrt liegt in einem abgeschlossenen Zeitraum }
         '503': { description: "ROUTING_DISABLED, ROUTING_UNREACHABLE oder ROUTING_FAILED" }
 
+  /users/me/teslamate:
+    get:
+      tags: [Users]
+      summary: Get the TeslaMateApi connection
+      responses:
+        '200': { description: "connected, baseUrl, username, hasSecret, importFrom, cars (carId, name, vin, vehicleId), lastSyncAt, lastError, lastResult (imported, matched)" }
+    put:
+      tags: [Users]
+      summary: Save the TeslaMateApi connection (verifies it by listing the cars)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [baseUrl]
+              properties:
+                baseUrl: { type: string, format: uri }
+                username: { type: [string, 'null'], description: With a username the secret is sent as Basic auth, otherwise as Bearer token }
+                secret: { type: [string, 'null'], description: Empty keeps the stored secret for the same baseUrl }
+                importFrom: { type: [string, 'null'], format: date, description: Defaults to 30 days ago }
+                assignments:
+                  type: object
+                  additionalProperties: { type: [string, 'null'], format: uuid }
+                  description: TeslaMate car id to own vehicle id; omitted cars are matched by VIN
+      responses:
+        '200': { description: Gespeichert }
+        '400': { description: VALIDATION_ERROR or TESLAMATE_UNAUTHORIZED }
+        '503': { description: TESLAMATE_UNREACHABLE or TESLAMATE_ERROR }
+    delete:
+      tags: [Users]
+      summary: Remove the TeslaMateApi connection (imported trips stay)
+      responses:
+        '204': { description: Entfernt }
+
+  /users/me/teslamate/sync:
+    post:
+      tags: [Users]
+      summary: Import new drives now
+      responses:
+        '200': { description: Verbindung mit lastResult }
+        '404': { description: TESLAMATE_NOT_CONNECTED }
+
   /users/me/skoda:
     get:
       tags: [Users]

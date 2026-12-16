@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "trips": "Ritten",
     "vehicles": "Voertuigen",
     "costs": "Kosten",
     "statistics": "Statistieken",
@@ -26,6 +27,36 @@
     "profile": "Profiel",
     "settings": "Beheer",
     "logout": "Afmelden"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Ritten",
+    "search": "Ritten zoeken",
+    "searchPlaceholder": "Locaties en notities zoeken",
+    "from": "Van",
+    "to": "Tot",
+    "minDistance": "Minimale afstand (km)",
+    "reset": "Filters resetten",
+    "vehicle": "Voertuig",
+    "allVehicles": "Alle voertuigen",
+    "found": "Gevonden ritten",
+    "totalDistance": "Totale afstand",
+    "totalDuration": "Totale duur",
+    "totalFuel": "Totaal brandstof (geschat)",
+    "averageFuel": "Gemiddeld verbruik",
+    "totalCost": "Totale kosten (geschat)",
+    "estimateHint": "Schatting op basis van je tankbeurten en laadsessies: verbruik × afstand × gemiddelde prijs.",
+    "startOdometer": "Begin (km)",
+    "endOdometer": "Eind (km)",
+    "distance": "Afstand",
+    "duration": "Duur",
+    "fuel": "Brandstof",
+    "cost": "Kosten",
+    "countOne": "1 rit",
+    "count": "{count} ritten",
+    "empty": "Geen ritten gevonden.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} u {minutes} min"
   },
   "shell": {
     "mainNavigation": "Hoofdnavigatie",
@@ -1267,6 +1298,21 @@
         "unreachable": "Škoda-server niet bereikbaar",
         "error": "opvragen mislukt"
       }
+    },
+    "teslamate": {
+      "connected": "Verbonden",
+      "description": "Importeert de ritten die TeslaMate heeft herkend via TeslaMateApi. Het doel van de rit blijft open en wordt in de rittenregistratie aangevuld.",
+      "url": "Adres van TeslaMateApi",
+      "importFrom": "Ritten importeren vanaf",
+      "username": "Gebruikersnaam (optioneel)",
+      "secret": "Wachtwoord of API-token (optioneel)",
+      "authHint": "Met gebruikersnaam wordt basic-auth gebruikt, zonder gebruikersnaam een bearer-token. TeslaMateApi mag nooit ongeschermd vanaf internet bereikbaar zijn.",
+      "assign": "Voertuig voor ‘{car}’",
+      "assignNone": "Niet importeren",
+      "lastSync": "Laatste import: {date} · {imported} nieuw, {matched} al aanwezig",
+      "disconnect": "Verbinding verbreken",
+      "disconnectConfirm": "Verbinding met TeslaMate verbreken? Geïmporteerde ritten blijven behouden.",
+      "syncNow": "Nu importeren"
     },
     "mapMatching": {
       "title": "Map matching",

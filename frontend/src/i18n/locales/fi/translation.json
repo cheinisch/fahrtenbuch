@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Yleiskatsaus",
+    "trips": "Ajot",
     "vehicles": "Ajoneuvot",
     "costs": "Kulut",
     "statistics": "Tilastot",
@@ -26,6 +27,36 @@
     "profile": "Profiili",
     "settings": "Hallinta",
     "logout": "Kirjaudu ulos"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Ajot",
+    "search": "Hae ajoja",
+    "searchPlaceholder": "Hae paikkoja ja muistiinpanoja",
+    "from": "Alkaen",
+    "to": "Asti",
+    "minDistance": "Vähimmäismatka (km)",
+    "reset": "Nollaa suodattimet",
+    "vehicle": "Ajoneuvo",
+    "allVehicles": "Kaikki ajoneuvot",
+    "found": "Löydetyt ajot",
+    "totalDistance": "Kokonaismatka",
+    "totalDuration": "Kokonaiskesto",
+    "totalFuel": "Polttoaine yhteensä (arvio)",
+    "averageFuel": "Keskikulutus",
+    "totalCost": "Kokonaiskustannukset (arvio)",
+    "estimateHint": "Arvio tankkauksistasi ja latauksistasi: kulutus × matka × keskihinta.",
+    "startOdometer": "Alku (km)",
+    "endOdometer": "Loppu (km)",
+    "distance": "Matka",
+    "duration": "Kesto",
+    "fuel": "Polttoaine",
+    "cost": "Kustannus",
+    "countOne": "1 ajo",
+    "count": "{count} ajoa",
+    "empty": "Ajoja ei löytynyt.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
   },
   "shell": {
     "mainNavigation": "Päävalikko",
@@ -1267,6 +1298,21 @@
         "unreachable": "Škoda-palvelin ei tavoitettavissa",
         "error": "kysely epäonnistui"
       }
+    },
+    "teslamate": {
+      "connected": "Yhdistetty",
+      "description": "Tuo TeslaMaten tunnistamat ajot TeslaMateApin kautta. Ajon tarkoitus jää avoimeksi ja täydennetään ajopäiväkirjaan.",
+      "url": "TeslaMateApin osoite",
+      "importFrom": "Tuo ajot alkaen",
+      "username": "Käyttäjätunnus (valinnainen)",
+      "secret": "Salasana tai API-tunnus (valinnainen)",
+      "authHint": "Käyttäjätunnuksella käytetään Basic-todennusta, ilman sitä Bearer-tunnusta. TeslaMateApi ei saa koskaan olla suojaamattomasti internetistä tavoitettavissa.",
+      "assign": "Ajoneuvo kohteelle ”{car}”",
+      "assignNone": "Älä tuo",
+      "lastSync": "Viimeisin tuonti: {date} · {imported} uutta, {matched} oli jo olemassa",
+      "disconnect": "Katkaise yhteys",
+      "disconnectConfirm": "Katkaistaanko yhteys TeslaMateen? Tuodut ajot säilyvät.",
+      "syncNow": "Tuo nyt"
     },
     "mapMatching": {
       "title": "Map matching",

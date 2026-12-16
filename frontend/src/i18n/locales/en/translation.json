@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "trips": "Trips",
     "vehicles": "Vehicles",
     "costs": "Costs",
     "statistics": "Statistics",
@@ -26,6 +27,36 @@
     "profile": "Profile",
     "settings": "Administration",
     "logout": "Sign out"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Trips",
+    "search": "Search trips",
+    "searchPlaceholder": "Search places and notes",
+    "from": "From",
+    "to": "To",
+    "minDistance": "Minimum distance (km)",
+    "reset": "Reset filters",
+    "vehicle": "Vehicle",
+    "allVehicles": "All vehicles",
+    "found": "Trips found",
+    "totalDistance": "Total distance",
+    "totalDuration": "Total duration",
+    "totalFuel": "Total fuel (estimated)",
+    "averageFuel": "Average consumption",
+    "totalCost": "Total cost (estimated)",
+    "estimateHint": "Estimate from your refuelings and charges: consumption × distance × average price.",
+    "startOdometer": "Start (km)",
+    "endOdometer": "End (km)",
+    "distance": "Distance",
+    "duration": "Duration",
+    "fuel": "Fuel",
+    "cost": "Cost",
+    "countOne": "1 trip",
+    "count": "{count} trips",
+    "empty": "No trips found.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
   },
   "shell": {
     "mainNavigation": "Main navigation",
@@ -1267,6 +1298,21 @@
         "unreachable": "Škoda server unreachable",
         "error": "request failed"
       }
+    },
+    "teslamate": {
+      "connected": "Connected",
+      "description": "Imports the trips detected by TeslaMate via TeslaMateApi. The trip purpose stays open and is added in the logbook.",
+      "url": "TeslaMateApi address",
+      "importFrom": "Import trips from",
+      "username": "Username (optional)",
+      "secret": "Password or API token (optional)",
+      "authHint": "With a username, basic auth is used; without one, a bearer token. TeslaMateApi should never be reachable from the internet unprotected.",
+      "assign": "Vehicle for “{car}”",
+      "assignNone": "Do not import",
+      "lastSync": "Last import: {date} · {imported} new, {matched} already present",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Disconnect from TeslaMate? Imported trips are kept.",
+      "syncNow": "Import now"
     },
     "mapMatching": {
       "title": "Map matching",

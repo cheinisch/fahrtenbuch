@@ -15,6 +15,7 @@ import OnboardingWizard from "./pages/OnboardingWizard.jsx";
 import AppShell from "./components/AppShell.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import TripEditor from "./pages/TripEditor.jsx";
+import Trips from "./pages/Trips.jsx";
 
 function LegacyTripRedirect() {
   const { id } = useParams();
@@ -87,6 +88,7 @@ export default function App() {
             path="/trip-editor/:id"
             element={<TripEditor />}
           />
+          <Route path="/trips" element={<Trips />} />
           {/* Frühere Adresse der Routenkorrektur */}
           <Route
             path="/trip/:id"

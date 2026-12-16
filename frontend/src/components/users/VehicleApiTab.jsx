@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 import { codeKey } from "../../i18n/translate.js";
+import TeslaMateCard from "./TeslaMateCard.jsx";
 import {
   deleteSkodaConnection,
   getSkodaConnection,
@@ -309,6 +310,8 @@ export default function VehicleApiTab({ accessToken }) {
           )}
         </section>
       )}
+
+      <TeslaMateCard accessToken={accessToken} />
 
       <Dialog open={Boolean(form)} onClose={() => { if (!busy) setForm(null); }} className="relative z-[70]">
         <DialogBackdrop className="fixed inset-0 bg-black/60 backdrop-blur-sm" />

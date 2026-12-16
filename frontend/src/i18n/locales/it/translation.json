@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "trips": "Viaggi",
     "vehicles": "Veicoli",
     "costs": "Costi",
     "statistics": "Statistiche",
@@ -26,6 +27,36 @@
     "profile": "Profilo",
     "settings": "Amministrazione",
     "logout": "Esci"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Viaggi",
+    "search": "Cerca viaggi",
+    "searchPlaceholder": "Cerca luoghi e note",
+    "from": "Da",
+    "to": "A",
+    "minDistance": "Distanza minima (km)",
+    "reset": "Reimposta filtri",
+    "vehicle": "Veicolo",
+    "allVehicles": "Tutti i veicoli",
+    "found": "Viaggi trovati",
+    "totalDistance": "Distanza totale",
+    "totalDuration": "Durata totale",
+    "totalFuel": "Carburante totale (stimato)",
+    "averageFuel": "Consumo medio",
+    "totalCost": "Costi totali (stimati)",
+    "estimateHint": "Stima basata sui tuoi rifornimenti e ricariche: consumo × distanza × prezzo medio.",
+    "startOdometer": "Inizio (km)",
+    "endOdometer": "Fine (km)",
+    "distance": "Distanza",
+    "duration": "Durata",
+    "fuel": "Carburante",
+    "cost": "Costo",
+    "countOne": "1 viaggio",
+    "count": "{count} viaggi",
+    "empty": "Nessun viaggio trovato.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
   },
   "shell": {
     "mainNavigation": "Navigazione principale",
@@ -1267,6 +1298,21 @@
         "unreachable": "server Škoda non raggiungibile",
         "error": "richiesta non riuscita"
       }
+    },
+    "teslamate": {
+      "connected": "Connesso",
+      "description": "Importa i viaggi rilevati da TeslaMate tramite TeslaMateApi. Lo scopo del viaggio resta aperto e viene completato nel registro di viaggio.",
+      "url": "Indirizzo di TeslaMateApi",
+      "importFrom": "Importa viaggi a partire dal",
+      "username": "Nome utente (facoltativo)",
+      "secret": "Password o token API (facoltativo)",
+      "authHint": "Con il nome utente viene usata l’autenticazione Basic, senza di esso un token Bearer. TeslaMateApi non dovrebbe mai essere raggiungibile da internet senza protezione.",
+      "assign": "Veicolo per «{car}»",
+      "assignNone": "Non importare",
+      "lastSync": "Ultimo import: {date} · {imported} nuovi, {matched} già presenti",
+      "disconnect": "Disconnetti",
+      "disconnectConfirm": "Disconnettere TeslaMate? I viaggi importati vengono conservati.",
+      "syncNow": "Importa ora"
     },
     "mapMatching": {
       "title": "Map matching",

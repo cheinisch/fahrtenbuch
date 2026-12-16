@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Pulpit",
+    "trips": "Przejazdy",
     "vehicles": "Pojazdy",
     "costs": "Koszty",
     "statistics": "Statystyki",
@@ -26,6 +27,36 @@
     "profile": "Profil",
     "settings": "Administracja",
     "logout": "Wyloguj"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Przejazdy",
+    "search": "Szukaj przejazdów",
+    "searchPlaceholder": "Szukaj miejsc i notatek",
+    "from": "Od",
+    "to": "Do",
+    "minDistance": "Minimalny dystans (km)",
+    "reset": "Resetuj filtry",
+    "vehicle": "Pojazd",
+    "allVehicles": "Wszystkie pojazdy",
+    "found": "Znalezione przejazdy",
+    "totalDistance": "Łączny dystans",
+    "totalDuration": "Łączny czas",
+    "totalFuel": "Łączne zużycie paliwa (szacunek)",
+    "averageFuel": "Średnie zużycie",
+    "totalCost": "Łączny koszt (szacunek)",
+    "estimateHint": "Szacunek na podstawie Twoich tankowań i ładowań: zużycie × dystans × średnia cena.",
+    "startOdometer": "Początek (km)",
+    "endOdometer": "Koniec (km)",
+    "distance": "Dystans",
+    "duration": "Czas trwania",
+    "fuel": "Paliwo",
+    "cost": "Koszt",
+    "countOne": "1 przejazd",
+    "count": "{count} przejazdów",
+    "empty": "Nie znaleziono przejazdów.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} godz. {minutes} min"
   },
   "shell": {
     "mainNavigation": "Nawigacja główna",
@@ -1267,6 +1298,21 @@
         "unreachable": "serwer Škoda jest niedostępny",
         "error": "zapytanie nie powiodło się"
       }
+    },
+    "teslamate": {
+      "connected": "Połączono",
+      "description": "Importuje przejazdy wykryte przez TeslaMate za pośrednictwem TeslaMateApi. Cel przejazdu pozostaje otwarty i zostaje uzupełniony w ewidencji przebiegu.",
+      "url": "Adres TeslaMateApi",
+      "importFrom": "Importuj przejazdy od",
+      "username": "Nazwa użytkownika (opcjonalnie)",
+      "secret": "Hasło lub token API (opcjonalnie)",
+      "authHint": "Z nazwą użytkownika używana jest autoryzacja Basic, bez niej token Bearer. TeslaMateApi nigdy nie powinno być dostępne z internetu bez zabezpieczeń.",
+      "assign": "Pojazd dla „{car}”",
+      "assignNone": "Nie importuj",
+      "lastSync": "Ostatni import: {date} · nowych: {imported}, już istniejących: {matched}",
+      "disconnect": "Rozłącz",
+      "disconnectConfirm": "Rozłączyć TeslaMate? Zaimportowane przejazdy zostaną zachowane.",
+      "syncNow": "Importuj teraz"
     },
     "mapMatching": {
       "title": "Map matching",

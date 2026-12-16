@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Oversikt",
+    "trips": "Turer",
     "vehicles": "Kjøretøy",
     "costs": "Kostnader",
     "statistics": "Statistikk",
@@ -26,6 +27,36 @@
     "profile": "Profil",
     "settings": "Administrasjon",
     "logout": "Logg ut"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Turer",
+    "search": "Søk i turer",
+    "searchPlaceholder": "Søk etter steder og notater",
+    "from": "Fra",
+    "to": "Til",
+    "minDistance": "Minste distanse (km)",
+    "reset": "Nullstill filtre",
+    "vehicle": "Kjøretøy",
+    "allVehicles": "Alle kjøretøy",
+    "found": "Turer funnet",
+    "totalDistance": "Total distanse",
+    "totalDuration": "Total varighet",
+    "totalFuel": "Totalt drivstoff (estimert)",
+    "averageFuel": "Gjennomsnittlig forbruk",
+    "totalCost": "Totale kostnader (estimert)",
+    "estimateHint": "Estimat basert på dine tankinger og ladinger: forbruk × distanse × gjennomsnittspris.",
+    "startOdometer": "Start (km)",
+    "endOdometer": "Slutt (km)",
+    "distance": "Distanse",
+    "duration": "Varighet",
+    "fuel": "Drivstoff",
+    "cost": "Kostnad",
+    "countOne": "1 tur",
+    "count": "{count} turer",
+    "empty": "Ingen turer funnet.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} t {minutes} min"
   },
   "shell": {
     "mainNavigation": "Hovednavigasjon",
@@ -1267,6 +1298,21 @@
         "unreachable": "Škoda-serveren kan ikke nås",
         "error": "forespørsel mislyktes"
       }
+    },
+    "teslamate": {
+      "connected": "Tilkoblet",
+      "description": "Importerer turene TeslaMate har registrert, via TeslaMateApi. Formålet med turen står åpent og fylles ut i kjøreboken.",
+      "url": "Adresse til TeslaMateApi",
+      "importFrom": "Importer turer fra",
+      "username": "Brukernavn (valgfritt)",
+      "secret": "Passord eller API-token (valgfritt)",
+      "authHint": "Med brukernavn brukes basic-autentisering, uten det et bearer-token. TeslaMateApi bør aldri være tilgjengelig fra internett uten beskyttelse.",
+      "assign": "Kjøretøy for «{car}»",
+      "assignNone": "Ikke importer",
+      "lastSync": "Siste import: {date} · {imported} nye, {matched} finnes allerede",
+      "disconnect": "Koble fra",
+      "disconnectConfirm": "Koble fra TeslaMate? Importerte turer beholdes.",
+      "syncNow": "Importer nå"
     },
     "mapMatching": {
       "title": "Map matching",

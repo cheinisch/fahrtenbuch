@@ -18,6 +18,7 @@
   },
   "nav": {
     "dashboard": "Översikt",
+    "trips": "Resor",
     "vehicles": "Fordon",
     "costs": "Kostnader",
     "statistics": "Statistik",
@@ -26,6 +27,36 @@
     "profile": "Profil",
     "settings": "Administration",
     "logout": "Logga ut"
+  },
+  // ===== Trips =====
+  "trips": {
+    "title": "Resor",
+    "search": "Sök resor",
+    "searchPlaceholder": "Sök platser och anteckningar",
+    "from": "Från",
+    "to": "Till",
+    "minDistance": "Minsta sträcka (km)",
+    "reset": "Återställ filter",
+    "vehicle": "Fordon",
+    "allVehicles": "Alla fordon",
+    "found": "Hittade resor",
+    "totalDistance": "Total sträcka",
+    "totalDuration": "Total tid",
+    "totalFuel": "Totalt bränsle (uppskattat)",
+    "averageFuel": "Genomsnittlig förbrukning",
+    "totalCost": "Totala kostnader (uppskattade)",
+    "estimateHint": "Uppskattning från dina tankningar och laddningar: förbrukning × sträcka × medelpris.",
+    "startOdometer": "Start (km)",
+    "endOdometer": "Slut (km)",
+    "distance": "Sträcka",
+    "duration": "Tid",
+    "fuel": "Bränsle",
+    "cost": "Kostnad",
+    "countOne": "1 resa",
+    "count": "{count} resor",
+    "empty": "Inga resor hittades.",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
   },
   "shell": {
     "mainNavigation": "Huvudnavigering",
@@ -1267,6 +1298,21 @@
         "unreachable": "Škoda-servern kan inte nås",
         "error": "förfrågan misslyktes"
       }
+    },
+    "teslamate": {
+      "connected": "Ansluten",
+      "description": "Importerar resorna som TeslaMate har identifierat via TeslaMateApi. Syftet med resan lämnas öppet och kompletteras i körjournalen.",
+      "url": "Adress till TeslaMateApi",
+      "importFrom": "Importera resor från och med",
+      "username": "Användarnamn (valfritt)",
+      "secret": "Lösenord eller API-token (valfritt)",
+      "authHint": "Med användarnamn används basic-autentisering, utan det en bearer-token. TeslaMateApi bör aldrig vara nåbart från internet utan skydd.",
+      "assign": "Fordon för ”{car}”",
+      "assignNone": "Importera inte",
+      "lastSync": "Senaste import: {date} · {imported} nya, {matched} fanns redan",
+      "disconnect": "Koppla bort",
+      "disconnectConfirm": "Koppla bort TeslaMate? Importerade resor behålls.",
+      "syncNow": "Importera nu"
     },
     "mapMatching": {
       "title": "Map matching",

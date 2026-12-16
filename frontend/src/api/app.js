@@ -811,6 +811,20 @@ export function getLeasingLiveKm(accessToken, vehicleId) {
 }
 
 // Fahrzeugkosten (Tanken/Laden und sonstige Kosten)
+// Alle Fahrten zum Filter, seitenweise (die API liefert höchstens 500 auf einmal)
+export async function getTripList(accessToken, filters = {}) {
+  const trips = [];
+  for (let offset = 0; ; offset += 500) {
+    const query = new URLSearchParams({ limit: "500", offset: String(offset) });
+    for (const key of ["vehicleId", "from", "to"]) {
+      if (filters[key]) query.set(key, filters[key]);
+    }
+    const page = await apiRequest(accessToken, `/api/v1/trips?${query}`);
+    trips.push(...page);
+    if (page.length < 500) return trips;
+  }
+}
+
 export function getExpenses(accessToken, filters = {}) {
   const query = new URLSearchParams();
   for (const key of ["vehicleId", "from", "to", "category"]) {
@@ -930,6 +944,12 @@ export const saveSkodaConnection = (token, payload) =>
 export const deleteSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda", { method: "DELETE" });
 export const getSkodaMeasurements = (token) => apiRequest(token, "/api/v1/users/me/skoda/measurements");
 export const pollSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda/poll", { method: "POST" });
+
+export const getTeslamateConnection = (token) => apiRequest(token, "/api/v1/users/me/teslamate");
+export const saveTeslamateConnection = (token, payload) =>
+  apiRequest(token, "/api/v1/users/me/teslamate", { method: "PUT", body: JSON.stringify(payload) });
+export const deleteTeslamateConnection = (token) => apiRequest(token, "/api/v1/users/me/teslamate", { method: "DELETE" });
+export const syncTeslamateConnection = (token) => apiRequest(token, "/api/v1/users/me/teslamate/sync", { method: "POST" });
 
 // Lücken einer Fahrt mit Punkten aus Dawarich füllen
 // preview: nur die passenden Punkte liefern, nichts speichern (Fahrt-Editor)

@@ -43,6 +43,12 @@ import {
   pollSkodaConnection,
   saveSkodaConnection,
 } from "../services/skodaService.js";
+import {
+  deleteTeslamateConnection,
+  getTeslamateConnection,
+  saveTeslamateConnection,
+  syncTeslamateConnection,
+} from "../services/teslamateService.js";
 import { USER_PUBLIC_COLUMNS } from "../users/userMapper.js";
 
 export const userRoutes = Router();
@@ -577,6 +583,35 @@ userRoutes.put("/me/work-location", saveLocation("workLocation"));
 userRoutes.delete("/me/work-location", deleteLocation("workLocation"));
 
 // MyŠkoda Public API: Kilometerstände der eigenen Fahrzeuge; der Key kommt nie zurück
+userRoutes.get(
+  "/me/teslamate",
+  asyncHandler(async (request, response) => {
+    response.json(await getTeslamateConnection(request.auth.userId));
+  }),
+);
+
+userRoutes.put(
+  "/me/teslamate",
+  asyncHandler(async (request, response) => {
+    response.json(await saveTeslamateConnection(request.auth.userId, request.body || {}));
+  }),
+);
+
+userRoutes.delete(
+  "/me/teslamate",
+  asyncHandler(async (request, response) => {
+    await deleteTeslamateConnection(request.auth.userId);
+    response.status(204).end();
+  }),
+);
+
+userRoutes.post(
+  "/me/teslamate/sync",
+  asyncHandler(async (request, response) => {
+    response.json(await syncTeslamateConnection(request.auth.userId));
+  }),
+);
+
 userRoutes.get(
   "/me/skoda",
   asyncHandler(async (request, response) => {
