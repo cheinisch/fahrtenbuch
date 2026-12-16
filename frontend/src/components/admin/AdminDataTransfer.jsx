@@ -18,29 +18,11 @@ import {
   useAuth,
 } from "../../auth/AuthProvider.jsx";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
+import { saveDownload } from "../../lib/download.js";
+import { SelectedFileInfo, StatusMessages } from "../DataTransferParts.jsx";
 
 // Fester Bestätigungstext, bewusst unübersetzt.
 const CONFIRM_PHRASE = "SYSTEM IMPORTIEREN";
-
-function saveDownload({
-  blob,
-  filename,
-}) {
-  const url =
-    URL.createObjectURL(blob);
-
-  const link =
-    document.createElement("a");
-
-  link.href = url;
-  link.download = filename;
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  URL.revokeObjectURL(url);
-}
 
 function SummaryValue({
   label,
@@ -218,17 +200,7 @@ export default function AdminDataTransfer() {
 
   return (
     <div className="space-y-6">
-      {message && (
-        <div className="rounded-xl border border-fb-accent bg-fb-accent-soft px-4 py-3 text-sm text-fb-accent">
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="rounded-xl border border-fb-danger px-4 py-3 text-sm text-fb-danger">
-          {error}
-        </div>
-      )}
+      <StatusMessages message={message} error={error} />
 
       <section className="rounded-xl border border-fb-border bg-fb-main p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
@@ -296,23 +268,7 @@ export default function AdminDataTransfer() {
           className="mt-5 block w-full text-sm text-fb-muted file:mr-4 file:rounded-lg file:border-0 file:bg-fb-surface file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-fb-text hover:file:bg-fb-accent-soft"
         />
 
-        {file && (
-          <div className="mt-3 text-xs text-fb-muted">
-            {file.name}
-            {" · "}
-            {(
-              file.size /
-              1024 /
-              1024
-            ).toLocaleString(
-              locale,
-              {
-                maximumFractionDigits: 2,
-              },
-            )}{" "}
-            MB
-          </div>
-        )}
+        <SelectedFileInfo file={file} locale={locale} />
 
         <label className="mt-5 flex items-start gap-3 rounded-lg border border-fb-border bg-fb-surface p-4">
           <input

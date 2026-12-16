@@ -19,26 +19,8 @@ import {
 import {
   useAuth,
 } from "../auth/AuthProvider.jsx";
-
-function saveDownload({
-  blob,
-  filename,
-}) {
-  const url =
-    URL.createObjectURL(blob);
-
-  const link =
-    document.createElement("a");
-
-  link.href = url;
-  link.download = filename;
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  URL.revokeObjectURL(url);
-}
+import { saveDownload } from "../lib/download.js";
+import { SelectedFileInfo, StatusMessages } from "./DataTransferParts.jsx";
 
 function ResultSummary({
   result,
@@ -263,17 +245,7 @@ export default function UserDataTransfer() {
 
   return (
     <div className="space-y-6">
-      {message && (
-        <div className="rounded-xl border border-fb-accent bg-fb-accent-soft px-4 py-3 text-sm text-fb-accent">
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="rounded-xl border border-fb-danger px-4 py-3 text-sm text-fb-danger">
-          {error}
-        </div>
-      )}
+      <StatusMessages message={message} error={error} />
 
       <section className="rounded-xl border border-fb-border bg-fb-main p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
@@ -342,23 +314,7 @@ export default function UserDataTransfer() {
           className="mt-5 block w-full text-sm text-fb-muted file:mr-4 file:rounded-lg file:border-0 file:bg-fb-surface file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-fb-text hover:file:bg-fb-accent-soft"
         />
 
-        {file && (
-          <div className="mt-3 text-xs text-fb-muted">
-            {file.name}
-            {" · "}
-            {(
-              file.size /
-              1024 /
-              1024
-            ).toLocaleString(
-              locale,
-              {
-                maximumFractionDigits: 2,
-              },
-            )}{" "}
-            MB
-          </div>
-        )}
+        <SelectedFileInfo file={file} locale={locale} />
 
         <div className="mt-5 flex flex-wrap gap-3">
           <button

@@ -19,30 +19,10 @@ import {
 } from "../auth/AuthProvider.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
+import { saveDownload } from "../lib/download.js";
 
 const fieldClass =
   "mt-1.5 block h-11 w-full rounded-lg border border-fb-border bg-fb-surface px-3 text-sm text-fb-text outline-none transition focus:border-fb-accent focus:ring-2 focus:ring-fb-accent-soft";
-
-function saveBlob({
-  blob,
-  filename,
-}) {
-  const url =
-    URL.createObjectURL(blob);
-
-  const link =
-    document.createElement("a");
-
-  link.href = url;
-  link.download = filename;
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  // Sofortiges Freigeben bricht den Download in Firefox/Safari teils ab.
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function localIsoDate(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -209,7 +189,7 @@ export default function ExportPage() {
     setError("");
 
     try {
-      saveBlob(
+      saveDownload(
         await downloadCountryExport(
           accessToken,
           format,
