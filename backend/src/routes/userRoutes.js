@@ -511,9 +511,10 @@ userRoutes.post(
   }),
 );
 
-userRoutes.put(
-  "/me/home-location",
-  asyncHandler(async (request, response) => {
+// Wohnort und Arbeitsort unterscheiden sich nur im Schlüssel der Einstellungen.
+// Die Pfade bleiben unten ausgeschrieben, damit die OpenAPI-Prüfung sie findet.
+function saveLocation(key) {
+  return asyncHandler(async (request, response) => {
     const body = objectBody(request.body);
     const address = stringField(body, "address", {
       required: true,
@@ -535,7 +536,7 @@ userRoutes.put(
     });
 
     const settings = await updateUserSettings(request.auth.userId, {
-      homeLocation: {
+      [key]: {
         address,
         latitude,
         longitude,
@@ -544,79 +545,29 @@ userRoutes.put(
       },
     });
 
-    response.json({ homeLocation: settings.homeLocation });
-  }),
-);
+    response.json({ [key]: settings[key] });
+  });
+}
 
-userRoutes.delete(
-  "/me/home-location",
-  asyncHandler(async (request, response) => {
+function deleteLocation(key) {
+  return asyncHandler(async (request, response) => {
     await pool.query(
       `
         UPDATE user_settings
-        SET settings = COALESCE(settings, '{}'::jsonb) - 'homeLocation'
+        SET settings = COALESCE(settings, '{}'::jsonb) - $2::text
         WHERE user_id = $1
       `,
-      [request.auth.userId],
+      [request.auth.userId, key],
     );
 
     response.status(204).end();
-  }),
-);
+  });
+}
 
-
-userRoutes.put(
-  "/me/work-location",
-  asyncHandler(async (request, response) => {
-    const body = objectBody(request.body);
-    const address = stringField(body, "address", {
-      required: true,
-      minimum: 1,
-      maximum: 500,
-    });
-    const latitude = numberField(body, "latitude", {
-      required: true,
-      minimum: -90,
-      maximum: 90,
-    });
-    const longitude = numberField(body, "longitude", {
-      required: true,
-      minimum: -180,
-      maximum: 180,
-    });
-    const source = enumField(body, "source", ["manual", "gps"], {
-      required: true,
-    });
-
-    const settings = await updateUserSettings(request.auth.userId, {
-      workLocation: {
-        address,
-        latitude,
-        longitude,
-        source,
-        updatedAt: new Date().toISOString(),
-      },
-    });
-
-    response.json({ workLocation: settings.workLocation });
-  }),
-);
-
-userRoutes.delete(
-  "/me/work-location",
-  asyncHandler(async (request, response) => {
-    await pool.query(
-      `
-        UPDATE user_settings
-        SET settings = COALESCE(settings, '{}'::jsonb) - 'workLocation'
-        WHERE user_id = $1
-      `,
-      [request.auth.userId],
-    );
-
-    response.status(204).end();
-  }),
-);
+userRoutes.put("/me/home-location", saveLocation("homeLocation"));
+userRoutes.delete("/me/home-location", deleteLocation("homeLocation"));
+userRoutes.put("/me/work-location", saveLocation("workLocation"));
+userRoutes.delete("/me/work-location", deleteLocation("workLocation"));
 
 // Persönliche Dawarich-Verbindung: Standortdaten von dort füllen Lücken in Fahrten.
 // Der API-Key wird nie zurückgegeben, nur seine letzten vier Zeichen.
