@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { importExpenses, previewExpenseImport } from "../../api/app.js";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
+import { formatCalendarDate } from "../../lib/format.js";
 
 const FUEL_FIELDS = ["date", "amount", "odometer", "quantity", "tankType", "currency", "vendor", "note"];
 const COST_FIELDS = ["date", "amount", "costType", "title", "odometer", "currency", "vendor", "note"];
@@ -111,7 +112,6 @@ export default function ExpenseImportModal({ open, vehicles, defaultVehicleId, o
   const options = preview?.options || {};
   const fields = options.kind === "costs" ? COST_FIELDS : FUEL_FIELDS;
   const sample = (index) => preview?.sampleRows?.find((row) => String(row[index] ?? "").trim())?.[index] ?? "";
-  const formatDate = (value) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", dateStyle: "medium" }).format(new Date(`${value}T00:00:00Z`));
   const money = (value, currency) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(value);
   const canImport = preview && !busy && preview.counts.new > 0 && preview.missingRequired.length === 0;
 
@@ -227,7 +227,7 @@ export default function ExpenseImportModal({ open, vehicles, defaultVehicleId, o
                   </dl>
                   {preview.dateRange && (
                     <p className="text-sm text-fb-muted">
-                      {t("expenses.import.range", { from: formatDate(preview.dateRange.from), to: formatDate(preview.dateRange.to) })}
+                      {t("expenses.import.range", { from: formatCalendarDate(preview.dateRange.from, locale), to: formatCalendarDate(preview.dateRange.to, locale) })}
                       {options.kind !== "costs" && ` · ${t("expenses.import.fullTanks", { count: preview.counts.fullTanks })}`}
                     </p>
                   )}
@@ -247,7 +247,7 @@ export default function ExpenseImportModal({ open, vehicles, defaultVehicleId, o
                         <tbody>
                           {preview.preview.map((entry) => (
                             <tr key={entry.line} className="border-t border-fb-border">
-                              <td className="px-3 py-2 whitespace-nowrap">{formatDate(entry.date)}</td>
+                              <td className="px-3 py-2 whitespace-nowrap">{formatCalendarDate(entry.date, locale)}</td>
                               <td className="px-3 py-2">{t(`expenses.categories.${entry.category}`)}{entry.fullTank ? ` · ${entry.category === "charging" ? t("expenses.fullCharge") : t("expenses.fullTank")}` : ""}{entry.notes ? <span className="block max-w-[260px] truncate text-xs text-fb-muted">{entry.notes}</span> : null}</td>
                               <td className="px-3 py-2 text-right whitespace-nowrap">{entry.quantity == null ? "–" : `${number(entry.quantity, { maximumFractionDigits: 2 })} ${t(`expenses.units.${entry.quantityUnit}`)}`}</td>
                               <td className="px-3 py-2 text-right whitespace-nowrap">{entry.odometerKm == null ? "–" : `${number(entry.odometerKm, { maximumFractionDigits: 1 })} km`}</td>

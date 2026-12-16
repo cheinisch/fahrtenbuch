@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
+import { formatKm } from "../lib/format.js";
 
 // Lokaler Kalendertag; toISOString() würde kurz nach Mitternacht den Vortag liefern.
 function dateValue(date) {
@@ -20,10 +21,6 @@ function formatDay(value, locale) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
   if (!match) return "–";
   return new Intl.DateTimeFormat(locale).format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-}
-
-function formatKm(value, locale) {
-  return `${Number(value || 0).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;
 }
 
 function StatusTile({ tone, label, value, detail, icon }) {
@@ -197,9 +194,9 @@ export default function Compliance() {
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-fb-muted">
-                    <span>{t("compliance.odometer")} <strong className="text-fb-text">{formatKm(row.actualKm, locale)}</strong></span>
-                    <span>{t("compliance.tracked")} <strong className="text-fb-text">{formatKm(row.trackedKm, locale)}</strong></span>
-                    <span>{t("compliance.unknown")} <strong className="text-fb-text">{formatKm(row.unknownKm, locale)}</strong></span>
+                    <span>{t("compliance.odometer")} <strong className="text-fb-text">{formatKm(row.actualKm || 0, locale)}</strong></span>
+                    <span>{t("compliance.tracked")} <strong className="text-fb-text">{formatKm(row.trackedKm || 0, locale)}</strong></span>
+                    <span>{t("compliance.unknown")} <strong className="text-fb-text">{formatKm(row.unknownKm || 0, locale)}</strong></span>
                   </div>
                   <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-fb-border">
                     <div className={`h-full rounded-full ${good ? "bg-emerald-600" : "bg-amber-500"}`} style={{ width: `${coverage}%` }} />

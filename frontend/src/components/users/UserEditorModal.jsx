@@ -19,7 +19,7 @@ import {
 } from "react";
 
 import { useI18n } from "../../i18n/I18nProvider.jsx";
-import { translate } from "../../i18n/translate.js";
+import { formatDateTimeOrNever } from "../../lib/format.js";
 
 const fieldClass =
   "mt-2 block w-full rounded-lg border border-fb-border bg-fb-surface px-3 py-2.5 text-sm text-fb-text outline-none transition focus:border-fb-accent focus:ring-2 focus:ring-fb-accent-soft disabled:cursor-not-allowed disabled:opacity-60";
@@ -54,17 +54,6 @@ function createInitialState(user) {
     password: "",
     passwordConfirmation: "",
   };
-}
-
-function formatDate(value) {
-  if (!value) {
-    return translate("users.never");
-  }
-
-  return new Intl.DateTimeFormat(document.documentElement.lang || "de", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
 }
 
 function SecurityStatus({ active, children }) {
@@ -746,9 +735,9 @@ export default function UserEditorModal({
                                     {passkey.name || t("profile.passkeys.defaultName")}
                                   </div>
                                   <div className="mt-1 text-xs text-fb-muted">
-                                    {t("users.editor.passkeyCreated", { date: formatDate(passkey.createdAt) })}
+                                    {t("users.editor.passkeyCreated", { date: formatDateTimeOrNever(passkey.createdAt) })}
                                     {passkey.lastUsedAt
-                                      ? ` · ${t("users.editor.passkeyLastUsed", { date: formatDate(passkey.lastUsedAt) })}`
+                                      ? ` · ${t("users.editor.passkeyLastUsed", { date: formatDateTimeOrNever(passkey.lastUsedAt) })}`
                                       : ""}
                                   </div>
                                 </div>
@@ -796,7 +785,7 @@ export default function UserEditorModal({
                           {t("users.editor.created")}
                         </div>
                         <div className="mt-1 text-sm text-fb-text">
-                          {formatDate(user?.createdAt)}
+                          {formatDateTimeOrNever(user?.createdAt)}
                         </div>
                       </div>
 
@@ -805,7 +794,7 @@ export default function UserEditorModal({
                           {t("users.colLastLogin")}
                         </div>
                         <div className="mt-1 text-sm text-fb-text">
-                          {formatDate(user?.lastLoginAt)}
+                          {formatDateTimeOrNever(user?.lastLoginAt)}
                         </div>
                       </div>
                     </div>

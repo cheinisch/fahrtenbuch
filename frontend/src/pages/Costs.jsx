@@ -21,6 +21,7 @@ import ConsumptionChart from "../components/expenses/ConsumptionChart.jsx";
 import ExpenseEditorModal, { ENERGY_CATEGORIES } from "../components/expenses/ExpenseEditorModal.jsx";
 import ExpenseImportModal from "../components/expenses/ExpenseImportModal.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
+import { formatCalendarDate } from "../lib/format.js";
 
 const PAGE_SIZE = 25;
 const CATEGORIES = ["fuel", "charging", "insurance", "tax", "maintenance", "repair", "tires", "leasing", "financing", "parking", "toll", "cleaning", "inspection", "other"];
@@ -57,8 +58,6 @@ export default function Costs() {
 
   const money = (value, currency = "EUR") =>
     new Intl.NumberFormat(locale, { style: "currency", currency }).format(value);
-  const formatDate = (value) =>
-    value ? new Intl.DateTimeFormat(locale, { timeZone: "UTC", dateStyle: "medium" }).format(new Date(`${value}T00:00:00Z`)) : "–";
   const percent = (value) => (value == null ? "–" : number(value, { style: "percent", maximumFractionDigits: 1 }));
 
   useEffect(() => {
@@ -186,7 +185,7 @@ export default function Costs() {
     }
     if (expense.consumptionInvalid) parts.push(t("expenses.consumptionInvalid"));
     if (expense.fullTank) parts.push(expense.category === "charging" ? t("expenses.fullCharge") : t("expenses.fullTank"));
-    if (expense.periodStart) parts.push(`${formatDate(expense.periodStart)} – ${formatDate(expense.periodEnd)}`);
+    if (expense.periodStart) parts.push(`${formatCalendarDate(expense.periodStart, locale)} – ${formatCalendarDate(expense.periodEnd, locale)}`);
     if (expense.vendor) parts.push(expense.vendor);
     if (expense.source === "csv_import") parts.push(t("expenses.imported"));
     return parts.join(" · ");
@@ -286,7 +285,7 @@ export default function Costs() {
                 points={series.points}
                 label={`${t(`expenses.units.${series.unit}`)}/100 km`}
                 formatValue={(value) => number(value, { maximumFractionDigits: 2 })}
-                formatDate={formatDate}
+                formatDate={(value) => formatCalendarDate(value, locale)}
               />
             </section>
           ))}
@@ -327,7 +326,7 @@ export default function Costs() {
                 <ul className="divide-y divide-fb-border">
                   {pageRows.map((expense) => (
                     <li key={expense.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
-                      <span className="w-28 shrink-0 text-sm text-fb-muted">{formatDate(expense.date)}</span>
+                      <span className="w-28 shrink-0 text-sm text-fb-muted">{formatCalendarDate(expense.date, locale)}</span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">{t(`expenses.categories.${expense.category}`)}</p>
                         <p className="truncate text-xs text-fb-muted">{details(expense) || expense.notes || "–"}</p>

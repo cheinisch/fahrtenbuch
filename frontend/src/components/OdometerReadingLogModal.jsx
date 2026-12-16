@@ -1,5 +1,6 @@
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { formatKm } from "../lib/format.js";
 
 function formatDate(value, locale) {
   if (!value) return "–";
@@ -7,11 +8,6 @@ function formatDate(value, locale) {
   return Number.isFinite(date.getTime())
     ? new Intl.DateTimeFormat(locale).format(date)
     : "–";
-}
-
-function formatKm(value, locale) {
-  if (value == null) return "–";
-  return `${Number(value).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;
 }
 
 export default function OdometerReadingLogModal({ open, onClose, readings, vehicleName, onEdit }) {

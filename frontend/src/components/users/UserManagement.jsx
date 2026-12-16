@@ -27,20 +27,10 @@ import { useI18n } from "../../i18n/I18nProvider.jsx";
 import { translate } from "../../i18n/translate.js";
 import DeleteUserModal from "./DeleteUserModal.jsx";
 import UserEditorModal from "./UserEditorModal.jsx";
+import { formatDateTimeOrNever } from "../../lib/format.js";
 
 const fieldClass =
   "block w-full rounded-lg border border-fb-border bg-fb-surface px-3 py-2.5 text-sm text-fb-text outline-none transition focus:border-fb-accent focus:ring-2 focus:ring-fb-accent-soft";
-
-function formatDate(value) {
-  if (!value) {
-    return translate("users.never");
-  }
-
-  return new Intl.DateTimeFormat(document.documentElement.lang || "de", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 function initialsFor(user) {
   const source =
@@ -747,7 +737,7 @@ export default function UserManagement({
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4 text-sm text-fb-muted">
-                        {formatDate(
+                        {formatDateTimeOrNever(
                           entry.lastLoginAt,
                         )}
                       </td>

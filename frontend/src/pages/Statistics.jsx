@@ -6,6 +6,7 @@ import { useAuth } from "../auth/AuthProvider.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import OdometerReadingLogModal from "../components/OdometerReadingLogModal.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import { formatKm } from "../lib/format.js";
 
 const PART_COLORS = {
   businessKm: "bg-sky-600",
@@ -28,11 +29,6 @@ const STACK_SEGMENTS = [
   { key: "otherDriversKm", fill: "fill-pink-600", swatch: "bg-pink-600" },
   { key: "unexplainedKm", fill: "", swatch: "" },
 ];
-
-function formatKm(value, locale) {
-  if (value == null) return "–";
-  return `${Number(value).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;
-}
 
 function formatMonth(value, locale) {
   const match = /^(\d{4})-(\d{2})/.exec(String(value || ""));
