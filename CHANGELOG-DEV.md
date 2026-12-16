@@ -16,6 +16,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Changed
 
+- The **Vehicle APIs** tab only lists APIs that have been activated (button **Activate APIs**); connected APIs are always listed.
 - The vehicle manufacturer is selected from a list (BMW, MINI, Skoda, Tesla or Other with free text).
 - Splitting and merging trips carries the odometer values along; the export continues counting from a value stored on a trip.
 - Internal cleanup: shared helpers for date and distance formatting, downloads, data transfer and home/work location routes.

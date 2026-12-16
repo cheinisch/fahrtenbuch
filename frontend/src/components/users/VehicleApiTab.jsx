@@ -7,8 +7,10 @@ import BmwCard from "./BmwCard.jsx";
 import TeslaMateCard from "./TeslaMateCard.jsx";
 import {
   deleteSkodaConnection,
+  getBmwConnection,
   getSkodaConnection,
   getSkodaMeasurements,
+  getTeslamateConnection,
   getVehicles,
   pollSkodaConnection,
   saveSkodaConnection,
@@ -28,6 +30,23 @@ const MAX_VEHICLES = 5;
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
 const normalizeVin = (value) => String(value || "").replace(/\s/g, "").toUpperCase();
 
+/** Verfügbare APIs; gelistet werden nur aktivierte und bereits verbundene. */
+const APIS = [
+  { id: "skoda", name: "Škoda", load: getSkodaConnection },
+  { id: "bmw", name: "BMW / MINI", load: getBmwConnection },
+  { id: "teslamate", name: "Tesla (TeslaMate)", load: getTeslamateConnection },
+];
+const ENABLED_KEY = "fahrtenbuch.vehicleApis";
+
+function storedApis() {
+  try {
+    const value = JSON.parse(localStorage.getItem(ENABLED_KEY));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Profil-Tab „Fahrzeug-APIs“: Verbindungen zu Herstellerdiensten, derzeit Škoda.
  */
@@ -39,6 +58,35 @@ export default function VehicleApiTab({ accessToken }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [measurements, setMeasurements] = useState([]);
+  const [enabled, setEnabled] = useState(storedApis);
+  const [connectedApis, setConnectedApis] = useState([]);
+  const [choosing, setChoosing] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ENABLED_KEY, JSON.stringify(enabled));
+    } catch {
+      // Ohne Speicher gilt die Auswahl nur bis zum Neuladen
+    }
+  }, [enabled]);
+
+  // Beim Öffnen der Auswahl erneut prüfen: Verbinden/Trennen passiert in den Karten
+  useEffect(() => {
+    let active = true;
+    Promise.all(APIS.map((api) => api.load(accessToken)
+      .then((value) => (value?.connected ? api.id : null))
+      .catch(() => null)))
+      .then((ids) => {
+        if (!active) return;
+        const connected = ids.filter(Boolean);
+        setConnectedApis(connected);
+        setEnabled((previous) => [...new Set([...previous, ...connected])]);
+      });
+    return () => { active = false; };
+  }, [accessToken, choosing]);
+
+  const toggleApi = (id) =>
+    setEnabled((previous) => (previous.includes(id) ? previous.filter((entry) => entry !== id) : [...previous, id]));
 
   // Nach jeder Abfrage (lastPollAt) das Protokoll neu laden
   useEffect(() => {
@@ -240,41 +288,73 @@ export default function VehicleApiTab({ accessToken }) {
       {!form && errorBox}
       <section className="rounded-xl border border-fb-border bg-fb-main p-[22px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">Škoda</h2>
-          {connection?.connected && connectedBadge}
-        </div>
-        <p className="mt-1 text-sm text-fb-muted">{t("profile.vehicleApis.description")}</p>
-
-        {connection?.connected && (
-          <div className="mt-4 space-y-3">
-            <p className="text-sm text-fb-muted">
-              {connection.username && `${connection.username} · `}
-              {connection.lastPollAt
-                ? t("profile.vehicleApis.lastPoll", { date: dateTime(connection.lastPollAt) })
-                : t("profile.vehicleApis.neverPolled")}
-            </p>
-            <div className="grid gap-3 md:grid-cols-2">{connection.vins.map((vin) => vehicleCard(vin))}</div>
-          </div>
-        )}
-
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
-          {connection?.connected && (
-            <>
-              <button type="button" onClick={disconnect} disabled={Boolean(busy)} className={secondaryButton}>
-                {t("profile.vehicleApis.disconnect")}
-              </button>
-              <button type="button" onClick={() => run("poll", async () => setConnection(await pollSkodaConnection(accessToken)))} disabled={Boolean(busy)} className={secondaryButton}>
-                {t("profile.vehicleApis.pollNow")}
-              </button>
-            </>
-          )}
-          <button type="button" onClick={openSettings} disabled={!connection || Boolean(busy)} className={primaryButton}>
-            {t("profile.vehicleApis.settings")}
+          <h2 className="text-lg font-bold">{t("profile.vehicleApis.tab")}</h2>
+          <button type="button" onClick={() => setChoosing((previous) => !previous)} aria-expanded={choosing} className={primaryButton}>
+            {t(choosing ? "profile.vehicleApis.chooseDone" : "profile.vehicleApis.choose")}
           </button>
         </div>
+        {choosing ? (
+          <ul className="mt-3 divide-y divide-fb-border">
+            {APIS.map((api) => {
+              const on = enabled.includes(api.id);
+              const connected = connectedApis.includes(api.id);
+              return (
+                <li key={api.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                  <div>
+                    <span className="font-semibold">{api.name}</span>
+                    {connected && <p className="text-xs text-fb-muted">{t("profile.vehicleApis.disconnectFirst")}</p>}
+                  </div>
+                  <button type="button" onClick={() => toggleApi(api.id)} disabled={connected} className={secondaryButton}>
+                    {t(on ? "profile.vehicleApis.deactivate" : "profile.vehicleApis.activate")}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          enabled.length === 0 && <p className="mt-2 text-sm text-fb-muted">{t("profile.vehicleApis.noneActive")}</p>
+        )}
       </section>
 
-      {connection?.connected && (
+      {enabled.includes("skoda") && (
+        <section className="rounded-xl border border-fb-border bg-fb-main p-[22px]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Škoda</h2>
+            {connection?.connected && connectedBadge}
+          </div>
+          <p className="mt-1 text-sm text-fb-muted">{t("profile.vehicleApis.description")}</p>
+
+          {connection?.connected && (
+            <div className="mt-4 space-y-3">
+              <p className="text-sm text-fb-muted">
+                {connection.username && `${connection.username} · `}
+                {connection.lastPollAt
+                  ? t("profile.vehicleApis.lastPoll", { date: dateTime(connection.lastPollAt) })
+                  : t("profile.vehicleApis.neverPolled")}
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">{connection.vins.map((vin) => vehicleCard(vin))}</div>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            {connection?.connected && (
+              <>
+                <button type="button" onClick={disconnect} disabled={Boolean(busy)} className={secondaryButton}>
+                  {t("profile.vehicleApis.disconnect")}
+                </button>
+                <button type="button" onClick={() => run("poll", async () => setConnection(await pollSkodaConnection(accessToken)))} disabled={Boolean(busy)} className={secondaryButton}>
+                  {t("profile.vehicleApis.pollNow")}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={openSettings} disabled={!connection || Boolean(busy)} className={primaryButton}>
+              {t("profile.vehicleApis.settings")}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {enabled.includes("skoda") && connection?.connected && (
         <section className="rounded-xl border border-fb-border bg-fb-main p-[22px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold">{t("profile.vehicleApis.logTitle")}</h2>
@@ -312,9 +392,9 @@ export default function VehicleApiTab({ accessToken }) {
         </section>
       )}
 
-      <BmwCard accessToken={accessToken} />
+      {enabled.includes("bmw") && <BmwCard accessToken={accessToken} />}
 
-      <TeslaMateCard accessToken={accessToken} />
+      {enabled.includes("teslamate") && <TeslaMateCard accessToken={accessToken} />}
 
       <Dialog open={Boolean(form)} onClose={() => { if (!busy) setForm(null); }} className="relative z-[70]">
         <DialogBackdrop className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
