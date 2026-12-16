@@ -496,7 +496,11 @@
     "tags": "Etiquetas",
     "noTags": "No hay etiquetas disponibles",
     "save": "Guardar cambios",
-    "categoryRequired": "Selecciona una categoría."
+    "categoryRequired": "Selecciona una categoría.",
+    "startOdometer": "Km inicial (cuentakilómetros)",
+    "endOdometer": "Km final (cuentakilómetros)",
+    "odometerHint": "Lectura del cuentakilómetros. Déjalo vacío si no se conoce.",
+    "odometerInvalid": "Introduce un valor válido para el cuentakilómetros."
   },
   "tripGpsView": {
     "label": "Visualización GPS",
@@ -609,6 +613,9 @@
     "name": "Nombre del vehículo",
     "plate": "Matrícula",
     "manufacturer": "Fabricante",
+    "manufacturerNone": "Sin especificar",
+    "manufacturerOther": "Otro",
+    "manufacturerCustom": "Nombre del fabricante",
     "model": "Modelo",
     "odometer": "Cuentakilómetros",
     "color": "Color",

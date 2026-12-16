@@ -202,6 +202,10 @@ export function mapTrip(row) {
       row.duration_seconds === null || row.duration_seconds === undefined
         ? null
         : Number(row.duration_seconds),
+    startOdometerKm:
+      row.start_odometer_meters == null ? null : Number(row.start_odometer_meters) / 1000,
+    endOdometerKm:
+      row.end_odometer_meters == null ? null : Number(row.end_odometer_meters) / 1000,
     reimbursementRateEur:
       row.reimbursement_rate_eur == null ? null : Number(row.reimbursement_rate_eur),
     reimbursementEur: tripReimbursementEur(row),

@@ -497,7 +497,11 @@
     "tags": "Tags",
     "noTags": "Keine Tags vorhanden",
     "save": "Änderungen speichern",
-    "categoryRequired": "Bitte eine Kategorie auswählen."
+    "categoryRequired": "Bitte eine Kategorie auswählen.",
+    "startOdometer": "Anfangs-km-Stand",
+    "endOdometer": "End-km-Stand",
+    "odometerHint": "Kilometerstand laut Tacho. Leer lassen, wenn nicht bekannt.",
+    "odometerInvalid": "Bitte einen gültigen Kilometerstand eingeben."
   },
   "tripGpsView": {
     "label": "GPS-Anzeige",
@@ -610,6 +614,9 @@
     "name": "Fahrzeugname",
     "plate": "Kennzeichen",
     "manufacturer": "Hersteller",
+    "manufacturerNone": "Keine Angabe",
+    "manufacturerOther": "Anderer",
+    "manufacturerCustom": "Name des Herstellers",
     "model": "Modell",
     "odometer": "Kilometerstand",
     "color": "Farbe",

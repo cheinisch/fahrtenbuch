@@ -13,13 +13,26 @@ import { codeKey } from "../../i18n/translate.js";
 const FUEL_TYPES = ["petrol", "diesel", "electric", "plugin_hybrid", "gas"];
 const SECONDARY_FUEL_TYPES = ["petrol", "diesel", "gas"];
 
+// Auswählbare Hersteller; alles andere läuft über „Anderer“ mit Freitext
+const MANUFACTURERS = ["Skoda"];
+const OTHER_MANUFACTURER = "other";
+
+function manufacturerState(value) {
+  const text = (value || "").trim();
+  if (!text) return { manufacturer: "", customManufacturer: "" };
+  const known = MANUFACTURERS.find((name) => name.toLowerCase() === text.toLowerCase().replace("š", "s"));
+  return known
+    ? { manufacturer: known, customManufacturer: "" }
+    : { manufacturer: OTHER_MANUFACTURER, customManufacturer: text };
+}
+
 const fieldClass =
   "mt-2 block w-full rounded-lg border border-fb-border bg-fb-surface px-3 py-2.5 text-sm text-fb-text outline-none transition focus:border-fb-accent focus:ring-2 focus:ring-fb-accent-soft";
 
 function initialState(vehicle) {
   return {
     name: vehicle?.name || "",
-    manufacturer: vehicle?.manufacturer || "",
+    ...manufacturerState(vehicle?.manufacturer),
     model: vehicle?.model || "",
     licensePlate: vehicle?.licensePlate || "",
     vin: vehicle?.vin || "",
@@ -75,7 +88,7 @@ export default function VehicleEditorModal({
 
     const payload = {
       name: form.name.trim(),
-      manufacturer: form.manufacturer.trim() || null,
+      manufacturer: (form.manufacturer === OTHER_MANUFACTURER ? form.customManufacturer.trim() : form.manufacturer) || null,
       model: form.model.trim() || null,
       licensePlate: form.licensePlate.trim() || null,
       vin: form.vin.trim() || null,
@@ -147,7 +160,16 @@ export default function VehicleEditorModal({
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="text-sm font-medium">{t("vehicleEditor.name")}<input value={form.name} onChange={(e) => update("name", e.target.value)} required maxLength={120} className={fieldClass} placeholder={t("vehicleEditor.nameExample")} /></label>
                   <label className="text-sm font-medium">{t("vehicleEditor.plate")}<input value={form.licensePlate} onChange={(e) => update("licensePlate", e.target.value)} maxLength={64} className={fieldClass} placeholder="RÜD-AB 123" /></label>
-                  <label className="text-sm font-medium">{t("vehicleEditor.manufacturer")}<input value={form.manufacturer} onChange={(e) => update("manufacturer", e.target.value)} maxLength={120} className={fieldClass} /></label>
+                  <label className="text-sm font-medium">{t("vehicleEditor.manufacturer")}
+                    <select value={form.manufacturer} onChange={(e) => update("manufacturer", e.target.value)} className={fieldClass}>
+                      <option value="">{t("vehicleEditor.manufacturerNone")}</option>
+                      {MANUFACTURERS.map((name) => <option key={name} value={name}>{name}</option>)}
+                      <option value={OTHER_MANUFACTURER}>{t("vehicleEditor.manufacturerOther")}</option>
+                    </select>
+                  </label>
+                  {form.manufacturer === OTHER_MANUFACTURER && (
+                    <label className="text-sm font-medium">{t("vehicleEditor.manufacturerCustom")}<input value={form.customManufacturer} onChange={(e) => update("customManufacturer", e.target.value)} maxLength={120} className={fieldClass} /></label>
+                  )}
                   <label className="text-sm font-medium">{t("vehicleEditor.model")}<input value={form.model} onChange={(e) => update("model", e.target.value)} maxLength={120} className={fieldClass} /></label>
                   <label className="text-sm font-medium">{t("vehicleEditor.odometer")}<input type="number" min="0" step="0.1" value={form.odometerKm} onChange={(e) => update("odometerKm", e.target.value)} className={fieldClass} /></label>
                   <label className="text-sm font-medium">{t("vehicleEditor.color")}<input value={form.color} onChange={(e) => update("color", e.target.value)} maxLength={64} className={fieldClass} /></label>

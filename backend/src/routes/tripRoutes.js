@@ -532,9 +532,15 @@ tripRoutes.post(
         ],
       );
       const secondId = created.rows[0].id;
+      // Der Tachostand am Ziel gehört jetzt zur zweiten Fahrt
+      await client.query(
+        `UPDATE trips SET end_odometer_meters=(SELECT end_odometer_meters FROM trips WHERE id=$2) WHERE id=$1`,
+        [secondId, tripId],
+      );
 
       await client.query(
         `UPDATE trips SET ended_at=$3, end_lat=$4, end_lon=$5, end_address=NULL,
+          end_odometer_meters=NULL,
           version=version+1, completed_at=now()
          WHERE id=$1 AND user_id=$2`,
         [tripId, request.auth.userId, splitAt, Number(points[splitIndex].lat), Number(points[splitIndex].lon)],
@@ -712,10 +718,14 @@ tripRoutes.post(
           contact=CASE WHEN NOT EXISTS (
             SELECT 1 FROM trips x WHERE x.id=ANY($7::uuid[]) AND x.contact IS DISTINCT FROM $10
           ) THEN $10 ELSE NULL END,
+          end_odometer_meters=CASE
+            WHEN start_odometer_meters IS NULL OR $12::bigint >= start_odometer_meters THEN $12::bigint
+          END,
           version=version+1, completed_at=now()
          WHERE id=$1 AND user_id=$2`,
         [target.id, request.auth.userId, last.ended_at, last.end_lat, last.end_lon, last.end_address,
-         tripIds, target.type, target.purpose, target.contact, target.special_category],
+         tripIds, target.type, target.purpose, target.contact, target.special_category,
+         last.end_odometer_meters],
       );
 
       await client.query(
@@ -1169,6 +1179,52 @@ tripRoutes.get(
     );
 
     response.json(result.rows.map(mapTrackPoint));
+  }),
+);
+
+// Tachostände einer Fahrt setzen: fehlendes Feld = unverändert, null = leeren
+tripRoutes.put(
+  "/:id/odometer",
+  asyncHandler(async (request, response) => {
+    const tripId = uuidValue(request.params.id);
+    const body = objectBody(request.body);
+    const meters = (name) => {
+      const km = numberField(body, name, { nullable: true, minimum: 0, maximum: 10_000_000 });
+      return km == null ? km : Math.round(km * 1000);
+    };
+    const start = meters("startOdometerKm");
+    const end = meters("endOdometerKm");
+
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const current = await client.query(
+        `SELECT start_odometer_meters, end_odometer_meters FROM trips
+          WHERE id=$1 AND user_id=$2 AND archived_at IS NULL FOR UPDATE`,
+        [tripId, request.auth.userId],
+      );
+      if (current.rowCount === 0) throw notFound("TRIP_NOT_FOUND", "Die Fahrt wurde nicht gefunden.");
+
+      const nextStart = start === undefined ? current.rows[0].start_odometer_meters : start;
+      const nextEnd = end === undefined ? current.rows[0].end_odometer_meters : end;
+      if (nextStart != null && nextEnd != null && Number(nextEnd) < Number(nextStart)) {
+        throw badRequest("ODOMETER_REVERSED", "Der Endkilometerstand darf nicht kleiner als der Anfangskilometerstand sein.");
+      }
+
+      await client.query(
+        `UPDATE trips SET start_odometer_meters=$3, end_odometer_meters=$4, version=version+1
+          WHERE id=$1 AND user_id=$2`,
+        [tripId, request.auth.userId, nextStart, nextEnd],
+      );
+      const trip = await getOwnedTrip(client, request.auth.userId, tripId);
+      await client.query("COMMIT");
+      response.json(mapTrip(trip));
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   }),
 );
 

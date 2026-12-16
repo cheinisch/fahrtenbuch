@@ -496,7 +496,11 @@
     "tags": "Tags",
     "noTags": "No tags available",
     "save": "Save changes",
-    "categoryRequired": "Please select a category."
+    "categoryRequired": "Please select a category.",
+    "startOdometer": "Start odometer (km)",
+    "endOdometer": "End odometer (km)",
+    "odometerHint": "Odometer reading. Leave empty if unknown.",
+    "odometerInvalid": "Please enter a valid odometer value."
   },
   "tripGpsView": {
     "label": "GPS display",
@@ -609,6 +613,9 @@
     "name": "Vehicle name",
     "plate": "License plate",
     "manufacturer": "Manufacturer",
+    "manufacturerNone": "Not specified",
+    "manufacturerOther": "Other",
+    "manufacturerCustom": "Manufacturer name",
     "model": "Model",
     "odometer": "Odometer",
     "color": "Color",

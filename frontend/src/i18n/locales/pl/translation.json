@@ -496,7 +496,11 @@
     "tags": "Tagi",
     "noTags": "Brak dostępnych tagów",
     "save": "Zapisz zmiany",
-    "categoryRequired": "Wybierz kategorię."
+    "categoryRequired": "Wybierz kategorię.",
+    "startOdometer": "Przebieg początkowy",
+    "endOdometer": "Przebieg końcowy",
+    "odometerHint": "Wskazanie licznika. Pozostaw puste, jeśli nieznane.",
+    "odometerInvalid": "Podaj prawidłową wartość przebiegu."
   },
   "tripGpsView": {
     "label": "Wyświetlanie GPS",
@@ -609,6 +613,9 @@
     "name": "Nazwa pojazdu",
     "plate": "Numer rejestracyjny",
     "manufacturer": "Producent",
+    "manufacturerNone": "Nie podano",
+    "manufacturerOther": "Inny",
+    "manufacturerCustom": "Nazwa producenta",
     "model": "Model",
     "odometer": "Licznik",
     "color": "Kolor",

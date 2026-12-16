@@ -35,6 +35,8 @@ export const TRIP_SELECT = `
   t.end_timezone,
   t.client_trip_id,
   t.reimbursement_rate_eur,
+  t.start_odometer_meters,
+  t.end_odometer_meters,
   (SELECT u.timezone FROM users u WHERE u.id = t.user_id) AS user_timezone,
   (SELECT json_build_object(
      'status', m.status, 'provider', m.provider, 'matched_at', m.matched_at,

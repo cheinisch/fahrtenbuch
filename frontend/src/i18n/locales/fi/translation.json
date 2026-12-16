@@ -496,7 +496,11 @@
     "tags": "Tunnisteet",
     "noTags": "Tunnisteita ei ole saatavilla",
     "save": "Tallenna muutokset",
-    "categoryRequired": "Valitse luokka."
+    "categoryRequired": "Valitse luokka.",
+    "startOdometer": "Alkumittarilukema (km)",
+    "endOdometer": "Loppumittarilukema (km)",
+    "odometerHint": "Mittarin lukema. Jätä tyhjäksi, jos se ei ole tiedossa.",
+    "odometerInvalid": "Anna kelvollinen mittarilukema."
   },
   "tripGpsView": {
     "label": "GPS-näyttö",
@@ -609,6 +613,9 @@
     "name": "Ajoneuvon nimi",
     "plate": "Rekisterinumero",
     "manufacturer": "Valmistaja",
+    "manufacturerNone": "Ei määritetty",
+    "manufacturerOther": "Muu",
+    "manufacturerCustom": "Valmistajan nimi",
     "model": "Malli",
     "odometer": "Matkamittari",
     "color": "Väri",

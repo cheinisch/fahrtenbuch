@@ -89,3 +89,12 @@ test("ohne vorherige Ablesung bleibt alles leer", () => {
   const { values } = fill(two, []);
   assert.equal(values.get("a").start, null);
 });
+
+test("rechnet ab einem an der Fahrt gespeicherten Stand weiter", () => {
+  const { values } = fill(
+    [{ ...two[0], end_odometer_meters: "150000" }, two[1]],
+    [reading("2026-03-02T07:00:00Z", 100)],
+  );
+  assert.equal(values.get("b").start, 150000);
+  assert.equal(values.get("b").end, 180000);
+});

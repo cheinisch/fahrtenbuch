@@ -496,7 +496,11 @@
     "tags": "Etiketter",
     "noTags": "Ingen etiketter tilgjengelig",
     "save": "Lagre endringer",
-    "categoryRequired": "Velg en kategori."
+    "categoryRequired": "Velg en kategori.",
+    "startOdometer": "Startkilometerstand",
+    "endOdometer": "Sluttkilometerstand",
+    "odometerHint": "Kilometerstand ifølge måleren. La stå tom hvis ukjent.",
+    "odometerInvalid": "Vennligst oppgi en gyldig kilometerstand."
   },
   "tripGpsView": {
     "label": "GPS-visning",
@@ -609,6 +613,9 @@
     "name": "Kjøretøynavn",
     "plate": "Registreringsnummer",
     "manufacturer": "Produsent",
+    "manufacturerNone": "Ikke oppgitt",
+    "manufacturerOther": "Annet",
+    "manufacturerCustom": "Produsentens navn",
     "model": "Modell",
     "odometer": "Kilometerteller",
     "color": "Farge",

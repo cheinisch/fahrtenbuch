@@ -763,6 +763,30 @@ paths:
       responses:
         '204': { description: Fahrt gelöscht }
 
+  /trips/{id}/odometer:
+    put:
+      tags: [Trips]
+      summary: Set the odometer values of a trip
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                startOdometerKm: { type: [number, 'null'], minimum: 0, description: Omitted = unchanged, null = clear }
+                endOdometerKm: { type: [number, 'null'], minimum: 0, description: Omitted = unchanged, null = clear }
+      responses:
+        '200':
+          description: Fahrt aktualisiert
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trip' }
+        '400': { description: Endstand kleiner als Anfangsstand (ODOMETER_REVERSED) }
+        '404': { description: Fahrt nicht gefunden }
+
   /trips/{id}/history:
     get:
       tags: [Trips]
@@ -3595,6 +3619,12 @@ components:
         reimbursementRateEur:
           type: [number, 'null']
           description: Employer reimbursement rate of this trip (EUR per km). Taken from the vehicle when the trip becomes a business trip and has no rate yet; kept when the type changes later.
+        startOdometerKm:
+          type: [number, 'null']
+          description: Odometer at the start of the trip, if stored with the trip.
+        endOdometerKm:
+          type: [number, 'null']
+          description: Odometer at the end of the trip, if stored with the trip.
         reimbursementEur:
           type: [number, 'null']
           description: distanceKm × reimbursementRateEur, rounded to cents. Only for business trips, otherwise null.

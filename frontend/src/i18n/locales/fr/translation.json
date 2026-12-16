@@ -496,7 +496,11 @@
     "tags": "Étiquettes",
     "noTags": "Aucune étiquette disponible",
     "save": "Enregistrer les modifications",
-    "categoryRequired": "Veuillez choisir une catégorie."
+    "categoryRequired": "Veuillez choisir une catégorie.",
+    "startOdometer": "Kilométrage de départ",
+    "endOdometer": "Kilométrage d'arrivée",
+    "odometerHint": "Relevé du compteur. Laisser vide si inconnu.",
+    "odometerInvalid": "Veuillez saisir un kilométrage valide."
   },
   "tripGpsView": {
     "label": "Affichage GPS",
@@ -609,6 +613,9 @@
     "name": "Nom du véhicule",
     "plate": "Immatriculation",
     "manufacturer": "Constructeur",
+    "manufacturerNone": "Non précisé",
+    "manufacturerOther": "Autre",
+    "manufacturerCustom": "Nom du constructeur",
     "model": "Modèle",
     "odometer": "Compteur kilométrique",
     "color": "Couleur",

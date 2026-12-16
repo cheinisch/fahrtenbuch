@@ -496,7 +496,11 @@
     "tags": "Labels",
     "noTags": "Geen labels beschikbaar",
     "save": "Wijzigingen opslaan",
-    "categoryRequired": "Kies een categorie."
+    "categoryRequired": "Kies een categorie.",
+    "startOdometer": "Kilometerstand begin",
+    "endOdometer": "Kilometerstand eind",
+    "odometerHint": "Kilometerstand volgens de teller. Leeg laten als onbekend.",
+    "odometerInvalid": "Voer een geldige kilometerstand in."
   },
   "tripGpsView": {
     "label": "GPS-weergave",
@@ -609,6 +613,9 @@
     "name": "Voertuignaam",
     "plate": "Kenteken",
     "manufacturer": "Merk",
+    "manufacturerNone": "Niet opgegeven",
+    "manufacturerOther": "Overig",
+    "manufacturerCustom": "Naam van de merk",
     "model": "Model",
     "odometer": "Kilometerteller",
     "color": "Kleur",

@@ -496,7 +496,11 @@
     "tags": "Etichette",
     "noTags": "Nessuna etichetta disponibile",
     "save": "Salva modifiche",
-    "categoryRequired": "Seleziona una categoria."
+    "categoryRequired": "Seleziona una categoria.",
+    "startOdometer": "Chilometri iniziali",
+    "endOdometer": "Chilometri finali",
+    "odometerHint": "Lettura del contachilometri. Lasciare vuoto se non noto.",
+    "odometerInvalid": "Inserire un valore valido per il contachilometri."
   },
   "tripGpsView": {
     "label": "Visualizzazione GPS",
@@ -609,6 +613,9 @@
     "name": "Nome del veicolo",
     "plate": "Targa",
     "manufacturer": "Produttore",
+    "manufacturerNone": "Non specificato",
+    "manufacturerOther": "Altro",
+    "manufacturerCustom": "Nome del produttore",
     "model": "Modello",
     "odometer": "Contachilometri",
     "color": "Colore",

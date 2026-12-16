@@ -212,7 +212,8 @@ async function attachOdometerReadings(userId, trips) {
   const [allTrips, readings] = await Promise.all([
     // Ohne Filter und inklusive Fahrten von Mitnutzern: sie begrenzen die Zuordnung
     pool.query(
-      `SELECT id, vehicle_id, started_at, ended_at, start_timezone, end_timezone, distance_meters
+      `SELECT id, vehicle_id, started_at, ended_at, start_timezone, end_timezone, distance_meters,
+              start_odometer_meters, end_odometer_meters
          FROM trips
         WHERE vehicle_id = ANY($1::uuid[]) AND archived_at IS NULL
           AND COALESCE(reconciliation_status, 'canonical') = 'canonical'`,

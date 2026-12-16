@@ -107,7 +107,11 @@ export function fillOdometerValues(trips, readings, userTimeZone) {
       if (time(trip.started_at) < previousEnd - OVERLAP_TOLERANCE_MS) overlaps.push(trip);
       previousEnd = Math.max(previousEnd, time(trip.ended_at));
 
-      const end = meters + Number(trip.distance_meters);
+      // An der Fahrt gespeicherte Stände haben Vorrang vor dem Weiterrechnen
+      if (trip.start_odometer_meters != null) meters = Number(trip.start_odometer_meters);
+      const end = trip.end_odometer_meters != null
+        ? Number(trip.end_odometer_meters)
+        : meters + Number(trip.distance_meters);
       const value = values.get(trip.id);
       if (value.start == null) Object.assign(value, { start: meters, startSource: "berechnet" });
       if (value.end == null) Object.assign(value, { end, endSource: "berechnet" });

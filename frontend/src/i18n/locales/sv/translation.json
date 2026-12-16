@@ -496,7 +496,11 @@
     "tags": "Etiketter",
     "noTags": "Inga etiketter tillgängliga",
     "save": "Spara ändringar",
-    "categoryRequired": "Välj en kategori."
+    "categoryRequired": "Välj en kategori.",
+    "startOdometer": "Startmätarställning",
+    "endOdometer": "Slutmätarställning",
+    "odometerHint": "Mätarställning enligt instrumentpanelen. Lämna tomt om okänt.",
+    "odometerInvalid": "Ange ett giltigt kilometerstånd."
   },
   "tripGpsView": {
     "label": "GPS-visning",
@@ -609,6 +613,9 @@
     "name": "Fordonsnamn",
     "plate": "Registreringsnummer",
     "manufacturer": "Tillverkare",
+    "manufacturerNone": "Ej angivet",
+    "manufacturerOther": "Annat",
+    "manufacturerCustom": "Tillverkarens namn",
     "model": "Modell",
     "odometer": "Vägmätare",
     "color": "Färg",

@@ -30,7 +30,7 @@ import {
   permanentlyDeleteTrip,
   classifyTrip,
   updateTripTags,
-
+  updateTripOdometer,
 } from "../api/app.js";
 import { normalizePoints, routeLengthMeters, suggestOutliers } from "../lib/gpsOutliers.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
@@ -366,6 +366,7 @@ export default function Dashboard() {
   const [editTags, setEditTags] = useState([]);
   // Erstattungssatz als Text (leer = keiner), damit „0,30“ tippbar bleibt
   const [editRate, setEditRate] = useState("");
+  const [editOdometer, setEditOdometer] = useState({ start: "", end: "" });
   const [editError, setEditError] = useState("");
   const [editBusy, setEditBusy] = useState(false);
   const [history, setHistory] = useState({
@@ -1094,6 +1095,7 @@ export default function Dashboard() {
     setEditSpecialCategory(trip.specialCategory || "");
     setEditTags((trip.tags || []).map((tag) => tag.id));
     setEditRate(trip.reimbursementRateEur == null ? "" : String(trip.reimbursementRateEur));
+    setEditOdometer({ start: String(trip.startOdometerKm ?? ""), end: String(trip.endOdometerKm ?? "") });
     setEditError('');
     setDriverAssignment({ loading: true, drivers: [], selected: "", reason: "" });
     getAssignableTripDrivers(accessToken, trip.id)
@@ -1411,6 +1413,15 @@ export default function Dashboard() {
           rateChanged ? { reimbursementRateEur: rate } : null,
         );
       }
+      const odometer = {};
+      for (const [field, text] of [["startOdometerKm", editOdometer.start], ["endOdometerKm", editOdometer.end]]) {
+        const value = text.trim() === "" ? null : Number(text.trim().replace(",", "."));
+        if (value !== null && (!Number.isFinite(value) || value < 0)) throw new Error(t('tripDetails.odometerInvalid'));
+        if (value !== (selectedTrip[field] ?? null)) odometer[field] = value;
+      }
+      if (Object.keys(odometer).length > 0) {
+        await updateTripOdometer(accessToken, selectedTrip.id, odometer);
+      }
       const oldTags = (selectedTrip.tags || []).map((tag) => tag.id).sort();
       if (JSON.stringify([...editTags].sort()) !== JSON.stringify(oldTags)) {
         await updateTripTags(accessToken, selectedTrip.id, editTags);
@@ -1587,6 +1598,11 @@ export default function Dashboard() {
                         </div>
                         <div className="shrink-0 text-right">
                           <div className="text-sm font-bold text-fb-accent">{fmtKm(trip.distanceMeters)}</div>
+                          {(trip.startOdometerKm != null || trip.endOdometerKm != null) && (
+                            <div className="mt-1 text-xs tabular-nums text-fb-muted">
+                              {[trip.startOdometerKm, trip.endOdometerKm].map((km) => km == null ? "–" : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(km)).join(" → ")} km
+                            </div>
+                          )}
                           <div className="mt-1 text-xs text-fb-muted">{fmtDate(trip.startedAt, trip.startTimeZone)}</div>
                         </div>
                       </div>
@@ -1792,6 +1808,16 @@ export default function Dashboard() {
                       <p className="col-span-2 -mt-1 text-xs text-fb-muted">{t("tripDetails.reimbursementHint")}</p>
                     </>
                   )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {["start", "end"].map((side) => (
+                    <label key={side} className="font-semibold">
+                      {t(`tripDetails.${side}Odometer`)}
+                      <input type="number" inputMode="decimal" min="0" step="0.1" value={editOdometer[side]} onChange={(event) => setEditOdometer((previous) => ({ ...previous, [side]: event.target.value }))} className={`${fieldClass} font-normal`} />
+                    </label>
+                  ))}
+                  <p className="col-span-2 -mt-1 text-xs text-fb-muted">{t("tripDetails.odometerHint")}</p>
                 </div>
 
                 <fieldset>
