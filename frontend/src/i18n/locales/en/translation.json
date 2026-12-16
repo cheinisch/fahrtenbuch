@@ -1214,6 +1214,14 @@
       "verifiedAt": "checked {date}"
     },
     "vehicleApis": {
+      "logTitle": "Measurement log",
+      "logHint": "Every new report from the car with its parking position. Disconnecting deletes the log.",
+      "logEmpty": "No measurements yet.",
+      "logDownload": "Download as JSON",
+      "logVehicle": "Vehicle",
+      "logCaptured": "Captured by car",
+      "logReceived": "Retrieved",
+      "logParking": "Parking position",
       "tab": "Vehicle APIs",
       "description": "Reads your vehicles' odometer through the official MyŠkoda API and stores it as a reading. The API does not provide trips.",
       "settings": "Settings",

@@ -1214,6 +1214,14 @@
       "verifiedAt": "verificato il {date}"
     },
     "vehicleApis": {
+      "logTitle": "Registro misurazioni",
+      "logHint": "Ogni nuova segnalazione dell'auto con la posizione di parcheggio. Alla disconnessione il registro viene eliminato.",
+      "logEmpty": "Nessuna misurazione ancora.",
+      "logDownload": "Scarica come JSON",
+      "logVehicle": "Veicolo",
+      "logCaptured": "Misurato dall'auto",
+      "logReceived": "Recuperato",
+      "logParking": "Posizione di parcheggio",
       "tab": "API veicoli",
       "description": "Legge il chilometraggio dei tuoi veicoli tramite l'API ufficiale MyŠkoda e lo salva come rilevazione. L'API non fornisce viaggi.",
       "settings": "Impostazioni",

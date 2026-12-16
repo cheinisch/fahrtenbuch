@@ -984,6 +984,13 @@ paths:
       responses:
         '204': { description: Entfernt }
 
+  /users/me/skoda/measurements:
+    get:
+      tags: [Users]
+      summary: Latest Skoda API measurements (newest first, max. 500)
+      responses:
+        '200': { description: "Liste mit vin, capturedAt, receivedAt, odometerKm, parkingState, parkingAddress, raw" }
+
   /users/me/skoda/poll:
     post:
       tags: [Users]

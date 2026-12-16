@@ -128,13 +128,14 @@ export async function saveSkodaConnection(userId, { username, apiKey, vins, poll
 }
 
 export async function deleteSkodaConnection(userId) {
+  await pool.query(`DELETE FROM skoda_measurements WHERE user_id = $1`, [userId]);
   await pool.query(`DELETE FROM user_skoda_connections WHERE user_id = $1`, [userId]);
 }
 
 async function fetchOdometer(vin, apiKey) {
   let response;
   try {
-    response = await fetch(`${BASE_URL}/api/v1/vehicles/${encodeURIComponent(vin)}?include=odometer`, {
+    response = await fetch(`${BASE_URL}/api/v1/vehicles/${encodeURIComponent(vin)}?include=odometer,parkingPosition`, {
       headers: { "X-API-Key": apiKey, Accept: "application/json, application/problem+json" },
       redirect: "error",
       signal: AbortSignal.timeout(20_000),
@@ -156,7 +157,16 @@ async function fetchOdometer(vin, apiKey) {
   const km = Number(odometer?.mileageInKm ?? NaN);
   if (!Number.isFinite(km) || km < 0 || km > 10_000_000) return { ...meta, status: "no_odometer" };
   const captured = new Date(odometer.carCapturedTimestamp || Date.now());
+  const parking = body.vehicle.parkingPosition ?? null;
+  const reported = new Date(odometer.carCapturedTimestamp || "");
   return {
+    measurement: {
+      capturedAt: Number.isNaN(reported.getTime()) ? null : reported,
+      meters: Math.round(km * 1000),
+      parkingState: typeof parking?.state === "string" ? parking.state : null,
+      parkingAddress: typeof parking?.formattedAddress === "string" ? parking.formattedAddress : null,
+      raw: { odometer, parkingPosition: parking },
+    },
     ...meta,
     status: "ok",
     odometerKm: km,
@@ -203,6 +213,34 @@ async function storeReading(userId, vin, km, capturedAt) {
   return saved.rowCount ? "ok" : "unchanged";
 }
 
+/** Unveränderte Meldungen (parkendes Auto) werden nicht doppelt protokolliert. */
+async function logMeasurement(userId, vin, m) {
+  await pool.query(
+    `INSERT INTO skoda_measurements
+       (user_id, vin, captured_at, odometer_meters, parking_state, parking_address, raw)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+     ON CONFLICT DO NOTHING`,
+    [userId, vin, m.capturedAt, m.meters, m.parkingState, m.parkingAddress, JSON.stringify(m.raw)],
+  );
+}
+
+export async function listSkodaMeasurements(userId, limit = 500) {
+  const result = await pool.query(
+    `SELECT vin, captured_at, received_at, odometer_meters, parking_state, parking_address, raw
+       FROM skoda_measurements WHERE user_id = $1 ORDER BY received_at DESC LIMIT $2`,
+    [userId, limit],
+  );
+  return result.rows.map((row) => ({
+    vin: row.vin,
+    capturedAt: row.captured_at,
+    receivedAt: row.received_at,
+    odometerKm: Number(row.odometer_meters) / 1000,
+    parkingState: row.parking_state,
+    parkingAddress: row.parking_address,
+    raw: row.raw,
+  }));
+}
+
 /** Alle Fahrzeuge der Verbindung abfragen und das Ergebnis vermerken. */
 export async function pollSkodaConnection(userId) {
   const row = await connectionRow(userId);
@@ -213,7 +251,8 @@ export async function pollSkodaConnection(userId) {
   let keyExpiresAt = null;
   let retryAfter = 0;
   for (const vin of row.vins) {
-    const { keyExpiresAt: expires, retryAfter: wait, capturedAt, ...result } = await fetchOdometer(vin, apiKey);
+    const { keyExpiresAt: expires, retryAfter: wait, capturedAt, measurement, ...result } = await fetchOdometer(vin, apiKey);
+    if (measurement) await logMeasurement(userId, vin, measurement);
     keyExpiresAt = expires || keyExpiresAt;
     retryAfter = Math.max(retryAfter, wait || 0);
     if (result.status === "ok") {

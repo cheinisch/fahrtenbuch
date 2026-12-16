@@ -1214,6 +1214,14 @@
       "verifiedAt": "vérifié le {date}"
     },
     "vehicleApis": {
+      "logTitle": "Journal des mesures",
+      "logHint": "Chaque nouveau relevé du véhicule avec sa position de stationnement. La déconnexion supprime le journal.",
+      "logEmpty": "Pas encore de mesures.",
+      "logDownload": "Télécharger en JSON",
+      "logVehicle": "Véhicule",
+      "logCaptured": "Mesuré par le véhicule",
+      "logReceived": "Récupéré",
+      "logParking": "Position de stationnement",
       "tab": "API des véhicules",
       "description": "Lit le kilométrage de vos véhicules via l'API officielle MyŠkoda et l'enregistre comme relevé. L'API ne fournit pas les trajets.",
       "settings": "Paramètres",

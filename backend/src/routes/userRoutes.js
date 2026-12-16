@@ -39,6 +39,7 @@ import {
 import {
   deleteSkodaConnection,
   getSkodaConnection,
+  listSkodaMeasurements,
   pollSkodaConnection,
   saveSkodaConnection,
 } from "../services/skodaService.js";
@@ -602,6 +603,13 @@ userRoutes.delete(
   asyncHandler(async (request, response) => {
     await deleteSkodaConnection(request.auth.userId);
     response.status(204).end();
+  }),
+);
+
+userRoutes.get(
+  "/me/skoda/measurements",
+  asyncHandler(async (request, response) => {
+    response.json(await listSkodaMeasurements(request.auth.userId));
   }),
 );
 

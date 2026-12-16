@@ -8,6 +8,7 @@ commits are not listed.
 ## [Unreleased]
 
 ### Added
+- Vehicle APIs: log of every new Skoda measurement with parking position (migration `0048`, `GET /users/me/skoda/measurements`).
 - Profile tab "Vehicle APIs": official MyŠkoda API connection stores odometer readings; VINs can be assigned to vehicles there and in the vehicle settings (migration `0047`, `/users/me/skoda`).
 - Trips: start and end odometer can be viewed and edited; new endpoint `PUT /trips/{id}/odometer`.
 - Vehicles: manufacturer is selected from a list (Skoda or Other with free text).

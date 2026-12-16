@@ -1214,6 +1214,14 @@
       "verifiedAt": "comprobado el {date}"
     },
     "vehicleApis": {
+      "logTitle": "Registro de mediciones",
+      "logHint": "Cada nuevo informe del vehículo con su posición de aparcamiento. Al desconectar se borra el registro.",
+      "logEmpty": "Todavía no hay mediciones.",
+      "logDownload": "Descargar como JSON",
+      "logVehicle": "Vehículo",
+      "logCaptured": "Medido por el coche",
+      "logReceived": "Consultado",
+      "logParking": "Posición de aparcamiento",
       "tab": "APIs de vehículos",
       "description": "Lee el kilometraje de tus vehículos a través de la API oficial de MyŠkoda y lo guarda como lectura. La API no proporciona viajes.",
       "settings": "Ajustes",

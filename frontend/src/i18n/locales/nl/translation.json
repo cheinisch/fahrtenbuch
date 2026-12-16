@@ -1214,6 +1214,14 @@
       "verifiedAt": "gecontroleerd {date}"
     },
     "vehicleApis": {
+      "logTitle": "Meetlogboek",
+      "logHint": "Elk nieuw bericht van de auto met parkeerpositie. Bij het verbreken van de verbinding wordt het logboek gewist.",
+      "logEmpty": "Nog geen metingen.",
+      "logDownload": "Downloaden als JSON",
+      "logVehicle": "Voertuig",
+      "logCaptured": "Gemeten door de auto",
+      "logReceived": "Opgehaald",
+      "logParking": "Parkeerpositie",
       "tab": "Voertuig-API's",
       "description": "Leest de kilometerstand van je voertuigen via de officiële MyŠkoda-API en slaat die op als meterstand. De API levert geen ritten.",
       "settings": "Instellingen",

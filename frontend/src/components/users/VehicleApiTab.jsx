@@ -6,6 +6,7 @@ import { codeKey } from "../../i18n/translate.js";
 import {
   deleteSkodaConnection,
   getSkodaConnection,
+  getSkodaMeasurements,
   getVehicles,
   pollSkodaConnection,
   saveSkodaConnection,
@@ -35,6 +36,16 @@ export default function VehicleApiTab({ accessToken }) {
   const [form, setForm] = useState(null); // null = Modal geschlossen
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [measurements, setMeasurements] = useState([]);
+
+  // Nach jeder Abfrage (lastPollAt) das Protokoll neu laden
+  useEffect(() => {
+    let active = true;
+    getSkodaMeasurements(accessToken)
+      .then((value) => { if (active) setMeasurements(value); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [accessToken, connection?.lastPollAt, connection?.connected]);
 
   useEffect(() => {
     let active = true;
@@ -201,6 +212,16 @@ export default function VehicleApiTab({ accessToken }) {
     );
   }
 
+  /** Vollständiges Protokoll samt Rohdaten zum Auswerten speichern. */
+  function downloadLog() {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(measurements, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "skoda-messprotokoll.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const connectedBadge = (
     <span className="rounded-lg bg-fb-accent-soft px-2.5 py-1.5 text-sm font-semibold text-fb-accent">✓ {t("profile.vehicleApis.connected")}</span>
   );
@@ -250,6 +271,44 @@ export default function VehicleApiTab({ accessToken }) {
           </button>
         </div>
       </section>
+
+      {connection?.connected && (
+        <section className="rounded-xl border border-fb-border bg-fb-main p-[22px]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">{t("profile.vehicleApis.logTitle")}</h2>
+            {measurements.length > 0 && (
+              <button type="button" onClick={downloadLog} className={secondaryButton}>{t("profile.vehicleApis.logDownload")}</button>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-fb-muted">{t("profile.vehicleApis.logHint")}</p>
+          {measurements.length === 0 ? (
+            <p className="mt-3 text-sm text-fb-muted">{t("profile.vehicleApis.logEmpty")}</p>
+          ) : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-fb-muted">
+                  <tr>
+                    {["logVehicle", "logCaptured", "logReceived", "odometer", "logParking"].map((key) => (
+                      <th key={key} className="whitespace-nowrap py-1 pr-4 font-medium">{t(`profile.vehicleApis.${key}`)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {measurements.slice(0, 50).map((entry) => (
+                    <tr key={`${entry.vin}-${entry.receivedAt}`} className="border-t border-fb-border">
+                      <td className="py-1.5 pr-4">{vehicleFor(entry.vin)?.name || entry.vin}</td>
+                      <td className="whitespace-nowrap py-1.5 pr-4">{entry.capturedAt ? dateTime(entry.capturedAt) : "–"}</td>
+                      <td className="whitespace-nowrap py-1.5 pr-4">{dateTime(entry.receivedAt)}</td>
+                      <td className="whitespace-nowrap py-1.5 pr-4 tabular-nums">{new Intl.NumberFormat(locale).format(entry.odometerKm)} km</td>
+                      <td className="py-1.5">{entry.parkingAddress || entry.parkingState || "–"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
       <Dialog open={Boolean(form)} onClose={() => { if (!busy) setForm(null); }} className="relative z-[70]">
         <DialogBackdrop className="fixed inset-0 bg-black/60 backdrop-blur-sm" />

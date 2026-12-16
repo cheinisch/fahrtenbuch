@@ -1214,6 +1214,14 @@
       "verifiedAt": "tarkistettu {date}"
     },
     "vehicleApis": {
+      "logTitle": "Mittauslokki",
+      "logHint": "Jokainen uusi auton ilmoitus pysäköintipaikkoineen. Yhteyden katkaisu tyhjentää lokin.",
+      "logEmpty": "Ei vielä mittauksia.",
+      "logDownload": "Lataa JSON-muodossa",
+      "logVehicle": "Ajoneuvo",
+      "logCaptured": "Auton mittaama",
+      "logReceived": "Haettu",
+      "logParking": "Pysäköintisijainti",
       "tab": "Ajoneuvo-API:t",
       "description": "Lukee ajoneuvojesi mittarilukeman virallisen MyŠkoda-API:n kautta ja tallentaa sen lukemana. API ei tarjoa matkoja.",
       "settings": "Asetukset",

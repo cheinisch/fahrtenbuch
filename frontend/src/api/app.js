@@ -928,6 +928,7 @@ export const getSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me
 export const saveSkodaConnection = (token, payload) =>
   apiRequest(token, "/api/v1/users/me/skoda", { method: "PUT", body: JSON.stringify(payload) });
 export const deleteSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda", { method: "DELETE" });
+export const getSkodaMeasurements = (token) => apiRequest(token, "/api/v1/users/me/skoda/measurements");
 export const pollSkodaConnection = (token) => apiRequest(token, "/api/v1/users/me/skoda/poll", { method: "POST" });
 
 // Lücken einer Fahrt mit Punkten aus Dawarich füllen

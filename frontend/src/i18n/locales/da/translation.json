@@ -1214,6 +1214,14 @@
       "verifiedAt": "kontrolleret {date}"
     },
     "vehicleApis": {
+      "logTitle": "Målelog",
+      "logHint": "Hver ny melding fra bilen med parkeringsposition. Når forbindelsen afbrydes, slettes loggen.",
+      "logEmpty": "Ingen målinger endnu.",
+      "logDownload": "Download som JSON",
+      "logVehicle": "Køretøj",
+      "logCaptured": "Målt af bilen",
+      "logReceived": "Hentet",
+      "logParking": "Parkeringsposition",
       "tab": "Køretøj-API'er",
       "description": "Læser dine køretøjers kilometerstand via den officielle MyŠkoda-API og gemmer den som aflæsning. Ture leveres ikke af API'en.",
       "settings": "Indstillinger",

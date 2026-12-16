@@ -1214,6 +1214,14 @@
       "verifiedAt": "sprawdzono {date}"
     },
     "vehicleApis": {
+      "logTitle": "Dziennik pomiarów",
+      "logHint": "Każdy nowy raport z samochodu wraz z pozycją parkowania. Rozłączenie usuwa dziennik.",
+      "logEmpty": "Brak pomiarów.",
+      "logDownload": "Pobierz jako JSON",
+      "logVehicle": "Pojazd",
+      "logCaptured": "Zmierzone przez samochód",
+      "logReceived": "Pobrano",
+      "logParking": "Pozycja parkowania",
       "tab": "API pojazdów",
       "description": "Odczytuje przebieg Twoich pojazdów za pośrednictwem oficjalnego API MyŠkoda i zapisuje go jako odczyt. API nie dostarcza przejazdów.",
       "settings": "Ustawienia",

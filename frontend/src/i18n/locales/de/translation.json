@@ -1215,6 +1215,14 @@
       "verifiedAt": "geprüft {date}"
     },
     "vehicleApis": {
+      "logTitle": "Messprotokoll",
+      "logHint": "Jede neue Meldung des Fahrzeugs mit Parkposition. Beim Trennen der Verbindung wird das Protokoll gelöscht.",
+      "logEmpty": "Noch keine Messungen.",
+      "logDownload": "Als JSON herunterladen",
+      "logVehicle": "Fahrzeug",
+      "logCaptured": "Vom Auto gemessen",
+      "logReceived": "Abgerufen",
+      "logParking": "Parkposition",
       "tab": "Fahrzeug-APIs",
       "description": "Liest den Kilometerstand deiner Fahrzeuge über die offizielle MyŠkoda-API und speichert ihn als Ablesung. Fahrten liefert die Schnittstelle nicht.",
       "settings": "Einstellungen",
