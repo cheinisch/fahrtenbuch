@@ -1,6 +1,6 @@
 import { pool } from "../database/pool.js";
 import { badRequest, notFound } from "../lib/errors.js";
-import { userTimeZone } from "../lib/timezone.js";
+import { DEFAULT_TIMEZONE, userTimeZone } from "../lib/timezone.js";
 import { uuidValue } from "../lib/validation.js";
 import { decryptSecret, encryptSecret } from "../security/encryption.js";
 
@@ -175,8 +175,9 @@ async function fetchOdometer(vin, apiKey) {
 }
 
 /**
- * Stand als Ablesung (source 'vehicle_api') speichern – je Tag der letzte.
- * Manuelle Ablesungen werden nie überschrieben, rückläufige Werte nicht übernommen.
+ * Stand als Ablesung (source 'vehicle_api') speichern. Je Tag zählt die erste Abfrage –
+ * planmäßig die um 00:01 Ortszeit. Manuelle Ablesungen werden nie überschrieben,
+ * rückläufige Werte nicht übernommen.
  */
 async function storeReading(userId, vin, km, capturedAt) {
   const vehicle = await pool.query(
@@ -185,9 +186,13 @@ async function storeReading(userId, vin, km, capturedAt) {
   );
   if (vehicle.rowCount === 0) return "no_vehicle";
   const vehicleId = vehicle.rows[0].id;
-  const date = new Intl.DateTimeFormat("en-CA", {
+  const format = new Intl.DateTimeFormat("en-CA", {
     timeZone: await userTimeZone(pool, userId), year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(capturedAt);
+  });
+  // Meldet das Auto seit gestern nichts Neues, gilt der Stand auch für heute
+  const now = new Date();
+  const date = format.format(now);
+  const readingAt = format.format(capturedAt) === date ? capturedAt : now;
   const meters = Math.round(km * 1000);
 
   const conflict = await pool.query(
@@ -201,14 +206,12 @@ async function storeReading(userId, vin, km, capturedAt) {
   if (conflict.rowCount) return "implausible";
 
   const saved = await pool.query(
-    `INSERT INTO vehicle_odometer_readings AS r
+    `INSERT INTO vehicle_odometer_readings
        (user_id, vehicle_id, reading_month, reading_date, odometer_meters, source, recorded_at, reading_at)
      VALUES ($1, $2, date_trunc('month', $3::date)::date, $3::date, $4, 'vehicle_api', now(), $5)
-     ON CONFLICT (user_id, vehicle_id, reading_date) DO UPDATE
-       SET odometer_meters = EXCLUDED.odometer_meters, recorded_at = now(), reading_at = EXCLUDED.reading_at
-       WHERE r.source = 'vehicle_api' AND EXCLUDED.reading_at > r.reading_at
+     ON CONFLICT (user_id, vehicle_id, reading_date) DO NOTHING
      RETURNING id`,
-    [userId, vehicleId, date, meters, capturedAt],
+    [userId, vehicleId, date, meters, readingAt],
   );
   return saved.rowCount ? "ok" : "unchanged";
 }
@@ -283,11 +286,18 @@ export async function pollSkodaConnection(userId) {
 
 /** Fällige Verbindungen reservieren (nächster Termin) und als Job einreihen. */
 export async function scheduleDueSkodaPolls(enqueue) {
+  // Zusätzlich zum Intervall immer um 00:01 Ortszeit: Stand zum Tagesbeginn
   const due = await pool.query(
-    `UPDATE user_skoda_connections
-        SET next_poll_at = now() + make_interval(secs => 3600.0 / polls_per_hour)
-      WHERE next_poll_at <= now()
-      RETURNING user_id`,
+    `UPDATE user_skoda_connections c
+        SET next_poll_at = LEAST(
+          now() + make_interval(secs => 3600.0 / c.polls_per_hour),
+          (date_trunc('day', (now() AT TIME ZONE COALESCE(u.timezone, $1)) - interval '1 minute')
+             + interval '1 day 1 minute') AT TIME ZONE COALESCE(u.timezone, $1)
+        )
+       FROM users u
+      WHERE u.id = c.user_id AND c.next_poll_at <= now()
+      RETURNING c.user_id`,
+    [DEFAULT_TIMEZONE],
   );
   for (const row of due.rows) await enqueue("skoda.poll", { userId: row.user_id });
   return due.rowCount;
