@@ -57,7 +57,29 @@
     "count": "{count} resor",
     "empty": "Inga resor hittades.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} h {minutes} min"
+    "hoursMinutes": "{hours} h {minutes} min",
+    "detail": {
+      "noLocation": "Inga platsdata finns",
+      "noRoute": "Ingen GPS-rutt, bara start och mål",
+      "type": "Typ av resa",
+      "purpose": "Syfte",
+      "contact": "Affärskontakt",
+      "notes": "Anteckning",
+      "previous": "Föregående resa",
+      "next": "Nästa resa",
+      "close": "Stäng",
+      "discard": "Kassera ändringar?",
+      "fullEdit": "Redigera helt",
+      "vehicleData": "Data från fordonet",
+      "battery": "Batteri",
+      "fuel": "Bränslenivå",
+      "range": "Räckvidd",
+      "energy": "Energi",
+      "speedAvg": "Medelhastighet",
+      "speedMax": "Maxhastighet",
+      "outsideTemp": "Utomhustemperatur",
+      "snapshotHint": "Värden från frågorna före och efter resan, därför ungefärliga."
+    }
   },
   "shell": {
     "mainNavigation": "Huvudnavigering",

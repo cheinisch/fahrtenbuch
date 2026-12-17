@@ -57,7 +57,29 @@
     "count": "{count} viajes",
     "empty": "No se han encontrado viajes.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} h {minutes} min"
+    "hoursMinutes": "{hours} h {minutes} min",
+    "detail": {
+      "noLocation": "No hay datos de ubicación",
+      "noRoute": "Sin ruta GPS, solo inicio y destino",
+      "type": "Tipo de viaje",
+      "purpose": "Motivo",
+      "contact": "Socio comercial",
+      "notes": "Nota",
+      "previous": "Viaje anterior",
+      "next": "Siguiente viaje",
+      "close": "Cerrar",
+      "discard": "¿Descartar cambios?",
+      "fullEdit": "Edición completa",
+      "vehicleData": "Datos del vehículo",
+      "battery": "Batería",
+      "fuel": "Nivel de depósito",
+      "range": "Autonomía",
+      "energy": "Energía",
+      "speedAvg": "Velocidad media",
+      "speedMax": "Velocidad máx.",
+      "outsideTemp": "Temperatura exterior",
+      "snapshotHint": "Valores de las consultas antes y después del viaje, por eso son aproximados."
+    }
   },
   "shell": {
     "mainNavigation": "Navegación principal",

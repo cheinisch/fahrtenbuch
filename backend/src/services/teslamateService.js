@@ -2,6 +2,7 @@ import { pool } from "../database/pool.js";
 import { badRequest, notFound, serviceUnavailable } from "../lib/errors.js";
 import { dateQuery, uuidValue } from "../lib/validation.js";
 import { decryptSecret, encryptSecret } from "../security/encryption.js";
+import { saveTripVehicleData } from "./tripVehicleDataService.js";
 
 // TeslaMateApi: https://github.com/tobiasehlert/teslamateapi
 const TIMEOUT_MS = 15_000;
@@ -165,6 +166,29 @@ export async function deleteTeslamateConnection(userId) {
   await pool.query(`DELETE FROM user_teslamate_connections WHERE user_id = $1`, [userId]);
 }
 
+/** Zusatzdaten einer Fahrt; Einheiten richten sich nach den TeslaMate-Einstellungen. */
+export function parseDriveData(drive, units) {
+  const factor = units?.unit_of_length === "mi" ? KM_PER_MILE : 1;
+  const number = (value, minimum, maximum) =>
+    (typeof value === "number" && value >= minimum && value <= maximum ? value : null);
+  const round = (value, digits = 0) => (value == null ? null : Number(value.toFixed(digits)));
+  const speed = (value) => { const v = number(value, 0, 500); return v == null ? null : round(v * factor, 1); };
+  const range = (value) => { const v = number(value, 0, 3000); return v == null ? null : round(v * factor); };
+  const battery = drive.battery_details || {};
+  let temperature = number(drive.outside_temp_avg, -80, 150);
+  if (temperature != null && units?.unit_of_temperature === "F") temperature = ((temperature - 32) * 5) / 9;
+  return {
+    startBatteryPercent: round(number(battery.start_usable_battery_level ?? battery.start_battery_level, 0, 100)),
+    endBatteryPercent: round(number(battery.end_usable_battery_level ?? battery.end_battery_level, 0, 100)),
+    startRangeKm: range(drive.range_rated?.start_range),
+    endRangeKm: range(drive.range_rated?.end_range),
+    energyKwh: round(number(drive.energy_consumed_net, 0, 10_000), 2),
+    speedAvgKmh: speed(drive.speed_avg),
+    speedMaxKmh: speed(drive.speed_max),
+    outsideTempC: temperature == null ? null : round(temperature, 1),
+  };
+}
+
 async function fetchDrives(access, carId, startDate) {
   const drives = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
@@ -182,6 +206,7 @@ async function fetchDrives(access, carId, startDate) {
         startOdometer: meters(drive.odometer_details?.odometer_start),
         endOdometer: meters(drive.odometer_details?.odometer_end),
         distance: meters(drive.odometer_details?.odometer_distance),
+        data: parseDriveData(drive, data.units),
       });
     }
     if (list.length < PAGE_SIZE) return drives.reverse();
@@ -200,7 +225,16 @@ async function importDrive(userId, baseUrl, carId, vehicleId, drive) {
       [userId, baseUrl, carId, drive.driveId],
     );
     if (claimed.rowCount === 0) {
-      await client.query("ROLLBACK");
+      // Bereits importiert: nur fehlende Fahrzeugdaten nachtragen
+      const known = await client.query(
+        `SELECT t.id FROM teslamate_imports i JOIN trips t ON t.id = i.trip_id
+          WHERE i.user_id = $1 AND i.base_url = $2 AND i.car_id = $3 AND i.drive_id = $4 AND t.user_id = $1
+            AND abs(extract(epoch FROM t.started_at - $5::timestamptz)) <= $6
+            AND abs(extract(epoch FROM t.ended_at - $7::timestamptz)) <= $6`,
+        [userId, baseUrl, carId, drive.driveId, drive.startedAt, MATCH_MS / 1000, drive.endedAt],
+      );
+      if (known.rowCount) await saveTripVehicleData(client, known.rows[0].id, "teslamate", drive.data);
+      await client.query("COMMIT");
       return "known";
     }
     const overlapping = await client.query(
@@ -218,6 +252,7 @@ async function importDrive(userId, baseUrl, carId, vehicleId, drive) {
       const same = overlapping.rowCount === 1 && trip.user_id === userId && trip.ended_at
         && Math.abs(trip.started_at - drive.startedAt) <= MATCH_MS
         && Math.abs(trip.ended_at - drive.endedAt) <= MATCH_MS;
+      if (same) await saveTripVehicleData(client, tripId, "teslamate", drive.data);
       if (same && trip.start_odometer_meters == null && trip.end_odometer_meters == null
         && drive.startOdometer != null && drive.endOdometer >= drive.startOdometer) {
         await client.query(
@@ -236,6 +271,7 @@ async function importDrive(userId, baseUrl, carId, vehicleId, drive) {
       );
       tripId = created.rows[0].id;
       outcome = "imported";
+      await saveTripVehicleData(client, tripId, "teslamate", drive.data);
     }
     await client.query(
       `UPDATE teslamate_imports SET trip_id = $5 WHERE user_id = $1 AND base_url = $2 AND car_id = $3 AND drive_id = $4`,

@@ -57,7 +57,29 @@
     "count": "{count} ajoa",
     "empty": "Ajoja ei löytynyt.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} h {minutes} min"
+    "hoursMinutes": "{hours} h {minutes} min",
+    "detail": {
+      "noLocation": "Ei sijaintitietoja",
+      "noRoute": "Ei GPS-reittiä, vain lähtö ja määränpää",
+      "type": "Matkan tyyppi",
+      "purpose": "Tarkoitus",
+      "contact": "Liikekumppani",
+      "notes": "Muistiinpano",
+      "previous": "Edellinen matka",
+      "next": "Seuraava matka",
+      "close": "Sulje",
+      "discard": "Hylätäänkö muutokset?",
+      "fullEdit": "Muokkaa kokonaan",
+      "vehicleData": "Ajoneuvon tiedot",
+      "battery": "Akku",
+      "fuel": "Polttoainetaso",
+      "range": "Toimintamatka",
+      "energy": "Energia",
+      "speedAvg": "Keskinopeus",
+      "speedMax": "Huippunopeus",
+      "outsideTemp": "Ulkolämpötila",
+      "snapshotHint": "Arvot ovat peräisin matkaa edeltäneistä ja sen jälkeisistä kyselyistä, joten ne ovat likimääräisiä."
+    }
   },
   "shell": {
     "mainNavigation": "Päävalikko",

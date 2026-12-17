@@ -3,6 +3,7 @@ import { badRequest, notFound } from "../lib/errors.js";
 import { DEFAULT_TIMEZONE } from "../lib/timezone.js";
 import { uuidValue } from "../lib/validation.js";
 import { decryptSecret, encryptSecret } from "../security/encryption.js";
+import { matchSkodaTripData } from "./tripVehicleDataService.js";
 import { storeReading } from "./vehicleReadingService.js";
 
 // Offizielle API: https://public.api.connect.skoda-auto.cz/docs
@@ -133,10 +134,26 @@ export async function deleteSkodaConnection(userId) {
   await pool.query(`DELETE FROM user_skoda_connections WHERE user_id = $1`, [userId]);
 }
 
-async function fetchOdometer(vin, apiKey) {
+/** Akku-, Tankstand und Reichweite; fehlt je nach Antrieb ganz oder teilweise. */
+export function parseEnergy(vehicle) {
+  const number = (value, maximum) =>
+    (typeof value === "number" && value >= 0 && value <= maximum ? Math.round(value) : null);
+  const battery = vehicle?.charging?.status?.battery;
+  const fuel = vehicle?.fuelStatus;
+  const engines = [fuel?.primaryEngineRange, fuel?.secondaryEngineRange];
+  const first = (key) => engines.map((engine) => engine?.[key]).find((value) => value != null);
+  const meters = battery?.remainingCruisingRangeInMeters;
+  return {
+    batteryPercent: number(battery?.stateOfChargeInPercent ?? first("currentSoCInPercent"), 100),
+    fuelPercent: number(first("currentFuelLevelInPercent"), 100),
+    rangeKm: number(fuel?.totalRangeInKm ?? (typeof meters === "number" ? meters / 1000 : null), 5000),
+  };
+}
+
+async function fetchOdometer(vin, apiKey, include = "odometer,parkingPosition,charging,fuelStatus") {
   let response;
   try {
-    response = await fetch(`${BASE_URL}/api/v1/vehicles/${encodeURIComponent(vin)}?include=odometer,parkingPosition`, {
+    response = await fetch(`${BASE_URL}/api/v1/vehicles/${encodeURIComponent(vin)}?include=${include}`, {
       headers: { "X-API-Key": apiKey, Accept: "application/json, application/problem+json" },
       redirect: "error",
       signal: AbortSignal.timeout(20_000),
@@ -146,6 +163,8 @@ async function fetchOdometer(vin, apiKey) {
   }
   const expiresAt = new Date(response.headers.get("X-API-Key-Expires-At") || "");
   const meta = { keyExpiresAt: Number.isNaN(expiresAt.getTime()) ? null : expiresAt };
+  // Lehnt die API die Zusatzdaten ab, zählt weiterhin der Kilometerstand
+  if (response.status === 400 && include.includes("charging")) return fetchOdometer(vin, apiKey, "odometer,parkingPosition");
   if (response.status === 401) return { ...meta, status: "unauthorized" };
   if (response.status === 403) return { ...meta, status: "forbidden" };
   if (response.status === 429) {
@@ -166,7 +185,8 @@ async function fetchOdometer(vin, apiKey) {
       meters: Math.round(km * 1000),
       parkingState: typeof parking?.state === "string" ? parking.state : null,
       parkingAddress: typeof parking?.formattedAddress === "string" ? parking.formattedAddress : null,
-      raw: { odometer, parkingPosition: parking },
+      ...parseEnergy(body.vehicle),
+      raw: { odometer, parkingPosition: parking, charging: body.vehicle.charging?.status ?? null, fuelStatus: body.vehicle.fuelStatus ?? null },
     },
     ...meta,
     status: "ok",
@@ -179,10 +199,12 @@ async function fetchOdometer(vin, apiKey) {
 async function logMeasurement(userId, vin, m) {
   await pool.query(
     `INSERT INTO skoda_measurements
-       (user_id, vin, captured_at, odometer_meters, parking_state, parking_address, raw)
-     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+       (user_id, vin, captured_at, odometer_meters, parking_state, parking_address, raw,
+        battery_percent, fuel_percent, range_km)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10)
      ON CONFLICT DO NOTHING`,
-    [userId, vin, m.capturedAt, m.meters, m.parkingState, m.parkingAddress, JSON.stringify(m.raw)],
+    [userId, vin, m.capturedAt, m.meters, m.parkingState, m.parkingAddress, JSON.stringify(m.raw),
+      m.batteryPercent, m.fuelPercent, m.rangeKm],
   );
 }
 
@@ -231,6 +253,9 @@ export async function pollSkodaConnection(userId) {
       lastOdometerKm: measured ? result.odometerKm : previous?.lastOdometerKm ?? null,
     });
   }
+
+  // Ein Fehler beim Zuordnen darf die Abfrage nicht scheitern lassen
+  await matchSkodaTripData(userId).catch((error) => console.error("Škoda-Fahrtdaten:", error.message));
 
   const updated = await pool.query(
     `UPDATE user_skoda_connections

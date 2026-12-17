@@ -57,7 +57,29 @@
     "count": "{count} trips",
     "empty": "No trips found.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} h {minutes} min"
+    "hoursMinutes": "{hours} h {minutes} min",
+    "detail": {
+      "noLocation": "No location data",
+      "noRoute": "No GPS track, start and destination only",
+      "type": "Trip type",
+      "purpose": "Purpose",
+      "contact": "Contact",
+      "notes": "Note",
+      "previous": "Previous trip",
+      "next": "Next trip",
+      "close": "Close",
+      "discard": "Discard changes?",
+      "fullEdit": "Full editing",
+      "vehicleData": "Vehicle data",
+      "battery": "Battery",
+      "fuel": "Fuel level",
+      "range": "Range",
+      "energy": "Energy",
+      "speedAvg": "Average speed",
+      "speedMax": "Top speed",
+      "outsideTemp": "Outside temperature",
+      "snapshotHint": "Values from the queries before and after the trip, so approximate."
+    }
   },
   "shell": {
     "mainNavigation": "Main navigation",

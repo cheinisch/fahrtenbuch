@@ -57,7 +57,29 @@
     "count": "{count} ritten",
     "empty": "Geen ritten gevonden.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} u {minutes} min"
+    "hoursMinutes": "{hours} u {minutes} min",
+    "detail": {
+      "noLocation": "Geen locatiegegevens",
+      "noRoute": "Geen GPS-route, alleen start en bestemming",
+      "type": "Ritttype",
+      "purpose": "Doel",
+      "contact": "Zakelijke contactpersoon",
+      "notes": "Notitie",
+      "previous": "Vorige rit",
+      "next": "Volgende rit",
+      "close": "Sluiten",
+      "discard": "Wijzigingen weggooien?",
+      "fullEdit": "Volledig bewerken",
+      "vehicleData": "Gegevens van het voertuig",
+      "battery": "Accu",
+      "fuel": "Tankniveau",
+      "range": "Actieradius",
+      "energy": "Energie",
+      "speedAvg": "Gemiddelde snelheid",
+      "speedMax": "Maximale snelheid",
+      "outsideTemp": "Buitentemperatuur",
+      "snapshotHint": "Waarden uit de opvragingen voor en na de rit, daarom ongeveer."
+    }
   },
   "shell": {
     "mainNavigation": "Hoofdnavigatie",

@@ -1,10 +1,10 @@
 import { ChevronRightIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 
 import { getExpenseSummary, getTripList, getVehicles } from "../api/app.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import PageHeader from "../components/PageHeader.jsx";
+import TripDetailModal from "../components/trips/TripDetailModal.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { useFeatures } from "../lib/features.jsx";
 
@@ -59,6 +59,7 @@ export default function Trips() {
   const [profiles, setProfiles] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [openId, setOpenId] = useState(null);
 
   const { from, to, vehicleId } = filters;
   useEffect(() => {
@@ -124,6 +125,21 @@ export default function Trips() {
       ? t("trips.minutes", { minutes })
       : t("trips.hoursMinutes", { hours: Math.floor(minutes / 60), minutes: String(minutes % 60).padStart(2, "0") });
   };
+  // Reihenfolge wie in der Liste, damit Blättern zur benachbarten Zeile führt
+  const ordered = days.flatMap(([, list]) => list);
+  const openIndex = ordered.findIndex((trip) => trip.id === openId);
+  const open = openIndex < 0 ? null : ordered[openIndex];
+  const step = (offset) => (ordered[openIndex + offset] ? () => setOpenId(ordered[openIndex + offset].id) : null);
+
+  function saved(updated) {
+    // Nur die Zuordnung übernehmen: berechnete km-Stände liefert die Antwort nicht mit
+    const { category, type, specialCategory, purpose, contact, notes } = updated;
+    setTrips((list) => list.map((trip) => (trip.id === updated.id
+      ? { ...trip, category, type, specialCategory, purpose, contact, notes }
+      : trip)));
+    setOpenId(null);
+  }
+
   const distanceOf = (list) => list.reduce((sum, trip) => sum + (trip.distanceMeters || 0), 0) / 1000;
 
   const estimates = visible.flatMap((trip) => estimate(trip, profiles));
@@ -232,7 +248,7 @@ export default function Trips() {
                 const entries = estimate(trip, profiles);
                 return (
                   <li key={trip.id}>
-                    <Link to={`/?trip=${encodeURIComponent(trip.id)}`} className={`${rowClass} hover:bg-fb-surface`}>
+                    <button type="button" onClick={() => setOpenId(trip.id)} className={`${rowClass} w-full text-left hover:bg-fb-surface`}>
                       <div className="text-sm font-bold tabular-nums">
                         {new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: trip.startTimeZone || undefined }).format(new Date(trip.startedAt))}
                       </div>
@@ -246,7 +262,7 @@ export default function Trips() {
                       {cell(t("trips.fuel"), entries.map((entry) => `${number(entry.quantity)} ${unitLabel(entry.unit)}`).join(" · ") || "–")}
                       {cell(t("trips.cost"), entries.filter((entry) => entry.cost != null).map((entry) => money(entry.cost, entry.currency)).join(" · ") || "–")}
                       <ChevronRightIcon className="hidden size-4 text-fb-muted lg:block" />
-                    </Link>
+                    </button>
                   </li>
                 );
               })}
@@ -254,6 +270,20 @@ export default function Trips() {
           </section>
         );
       })}
+
+      {open && (
+        <TripDetailModal
+          key={open.id}
+          accessToken={accessToken}
+          trip={open}
+          number={number}
+          duration={duration}
+          onClose={() => setOpenId(null)}
+          onPrevious={step(-1)}
+          onNext={step(1)}
+          onSaved={saved}
+        />
+      )}
     </div>
   );
 }

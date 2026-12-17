@@ -58,7 +58,29 @@
     "count": "{count} Fahrten",
     "empty": "Keine Fahrten gefunden.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} h {minutes} min"
+    "hoursMinutes": "{hours} h {minutes} min",
+    "detail": {
+      "noLocation": "Keine Standortdaten vorhanden",
+      "noRoute": "Kein GPS-Verlauf, nur Start und Ziel",
+      "type": "Fahrttyp",
+      "purpose": "Zweck",
+      "contact": "Geschäftspartner",
+      "notes": "Notiz",
+      "previous": "Vorherige Fahrt",
+      "next": "Nächste Fahrt",
+      "close": "Schließen",
+      "discard": "Änderungen verwerfen?",
+      "fullEdit": "Vollständig bearbeiten",
+      "vehicleData": "Daten vom Fahrzeug",
+      "battery": "Akku",
+      "fuel": "Tank",
+      "range": "Reichweite",
+      "energy": "Energie",
+      "speedAvg": "Tempo Ø",
+      "speedMax": "Tempo max.",
+      "outsideTemp": "Außentemperatur",
+      "snapshotHint": "Stände aus den Abfragen vor und nach der Fahrt, daher ungefähr."
+    }
   },
   "shell": {
     "mainNavigation": "Hauptnavigation",

@@ -57,7 +57,29 @@
     "count": "{count} turer",
     "empty": "Ingen turer funnet.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} t {minutes} min"
+    "hoursMinutes": "{hours} t {minutes} min",
+    "detail": {
+      "noLocation": "Ingen posisjonsdata",
+      "noRoute": "Ingen GPS-rute, bare start og mål",
+      "type": "Turtype",
+      "purpose": "Formål",
+      "contact": "Forretningspartner",
+      "notes": "Notat",
+      "previous": "Forrige tur",
+      "next": "Neste tur",
+      "close": "Lukk",
+      "discard": "Forkaste endringer?",
+      "fullEdit": "Rediger fullstendig",
+      "vehicleData": "Data fra kjøretøyet",
+      "battery": "Batteri",
+      "fuel": "Drivstoffnivå",
+      "range": "Rekkevidde",
+      "energy": "Energi",
+      "speedAvg": "Snittfart",
+      "speedMax": "Maks fart",
+      "outsideTemp": "Utetemperatur",
+      "snapshotHint": "Verdier fra spørringene før og etter turen, derfor omtrentlige."
+    }
   },
   "shell": {
     "mainNavigation": "Hovednavigasjon",

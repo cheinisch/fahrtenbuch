@@ -3798,6 +3798,11 @@ components:
         reimbursementRateEur:
           type: [number, 'null']
           description: Employer reimbursement rate of this trip (EUR per km). Taken from the vehicle when the trip becomes a business trip and has no rate yet; kept when the type changes later.
+        vehicleData:
+          description: Data from the vehicle API (TeslaMate, Škoda) for this trip, null if none
+          oneOf:
+            - $ref: '#/components/schemas/TripVehicleData'
+            - type: 'null'
         startOdometerKm:
           type: [number, 'null']
           description: Odometer at the start of the trip, if stored with the trip.
@@ -3813,6 +3818,21 @@ components:
             - type: 'null'
             - $ref: '#/components/schemas/TripMapMatchingSummary'
         createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TripVehicleData:
+      type: object
+      properties:
+        source: { type: string, enum: [teslamate, skoda] }
+        startBatteryPercent: { type: [integer, 'null'] }
+        endBatteryPercent: { type: [integer, 'null'] }
+        startFuelPercent: { type: [integer, 'null'] }
+        endFuelPercent: { type: [integer, 'null'] }
+        startRangeKm: { type: [integer, 'null'] }
+        endRangeKm: { type: [integer, 'null'] }
+        energyKwh: { type: [number, 'null'] }
+        speedAvgKmh: { type: [number, 'null'] }
+        speedMaxKmh: { type: [number, 'null'] }
+        outsideTempC: { type: [number, 'null'] }
         updatedAt: { type: string, format: date-time }
     TripMapMatchingSummary:
       type: object

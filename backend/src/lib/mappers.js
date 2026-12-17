@@ -132,6 +132,24 @@ function tripReimbursementEur(row) {
   return Math.round(Number(row.distance_meters) / 1000 * Number(row.reimbursement_rate_eur) * 100) / 100;
 }
 
+function mapVehicleData(data) {
+  if (!data) return null;
+  return {
+    source: data.source,
+    startBatteryPercent: data.start_battery_percent,
+    endBatteryPercent: data.end_battery_percent,
+    startFuelPercent: data.start_fuel_percent,
+    endFuelPercent: data.end_fuel_percent,
+    startRangeKm: data.start_range_km,
+    endRangeKm: data.end_range_km,
+    energyKwh: data.energy_kwh == null ? null : Number(data.energy_kwh),
+    speedAvgKmh: data.speed_avg_kmh == null ? null : Number(data.speed_avg_kmh),
+    speedMaxKmh: data.speed_max_kmh == null ? null : Number(data.speed_max_kmh),
+    outsideTempC: data.outside_temp_c == null ? null : Number(data.outside_temp_c),
+    updatedAt: data.updated_at,
+  };
+}
+
 export function mapTrip(row) {
   const tags = Array.isArray(row.tags) ? row.tags : [];
 
@@ -224,6 +242,7 @@ export function mapTrip(row) {
         }
       : null,
     version: row.version === undefined ? undefined : Number(row.version),
+    vehicleData: mapVehicleData(row.vehicle_data),
     tags,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

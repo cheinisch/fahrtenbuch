@@ -57,7 +57,29 @@
     "count": "{count} przejazdów",
     "empty": "Nie znaleziono przejazdów.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} godz. {minutes} min"
+    "hoursMinutes": "{hours} godz. {minutes} min",
+    "detail": {
+      "noLocation": "Brak danych o lokalizacji",
+      "noRoute": "Brak trasy GPS, tylko start i cel",
+      "type": "Typ przejazdu",
+      "purpose": "Cel",
+      "contact": "Kontrahent",
+      "notes": "Notatka",
+      "previous": "Poprzedni przejazd",
+      "next": "Następny przejazd",
+      "close": "Zamknij",
+      "discard": "Odrzucić zmiany?",
+      "fullEdit": "Pełna edycja",
+      "vehicleData": "Dane z pojazdu",
+      "battery": "Bateria",
+      "fuel": "Poziom paliwa",
+      "range": "Zasięg",
+      "energy": "Energia",
+      "speedAvg": "Średnia prędkość",
+      "speedMax": "Maks. prędkość",
+      "outsideTemp": "Temperatura zewnętrzna",
+      "snapshotHint": "Wartości z odczytów przed i po przejeździe, dlatego są przybliżone."
+    }
   },
   "shell": {
     "mainNavigation": "Nawigacja główna",

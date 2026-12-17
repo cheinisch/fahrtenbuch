@@ -57,7 +57,29 @@
     "count": "{count} trajets",
     "empty": "Aucun trajet trouvé.",
     "minutes": "{minutes} min",
-    "hoursMinutes": "{hours} h {minutes} min"
+    "hoursMinutes": "{hours} h {minutes} min",
+    "detail": {
+      "noLocation": "Aucune donnée de position",
+      "noRoute": "Pas de trajet GPS, uniquement départ et arrivée",
+      "type": "Type de trajet",
+      "purpose": "Motif",
+      "contact": "Partenaire commercial",
+      "notes": "Note",
+      "previous": "Trajet précédent",
+      "next": "Trajet suivant",
+      "close": "Fermer",
+      "discard": "Abandonner les modifications ?",
+      "fullEdit": "Édition complète",
+      "vehicleData": "Données du véhicule",
+      "battery": "Batterie",
+      "fuel": "Niveau de carburant",
+      "range": "Autonomie",
+      "energy": "Énergie",
+      "speedAvg": "Vitesse moyenne",
+      "speedMax": "Vitesse max.",
+      "outsideTemp": "Température extérieure",
+      "snapshotHint": "Valeurs issues des requêtes avant et après le trajet, donc approximatives."
+    }
   },
   "shell": {
     "mainNavigation": "Navigation principale",

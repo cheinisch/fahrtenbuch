@@ -42,7 +42,8 @@ export const TRIP_SELECT = `
      'status', m.status, 'provider', m.provider, 'matched_at', m.matched_at,
      'raw_distance_meters', m.raw_distance_meters,
      'matched_distance_meters', m.matched_distance_meters, 'message', m.message
-   ) FROM trip_map_matches m WHERE m.trip_id = t.id) AS map_matching
+   ) FROM trip_map_matches m WHERE m.trip_id = t.id) AS map_matching,
+  (SELECT to_jsonb(d) FROM trip_vehicle_data d WHERE d.trip_id = t.id) AS vehicle_data
 `;
 
 export const TRIP_WITH_TAGS_SELECT = `
