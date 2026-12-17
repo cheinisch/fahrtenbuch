@@ -4,7 +4,7 @@ import { useI18n } from "../../i18n/I18nProvider.jsx";
 export default function RoadToggle({ checked, disabled, onChange, status, framed = true }) {
   const { t } = useI18n();
   return (
-    <label className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 ${framed ? "rounded-[10px] border border-[#2c2c2c] bg-fb-surface px-3 py-2" : ""}`}>
+    <label className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 ${framed ? "rounded-[10px] border border-fb-border bg-fb-surface px-3 py-2" : ""}`}>
       <span className="flex flex-col gap-0.5">
         <span className="font-semibold">{t("tripEditor.followRoads")}</span>
         <span className="text-xs text-fb-muted">{status}</span>

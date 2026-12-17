@@ -23,7 +23,7 @@ export default function PlausibilityPanel({ active, issues, times, formatTime, e
   }
 
   return (
-    <section aria-labelledby="editor-plausibility" className="flex flex-col gap-2.5 rounded-xl border border-[#5f2320] bg-[#1c1010] p-3.5">
+    <section aria-labelledby="editor-plausibility" className="flex flex-col gap-2.5 rounded-xl border border-[#f5c2c0] bg-[#fef3f2] dark:border-[#5f2320] dark:bg-[#1c1010] p-3.5">
       <div className="flex items-center justify-between gap-2">
         <h2 id="editor-plausibility" className="text-sm font-semibold">
           {issues.length
@@ -43,12 +43,12 @@ export default function PlausibilityPanel({ active, issues, times, formatTime, e
                 <button
                   type="button"
                   onClick={() => onSelect(issue.index)}
-                  className="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-[#2a1312]"
+                  className="flex w-full items-baseline gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-[#fee4e2] dark:hover:bg-[#2a1312]"
                 >
                   <span aria-hidden="true" className="size-2 shrink-0 self-center rounded-full bg-[#ef4444]" />
                   <span className="shrink-0 font-semibold">#{issue.index + 1}</span>
                   <span className="shrink-0 text-fb-muted">{formatTime(times[issue.index])}</span>
-                  <span className="min-w-0 truncate text-[#ff9b94]">{reasonText(issue.reasons)}</span>
+                  <span className="min-w-0 truncate text-fb-danger">{reasonText(issue.reasons)}</span>
                 </button>
               </li>
             ))}

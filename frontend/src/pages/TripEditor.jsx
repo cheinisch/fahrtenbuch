@@ -1018,7 +1018,7 @@ export default function TripEditor({ tripId, onClose }) {
   return (
     <div className={`flex min-h-[320px] flex-col ${onClose ? "h-dvh" : "h-[calc(100dvh-4.5rem-1px)]"}`}>
       {/* Bearbeitungsleiste (Desktop) */}
-      <div className="hidden shrink-0 flex-wrap items-center gap-4 border-b border-[#2c2c2c] bg-[#181818] px-6 py-3.5 md:flex">
+      <div className="hidden shrink-0 flex-wrap items-center gap-4 border-b border-fb-border bg-fb-main px-6 py-3.5 md:flex">
         <Link to={backTo} onClick={cancel} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-fb-accent-strong no-underline hover:underline">
           <BackIcon width={16} height={16} />{t("tripEditor.back")}
         </Link>
@@ -1043,7 +1043,7 @@ export default function TripEditor({ tripId, onClose }) {
 
       <div className="relative flex min-h-0 flex-1">
         {/* Seitenleiste (Desktop) */}
-        <aside className="hidden w-[400px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-[#2c2c2c] bg-fb-main p-5 md:flex">
+        <aside className="hidden w-[400px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-fb-border bg-fb-main p-5 md:flex">
           {load.loading && !trip && <p className="text-fb-muted">{t("tripEditor.loading")}</p>}
           {load.error && <p role="alert" className="text-fb-danger">{load.error}</p>}
           {trip && (
@@ -1078,8 +1078,8 @@ export default function TripEditor({ tripId, onClose }) {
               <OwnPointsList points={points} times={pointTimes} selected={selected} editable={editable} formatTime={formatTime}
                 onSelect={(index) => { setSelected(index); fitTo([points[index]]); }} onMove={moveOwnPoint} />
               {selection.size > 1 && (
-                <section className="flex flex-col gap-2 rounded-xl border border-[#6b21a8] bg-[#2e1065] p-3.5">
-                  <h2 className="text-sm font-semibold text-[#d8b4fe]">{t("tripEditor.selection.title", { count: selection.size })}</h2>
+                <section className="flex flex-col gap-2 rounded-xl border border-[#d8b4fe] bg-[#f3e8ff] dark:border-[#6b21a8] dark:bg-[#2e1065] p-3.5">
+                  <h2 className="text-sm font-semibold text-[#6b21a8] dark:text-[#d8b4fe]">{t("tripEditor.selection.title", { count: selection.size })}</h2>
                   <p className="text-xs text-fb-muted">{t("tripEditor.selection.hint")}</p>
                   <div className="flex flex-wrap gap-2">
                     {editable && (

@@ -8,7 +8,7 @@ export default function StatCards({ distanceMeters, previousMeters, durationSeco
     ? `${Math.floor(durationSeconds / 3600)}:${String(Math.floor((durationSeconds % 3600) / 60)).padStart(2, "0")} h`
     : "–";
   const speed = durationSeconds > 0 ? Math.round((distanceMeters / 1000) / (durationSeconds / 3600)) : null;
-  const card = compact ? "rounded-[10px] border border-[#2c2c2c] bg-fb-surface px-2.5 py-2" : "rounded-[10px] border border-[#2c2c2c] bg-fb-surface p-3";
+  const card = compact ? "rounded-[10px] border border-fb-border bg-fb-surface px-2.5 py-2" : "rounded-[10px] border border-fb-border bg-fb-surface p-3";
   const label = compact ? "text-[11px] text-fb-muted" : "text-xs text-fb-muted";
   const value = compact ? "text-[17px] font-bold" : "mt-0.5 text-[22px] font-bold";
   const changed = Math.round(previousMeters) !== Math.round(distanceMeters);
@@ -19,7 +19,7 @@ export default function StatCards({ distanceMeters, previousMeters, durationSeco
         <div className={label}>{t("tripEditor.distance")}</div>
         <div className={value}>{km(distanceMeters)} km</div>
         {!compact && (
-          <div className={`mt-0.5 text-xs ${changed ? "text-[#86efac]" : "text-fb-muted"}`}>
+          <div className={`mt-0.5 text-xs ${changed ? "text-[#15803d] dark:text-[#86efac]" : "text-fb-muted"}`}>
             {t("tripEditor.previously", { km: km(previousMeters) })}
           </div>
         )}

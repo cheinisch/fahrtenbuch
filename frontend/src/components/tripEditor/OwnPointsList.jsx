@@ -21,7 +21,7 @@ export default function OwnPointsList({ points, times, selected, onSelect, onMov
       <ol className="flex flex-col gap-1">
         {own.map(({ point, index }, position) => (
           <li key={point.key}
-            className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 ${index === selected ? "border-fb-accent bg-[#0b1f2c]" : "border-[#2c2c2c] bg-fb-surface"}`}>
+            className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 ${index === selected ? "border-fb-accent bg-fb-accent-soft" : "border-fb-border bg-fb-surface"}`}>
             <button type="button" onClick={() => onSelect(index)} className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-left">
               <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[#0ea5e9] text-xs font-bold text-white">{position + 1}</span>
               <span className="min-w-0">

@@ -4,7 +4,7 @@ import { useI18n } from "../../i18n/I18nProvider.jsx";
 export default function LayersPanel({ layers, onChange, hasMatched }) {
   const { t } = useI18n();
   const item = (key, label, disabled = false) => (
-    <label key={key} className={`flex items-center gap-2 text-[#d4d4d4] ${disabled ? "opacity-50" : ""}`}>
+    <label key={key} className={`flex items-center gap-2 text-fb-text ${disabled ? "opacity-50" : ""}`}>
       <input type="checkbox" className="m-0" checked={layers[key]} disabled={disabled}
         onChange={(event) => onChange({ ...layers, [key]: event.target.checked })} />
       {label}
