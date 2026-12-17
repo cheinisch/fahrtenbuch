@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} t {minutes} min",
     "detail": {
+      "editRoute": "Rediger rute / legg til punkter",
       "noLocation": "Ingen posisjonsdata",
       "noRoute": "Ingen GPS-rute, bare start og mål",
       "type": "Turtype",

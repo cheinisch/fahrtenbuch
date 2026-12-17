@@ -60,6 +60,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
+      "editRoute": "Route bearbeiten / Punkte ergänzen",
       "noLocation": "Keine Standortdaten vorhanden",
       "noRoute": "Kein GPS-Verlauf, nur Start und Ziel",
       "type": "Fahrttyp",

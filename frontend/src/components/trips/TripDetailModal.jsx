@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { classifyTrip } from "../../api/app.js";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
+import TripEditor from "../../pages/TripEditor.jsx";
 import TripMiniMap from "./TripMiniMap.jsx";
 
 const TYPES = ["business", "commute", "private", "unclassified"];
@@ -42,11 +43,12 @@ function vehicleRows(data, t, number) {
  * Fahrtdetails zum schnellen Zuordnen. Der Aufrufer setzt key={trip.id}, damit das
  * Formular beim Blättern neu beginnt.
  */
-export default function TripDetailModal({ accessToken, trip, onClose, onPrevious, onNext, onSaved, number, duration }) {
+export default function TripDetailModal({ accessToken, trip, onClose, onPrevious, onNext, onSaved, onRouteClosed, number, duration }) {
   const { t, locale } = useI18n();
   const [form, setForm] = useState(() => formOf(trip));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [editingRoute, setEditingRoute] = useState(false);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(formOf(trip));
   const leave = (action) => () => {
@@ -80,6 +82,18 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
     </div>
   );
 
+  // Routen-Editor über der Seite; das Formular hier bleibt dabei erhalten
+  if (editingRoute) {
+    return (
+      // Escape soll im Editor keine ungespeicherten Änderungen verwerfen
+      <Dialog open onClose={() => {}} className="relative z-[70]">
+        <DialogPanel className="fixed inset-0 overflow-auto bg-fb-main text-fb-text">
+          <TripEditor tripId={trip.id} onClose={() => { setEditingRoute(false); onRouteClosed(); }} />
+        </DialogPanel>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open onClose={leave(onClose)} className="relative z-[70]">
       <DialogBackdrop className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
@@ -104,6 +118,11 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
               <div className="grid gap-6 p-4 sm:px-6 md:grid-cols-2">
                 <div className="space-y-3">
                   <TripMiniMap accessToken={accessToken} trip={trip} />
+                  {trip.status === "completed" && (
+                    <button type="button" onClick={() => setEditingRoute(true)} disabled={busy} className="w-full rounded-lg border border-fb-border px-3 py-2.5 text-sm font-semibold hover:border-fb-accent">
+                      {t("trips.detail.editRoute")}
+                    </button>
+                  )}
                   <dl className="grid grid-cols-2 gap-2">
                     {tile(t("trips.distance"), `${number((trip.distanceMeters || 0) / 1000)} km`)}
                     {tile(t("trips.duration"), duration(trip.durationSeconds))}

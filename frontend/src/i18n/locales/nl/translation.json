@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} u {minutes} min",
     "detail": {
+      "editRoute": "Route bewerken / punten toevoegen",
       "noLocation": "Geen locatiegegevens",
       "noRoute": "Geen GPS-route, alleen start en bestemming",
       "type": "Ritttype",

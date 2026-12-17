@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
+      "editRoute": "Redigera rutt / lägg till punkter",
       "noLocation": "Inga platsdata finns",
       "noRoute": "Ingen GPS-rutt, bara start och mål",
       "type": "Typ av resa",

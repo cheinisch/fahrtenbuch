@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} godz. {minutes} min",
     "detail": {
+      "editRoute": "Edytuj trasę / dodaj punkty",
       "noLocation": "Brak danych o lokalizacji",
       "noRoute": "Brak trasy GPS, tylko start i cel",
       "type": "Typ przejazdu",

@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
+      "editRoute": "Modifier l’itinéraire / ajouter des points",
       "noLocation": "Aucune donnée de position",
       "noRoute": "Pas de trajet GPS, uniquement départ et arrivée",
       "type": "Type de trajet",

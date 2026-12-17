@@ -135,8 +135,10 @@ function nearestOnSegment(p, a, b) {
  * ändern. Die Distanz wird laufend berechnet; mit Straßenführung werden Lücken zwischen den
  * Punkten über den Routing-Dienst gefüllt – jeder weitere Punkt lenkt die Route.
  */
-export default function TripEditor() {
-  const { id } = useParams();
+/** Als Seite über /trip-editor/:id oder eingebettet (tripId, onClose) z. B. auf /trips. */
+export default function TripEditor({ tripId, onClose }) {
+  const params = useParams();
+  const id = tripId ?? params.id;
   const { accessToken } = useAuth();
   const { t, locale, language } = useI18n();
   const { routingEnabled, geocodingEnabled } = useFeatures();
@@ -822,6 +824,11 @@ export default function TripEditor() {
       event?.preventDefault();
       return;
     }
+    if (onClose) {
+      event?.preventDefault();
+      onClose();
+      return;
+    }
     if (!event) navigate(backTo);
   }
 
@@ -1009,7 +1016,7 @@ export default function TripEditor() {
   const kbd = "rounded border border-fb-border px-1.5 py-px font-[inherit]";
 
   return (
-    <div className="flex h-[calc(100dvh-4.5rem-1px)] min-h-[320px] flex-col">
+    <div className={`flex min-h-[320px] flex-col ${onClose ? "h-dvh" : "h-[calc(100dvh-4.5rem-1px)]"}`}>
       {/* Bearbeitungsleiste (Desktop) */}
       <div className="hidden shrink-0 flex-wrap items-center gap-4 border-b border-[#2c2c2c] bg-[#181818] px-6 py-3.5 md:flex">
         <Link to={backTo} onClick={cancel} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-fb-accent-strong no-underline hover:underline">

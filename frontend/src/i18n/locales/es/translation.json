@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
+      "editRoute": "Editar ruta / añadir puntos",
       "noLocation": "No hay datos de ubicación",
       "noRoute": "Sin ruta GPS, solo inicio y destino",
       "type": "Tipo de viaje",

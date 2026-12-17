@@ -59,6 +59,7 @@
     "minutes": "{minutes} min",
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
+      "editRoute": "Muokkaa reittiä / lisää pisteitä",
       "noLocation": "Ei sijaintitietoja",
       "noRoute": "Ei GPS-reittiä, vain lähtö ja määränpää",
       "type": "Matkan tyyppi",

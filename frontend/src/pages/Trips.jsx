@@ -60,6 +60,8 @@ export default function Trips() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState(null);
+  // Nach dem Bearbeiten der Route: Zeiten, Adressen und Strecke neu laden
+  const [reloadKey, setReloadKey] = useState(0);
 
   const { from, to, vehicleId } = filters;
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function Trips() {
       .catch((loadError) => { if (active) setError(loadError.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [accessToken, from, to, vehicleId]);
+  }, [accessToken, from, to, vehicleId, reloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -282,6 +284,7 @@ export default function Trips() {
           onPrevious={step(-1)}
           onNext={step(1)}
           onSaved={saved}
+          onRouteClosed={() => setReloadKey((value) => value + 1)}
         />
       )}
     </div>
