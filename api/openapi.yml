@@ -1230,6 +1230,19 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Trip' }
         '404': { description: TRIP_NOT_FOUND oder VEHICLE_PLACES_NOT_FOUND }
+    delete:
+      tags: [Trips]
+      summary: Undo taking over the vehicle places
+      description: Stellt die von der App aufgezeichneten Orte wieder her. Von Hand geänderte Orte bleiben.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Aktualisierte Fahrt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trip' }
+        '404': { description: TRIP_NOT_FOUND oder VEHICLE_PLACES_NOT_APPLIED }
 
   /trips/{id}/tags:
     put:
@@ -3852,6 +3865,7 @@ components:
         outsideTempC: { type: [number, 'null'] }
         startPlace: { oneOf: [{ $ref: '#/components/schemas/TripVehiclePlace' }, { type: 'null' }] }
         endPlace: { oneOf: [{ $ref: '#/components/schemas/TripVehiclePlace' }, { type: 'null' }] }
+        placesAppliedAt: { type: [string, 'null'], format: date-time, description: Wann startPlace/endPlace in die Fahrt übernommen wurden; null = nicht übernommen }
         updatedAt: { type: string, format: date-time }
     TripVehiclePlace:
       type: object

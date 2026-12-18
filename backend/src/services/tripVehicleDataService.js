@@ -111,9 +111,31 @@ export function tripWindows(trip, maxGap) {
   };
 }
 
-/** Orte laut Fahrzeug in die Fahrt übernehmen. Gibt false zurück, wenn keine vorliegen. */
+/**
+ * Orte laut Fahrzeug in die Fahrt übernehmen; die bisherigen Orte der App bleiben für „rückgängig“ gespeichert.
+ * Gibt false zurück, wenn keine vorliegen.
+ */
 export async function applyVehiclePlaces(client, userId, tripId) {
-  const result = await client.query(
+  const trip = await client.query(
+    `SELECT d.places_applied_at, t.start_address, t.start_lat, t.start_lon, t.end_address, t.end_lat, t.end_lon
+       FROM trips t JOIN trip_vehicle_data d ON d.trip_id = t.id
+      WHERE t.id = $1 AND t.user_id = $2 AND t.archived_at IS NULL
+        AND (d.start_address IS NOT NULL OR d.end_address IS NOT NULL)`,
+    [tripId, userId],
+  );
+  if (trip.rowCount === 0) return false;
+  const before = trip.rows[0];
+  // Nur beim ersten Mal sichern: ein zweiter Aufruf soll die Orte der App nicht überschreiben
+  if (!before.places_applied_at) {
+    await client.query(
+      `UPDATE trip_vehicle_data SET places_applied_at = now(),
+         app_start_address = $2, app_start_lat = $3, app_start_lon = $4,
+         app_end_address = $5, app_end_lat = $6, app_end_lon = $7
+       WHERE trip_id = $1`,
+      [tripId, before.start_address, before.start_lat, before.start_lon, before.end_address, before.end_lat, before.end_lon],
+    );
+  }
+  await client.query(
     `UPDATE trips t SET
         start_address = COALESCE(d.start_address, t.start_address),
         start_lat = CASE WHEN d.start_address IS NOT NULL THEN COALESCE(d.start_lat, t.start_lat) ELSE t.start_lat END,
@@ -125,9 +147,30 @@ export async function applyVehiclePlaces(client, userId, tripId) {
         end_place_source = CASE WHEN d.end_address IS NOT NULL THEN 'skoda' ELSE t.end_place_source END,
         version = t.version + 1
        FROM trip_vehicle_data d
-      WHERE d.trip_id = t.id AND t.id = $1 AND t.user_id = $2 AND t.archived_at IS NULL
-        AND (d.start_address IS NOT NULL OR d.end_address IS NOT NULL)`,
+      WHERE d.trip_id = t.id AND t.id = $1 AND t.user_id = $2`,
     [tripId, userId],
   );
-  return result.rowCount > 0;
+  return true;
+}
+
+/** Übernahme zurücknehmen; Orte, die danach von Hand geändert wurden, bleiben unberührt. */
+export async function revertVehiclePlaces(client, userId, tripId) {
+  const result = await client.query(
+    `UPDATE trips t SET
+        start_address = CASE WHEN t.start_place_source = 'skoda' THEN d.app_start_address ELSE t.start_address END,
+        start_lat = CASE WHEN t.start_place_source = 'skoda' THEN d.app_start_lat ELSE t.start_lat END,
+        start_lon = CASE WHEN t.start_place_source = 'skoda' THEN d.app_start_lon ELSE t.start_lon END,
+        start_place_source = CASE WHEN t.start_place_source = 'skoda' THEN NULL ELSE t.start_place_source END,
+        end_address = CASE WHEN t.end_place_source = 'skoda' THEN d.app_end_address ELSE t.end_address END,
+        end_lat = CASE WHEN t.end_place_source = 'skoda' THEN d.app_end_lat ELSE t.end_lat END,
+        end_lon = CASE WHEN t.end_place_source = 'skoda' THEN d.app_end_lon ELSE t.end_lon END,
+        end_place_source = CASE WHEN t.end_place_source = 'skoda' THEN NULL ELSE t.end_place_source END,
+        version = t.version + 1
+       FROM trip_vehicle_data d
+      WHERE d.trip_id = t.id AND t.id = $1 AND t.user_id = $2 AND t.archived_at IS NULL AND d.places_applied_at IS NOT NULL`,
+    [tripId, userId],
+  );
+  if (result.rowCount === 0) return false;
+  await client.query("UPDATE trip_vehicle_data SET places_applied_at = NULL WHERE trip_id = $1", [tripId]);
+  return true;
 }

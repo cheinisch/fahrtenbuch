@@ -3,7 +3,8 @@ import { ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from "@heroicons/react/2
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { applyTripVehiclePlaces, classifyTrip } from "../../api/app.js";
+import { distanceMeters } from "../../lib/distance.js";
+import { applyTripVehiclePlaces, classifyTrip, revertTripVehiclePlaces } from "../../api/app.js";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 import TripEditor from "../../pages/TripEditor.jsx";
 import TripMiniMap from "./TripMiniMap.jsx";
@@ -49,7 +50,6 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [editingRoute, setEditingRoute] = useState(false);
-  const [placesApplied, setPlacesApplied] = useState(false);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(formOf(trip));
   const leave = (action) => () => {
@@ -75,15 +75,15 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: trip.startTimeZone || undefined }).format(new Date(trip.startedAt));
   const odometer = (value, source) => (value == null ? "–" : `${source === "calculated" ? "~ " : ""}${number(value, 0)} km`);
   const data = trip.vehicleData;
-  const places = [["start", data?.startPlace, trip.startAddress], ["end", data?.endPlace, trip.endAddress]].filter(([, place]) => place);
+  const places = [["start", data?.startPlace, trip.startAddress, trip.startLat, trip.startLon], ["end", data?.endPlace, trip.endAddress, trip.endLat, trip.endLon]].filter(([, place]) => place);
+  const applied = Boolean(data?.placesAppliedAt);
   // Weicht ein Ort der App ab, wird die Übernahme angeboten
-  const placesDiffer = places.some(([, place, current]) => (current || "").trim() !== place.address.trim());
-  async function applyPlaces() {
+  const placesDiffer = !applied && places.some(([, place, current]) => (current || "").trim() !== place.address.trim());
+  async function changePlaces(action) {
     setBusy(true);
     setError("");
     try {
-      onPlacesApplied(await applyTripVehiclePlaces(accessToken, trip.id));
-      setPlacesApplied(true);
+      onPlacesApplied(await action(accessToken, trip.id));
     } catch (placeError) {
       setError(placeError.message);
     } finally {
@@ -182,25 +182,36 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
                   <h3 className="text-sm font-bold">{t("trips.detail.vehicleData")} · {SOURCES[data.source] || data.source}</h3>
                   {places.length > 0 && (
                     <div className="mt-2 grid gap-3 border-b border-fb-border pb-3 sm:grid-cols-2">
-                      {places.map(([side, place, current]) => (
+                      {places.map(([side, place, current, lat, lon]) => {
+                        const meters = applied ? null : distanceMeters({ lat, lon }, { lat: place.lat, lon: place.lon });
+                        return (
                         <div key={side}>
                           <p className="text-xs text-fb-muted">
                             {t(`trips.detail.${side}Place`)}{place.reportedAt ? ` · ${time(place.reportedAt, trip[`${side}TimeZone`])}` : ""}
                           </p>
                           <p className="text-sm font-semibold">{place.address}</p>
-                          {(current || "").trim() !== place.address.trim() && (
-                            <p className="text-xs text-fb-muted">{t("trips.detail.appPlace", { address: current || "–" })}</p>
+                          {!applied && (current || "").trim() !== place.address.trim() && (
+                            <p className="text-xs text-fb-muted">
+                              {t("trips.detail.appPlace", { address: current || "–" })}
+                              {meters != null && ` · ${t("trips.detail.apart", { meters: number(Math.round(meters), 0) })}`}
+                            </p>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                   {places.length > 0 && (
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs text-fb-muted">{placesDiffer ? t("trips.detail.placesDiffer") : placesApplied ? t("trips.detail.placesApplied") : t("trips.detail.placesSame")}</p>
+                      <p className="text-xs text-fb-muted">{placesDiffer ? t("trips.detail.placesDiffer") : applied ? t("trips.detail.placesApplied") : t("trips.detail.placesSame")}</p>
                       {placesDiffer && (
-                        <button type="button" onClick={applyPlaces} disabled={busy} className="rounded-lg bg-fb-accent px-4 py-2.5 text-sm font-semibold text-fb-accent-text disabled:opacity-60">
+                        <button type="button" onClick={() => changePlaces(applyTripVehiclePlaces)} disabled={busy} className="rounded-lg bg-fb-accent px-4 py-2.5 text-sm font-semibold text-fb-accent-text disabled:opacity-60">
                           {t("trips.detail.applyPlaces")}
+                        </button>
+                      )}
+                      {applied && (
+                        <button type="button" onClick={() => changePlaces(revertTripVehiclePlaces)} disabled={busy} className="rounded-lg border border-fb-accent bg-fb-main px-4 py-2.5 text-sm font-semibold text-fb-accent-strong disabled:opacity-60">
+                          {t("trips.detail.revertPlaces")}
                         </button>
                       )}
                     </div>

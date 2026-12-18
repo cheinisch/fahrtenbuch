@@ -775,6 +775,7 @@ export const classifyTrip = (token, id, category, specialCategory = null, extra 
   body: JSON.stringify({ category, specialCategory, ...(extra || {}) }),
 });
 export const applyTripVehiclePlaces = (token, id) => apiRequest(token, `/api/v1/trips/${encodeURIComponent(id)}/vehicle-places`, { method: "POST" });
+export const revertTripVehiclePlaces = (token, id) => apiRequest(token, `/api/v1/trips/${encodeURIComponent(id)}/vehicle-places`, { method: "DELETE" });
 export const updateTripOdometer = (token, id, values) => apiRequest(token, `/api/v1/trips/${encodeURIComponent(id)}/odometer`, { method: "PUT", body: JSON.stringify(values) });
 export const updateTripTags = (token, id, tagIds) => apiRequest(token, `/api/v1/trips/${encodeURIComponent(id)}/tags`, { method: "PUT", body: JSON.stringify({ tagIds }) });
 

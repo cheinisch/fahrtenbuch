@@ -285,7 +285,7 @@ export default function Trips() {
           onNext={step(1)}
           onSaved={saved}
           onPlacesApplied={(updated) => setTrips((list) => list.map((trip) => (trip.id === updated.id
-            ? { ...trip, startAddress: updated.startAddress, endAddress: updated.endAddress, startLat: updated.startLat, startLon: updated.startLon, endLat: updated.endLat, endLon: updated.endLon }
+            ? { ...trip, startAddress: updated.startAddress, endAddress: updated.endAddress, startLat: updated.startLat, startLon: updated.startLon, endLat: updated.endLat, endLon: updated.endLon, vehicleData: updated.vehicleData }
             : trip)))}
           onRouteClosed={() => setReloadKey((value) => value + 1)}
         />

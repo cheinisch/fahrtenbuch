@@ -6,7 +6,7 @@ import { timeZoneField } from "../lib/timezone.js";
 
 import { config } from "../config.js";
 import { pool } from "../database/pool.js";
-import { applyVehiclePlaces } from "../services/tripVehicleDataService.js";
+import { applyVehiclePlaces, revertVehiclePlaces } from "../services/tripVehicleDataService.js";
 import {
   badRequest,
   notFound,
@@ -1383,6 +1383,52 @@ tripRoutes.post(
           oldValues,
           newValues,
           metadata: { source: "vehicle_places" },
+        });
+      }
+      await client.query("COMMIT");
+      response.json(mapTrip(trip));
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }),
+);
+
+tripRoutes.delete(
+  "/:id/vehicle-places",
+  asyncHandler(async (request, response) => {
+    const tripId = uuidValue(request.params.id);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const existing = await getOwnedTrip(client, request.auth.userId, tripId, { includeTags: false });
+      if (!existing) throw notFound("TRIP_NOT_FOUND", "Die Fahrt wurde nicht gefunden.");
+      if (!(await revertVehiclePlaces(client, request.auth.userId, tripId))) {
+        throw notFound("VEHICLE_PLACES_NOT_APPLIED", "Für diese Fahrt wurden keine Orte vom Fahrzeug übernommen.");
+      }
+      const trip = await getOwnedTrip(client, request.auth.userId, tripId);
+      const changedFields = {};
+      const oldValues = {};
+      const newValues = {};
+      for (const [name, column] of [["start_address", "start_address"], ["end_address", "end_address"]]) {
+        if ((existing[column] ?? null) !== (trip[column] ?? null)) {
+          changedFields[name] = { old: existing[column] ?? null, new: trip[column] ?? null };
+          oldValues[name] = existing[column] ?? null;
+          newValues[name] = trip[column] ?? null;
+        }
+      }
+      if (Object.keys(changedFields).length > 0) {
+        await appendTripHistory(client, {
+          tripId,
+          userId: request.auth.userId,
+          actorUserId: request.auth.userId,
+          eventType: "UPDATED",
+          changedFields,
+          oldValues,
+          newValues,
+          metadata: { source: "vehicle_places_revert" },
         });
       }
       await client.query("COMMIT");
