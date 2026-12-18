@@ -35,7 +35,7 @@ export async function saveTripVehicleData(client, tripId, source, data) {
  */
 export async function matchSkodaTripData(userId) {
   const trips = await pool.query(
-    `SELECT t.id, t.started_at, t.ended_at, t.vehicle_id, upper(replace(v.vin, ' ', '')) AS vin,
+    `SELECT t.id, t.started_at, t.ended_at, t.vehicle_id, t.start_place_source, t.end_place_source, upper(replace(v.vin, ' ', '')) AS vin,
             (SELECT max(p.ended_at) FROM trips p WHERE p.vehicle_id = t.vehicle_id AND p.id <> t.id
                 AND p.status <> 'cancelled' AND p.archived_at IS NULL AND p.ended_at <= t.started_at) AS previous_end,
             (SELECT min(n.started_at) FROM trips n WHERE n.vehicle_id = t.vehicle_id AND n.id <> t.id
@@ -44,7 +44,7 @@ export async function matchSkodaTripData(userId) {
        LEFT JOIN trip_vehicle_data d ON d.trip_id = t.id
       WHERE t.user_id = $1 AND v.user_id = $1 AND v.vin IS NOT NULL
         AND t.status <> 'cancelled' AND t.archived_at IS NULL AND t.ended_at > now() - interval '7 days'
-        AND (d.trip_id IS NULL OR (d.source = 'skoda' AND (
+        AND (d.trip_id IS NULL OR t.start_place_source IS NULL OR t.end_place_source IS NULL OR (d.source = 'skoda' AND (
               (d.start_battery_percent IS NULL AND d.start_fuel_percent IS NULL)
            OR (d.end_battery_percent IS NULL AND d.end_fuel_percent IS NULL))))`,
     [userId],
@@ -59,11 +59,39 @@ export async function matchSkodaTripData(userId) {
     );
     return result.rows[0];
   };
+  // Parkposition der Meldung: Adresse und, falls vorhanden, Koordinaten
+  const place = async (vin, from, to, order) => {
+    const result = await pool.query(
+      `SELECT parking_address AS address,
+              NULLIF(raw #>> '{parkingPosition,gpsCoordinates,latitude}', '')::double precision AS lat,
+              NULLIF(raw #>> '{parkingPosition,gpsCoordinates,longitude}', '')::double precision AS lon
+         FROM skoda_measurements
+        WHERE user_id = $1 AND vin = $2 AND received_at BETWEEN $3 AND $4
+          AND NULLIF(btrim(parking_address), '') IS NOT NULL
+        ORDER BY received_at ${order} LIMIT 1`,
+      [userId, vin, from, to],
+    );
+    return result.rows[0];
+  };
   const HOURS_12 = 12 * 60 * 60 * 1000;
   for (const trip of trips.rows) {
     const window = tripWindows(trip, HOURS_12);
     const start = await snapshot(trip.vin, ...window.start, "DESC");
     const end = await snapshot(trip.vin, ...window.end, "ASC");
+    // Start und Ziel kommen von der Škoda-API, sobald sie eine Parkposition meldet; sie ersetzen
+    // die Orte der App, außer sie wurden im Editor von Hand geändert
+    for (const [side, column, source] of [["start", "start", trip.start_place_source], ["end", "end", trip.end_place_source]]) {
+      if (source) continue;
+      const found = side === "start" ? await place(trip.vin, ...window.start, "DESC") : await place(trip.vin, ...window.end, "ASC");
+      if (!found) continue;
+      await pool.query(
+        `UPDATE trips SET ${column}_address = $2,
+           ${column}_lat = COALESCE($3::double precision, ${column}_lat), ${column}_lon = COALESCE($4::double precision, ${column}_lon),
+           ${column}_place_source = 'skoda'
+         WHERE id = $1 AND ${column}_place_source IS NULL`,
+        [trip.id, found.address.trim(), found.lat, found.lon],
+      );
+    }
     await saveTripVehicleData(pool, trip.id, "skoda", {
       startBatteryPercent: start?.battery_percent,
       startFuelPercent: start?.fuel_percent,

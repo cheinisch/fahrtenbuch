@@ -18,6 +18,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Changed
 
+- Start and destination of a trip now come from the Škoda API (parking position before departure and after arrival, address and coordinates) whenever it reports one; they replace the places recorded by the app. Places edited by hand in the trip editor are kept.
 - Fixed unreadable texts in the trip editor in the light theme (header, plausibility list, selection).
 - The **Vehicle APIs** tab only lists APIs that have been activated (button **Activate APIs**); connected APIs are always listed.
 - The vehicle manufacturer is selected from a list (BMW, MINI, Skoda, Tesla or Other with free text).

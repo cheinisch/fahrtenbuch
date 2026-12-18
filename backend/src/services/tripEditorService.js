@@ -156,6 +156,8 @@ export async function saveTripRoute(userId, tripId, body, { method = "editor" } 
 
     await client.query(
       `UPDATE trips SET started_at = $2, ended_at = $3,
+         start_place_source = CASE WHEN $4 AND $5 IS DISTINCT FROM start_address THEN 'manual' ELSE start_place_source END,
+         end_place_source = CASE WHEN $6 AND $7 IS DISTINCT FROM end_address THEN 'manual' ELSE end_place_source END,
          start_address = CASE WHEN $4 THEN $5 ELSE start_address END,
          end_address = CASE WHEN $6 THEN $7 ELSE end_address END
        WHERE id = $1`,
