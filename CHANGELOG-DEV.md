@@ -20,7 +20,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 - **Fill from Dawarich** in the trip editor moves the end (and start) along: when the last point is a real GPS fix, later Dawarich points are appended and the last of them becomes the new end point instead of the route jumping back to the old one. Manually set start and destination points stay where they are.
 - The trip editor always offers **Fill from Dawarich** next to the route buttons (only when Dawarich is set up), not only in the gap notice.
-- The trip dialog shows start and destination reported by the vehicle (Škoda parking position before and after the trip) next to the places recorded by the app; **Use these places** (`POST /trips/{id}/vehicle-places`) copies them into the trip and **Undo** restores the places recorded by the app (`DELETE /trips/{id}/vehicle-places`). The distance to the app's places is shown and the vehicle positions appear on the mini map. Nothing is replaced automatically.
+
 - Fixed unreadable texts in the trip editor in the light theme (header, plausibility list, selection).
 - The **Vehicle APIs** tab only lists APIs that have been activated (button **Activate APIs**); connected APIs are always listed.
 - The vehicle manufacturer is selected from a list (BMW, MINI, Skoda, Tesla or Other with free text).

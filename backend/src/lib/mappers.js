@@ -148,7 +148,6 @@ function mapVehicleData(data) {
     outsideTempC: data.outside_temp_c == null ? null : Number(data.outside_temp_c),
     startPlace: mapPlace(data.start_address, data.start_lat, data.start_lon, data.start_place_at),
     endPlace: mapPlace(data.end_address, data.end_lat, data.end_lon, data.end_place_at),
-    placesAppliedAt: data.places_applied_at ?? null,
     updatedAt: data.updated_at,
   };
 }
