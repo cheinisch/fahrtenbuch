@@ -60,6 +60,13 @@
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
       "editRoute": "Redigera rutt / lägg till punkter",
+      "startPlace": "Start enligt fordonet",
+      "endPlace": "Mål enligt fordonet",
+      "appPlace": "App: {address}",
+      "placesDiffer": "Appen registrerade andra platser.",
+      "applyPlaces": "Använd dessa platser",
+      "placesApplied": "Start och mål kommer nu från fordonet.",
+      "placesSame": "Start och mål stämmer med appen.",
       "noLocation": "Inga platsdata finns",
       "noRoute": "Ingen GPS-rutt, bara start och mål",
       "type": "Typ av resa",

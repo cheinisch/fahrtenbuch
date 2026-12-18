@@ -60,6 +60,13 @@
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
       "editRoute": "Editar ruta / añadir puntos",
+      "startPlace": "Inicio según el vehículo",
+      "endPlace": "Destino según el vehículo",
+      "appPlace": "App: {address}",
+      "placesDiffer": "La app registró otros lugares.",
+      "applyPlaces": "Usar estos lugares",
+      "placesApplied": "Inicio y destino proceden ahora del vehículo.",
+      "placesSame": "Inicio y destino coinciden con la app.",
       "noLocation": "No hay datos de ubicación",
       "noRoute": "Sin ruta GPS, solo inicio y destino",
       "type": "Tipo de viaje",

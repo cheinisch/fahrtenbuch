@@ -1214,6 +1214,23 @@ paths:
       responses:
         '200': { description: Fahrt klassifiziert }
 
+  /trips/{id}/vehicle-places:
+    post:
+      tags: [Trips]
+      summary: Take over start and destination reported by the vehicle API
+      description: >-
+        Setzt Start- und Zieladresse (und Koordinaten) der Fahrt auf startPlace/endPlace aus vehicleData.
+        404 VEHICLE_PLACES_NOT_FOUND, wenn das Fahrzeug keine Orte gemeldet hat.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Aktualisierte Fahrt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Trip' }
+        '404': { description: TRIP_NOT_FOUND oder VEHICLE_PLACES_NOT_FOUND }
+
   /trips/{id}/tags:
     put:
       tags: [Trips]
@@ -3833,7 +3850,17 @@ components:
         speedAvgKmh: { type: [number, 'null'] }
         speedMaxKmh: { type: [number, 'null'] }
         outsideTempC: { type: [number, 'null'] }
+        startPlace: { oneOf: [{ $ref: '#/components/schemas/TripVehiclePlace' }, { type: 'null' }] }
+        endPlace: { oneOf: [{ $ref: '#/components/schemas/TripVehiclePlace' }, { type: 'null' }] }
         updatedAt: { type: string, format: date-time }
+    TripVehiclePlace:
+      type: object
+      description: Parkposition laut Hersteller-API vor (Start) bzw. nach (Ziel) der Fahrt.
+      properties:
+        address: { type: string }
+        lat: { type: [number, 'null'] }
+        lon: { type: [number, 'null'] }
+        reportedAt: { type: [string, 'null'], format: date-time }
     TripMapMatchingSummary:
       type: object
       required: [status, provider]

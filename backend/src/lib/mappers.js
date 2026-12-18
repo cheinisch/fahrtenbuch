@@ -146,8 +146,14 @@ function mapVehicleData(data) {
     speedAvgKmh: data.speed_avg_kmh == null ? null : Number(data.speed_avg_kmh),
     speedMaxKmh: data.speed_max_kmh == null ? null : Number(data.speed_max_kmh),
     outsideTempC: data.outside_temp_c == null ? null : Number(data.outside_temp_c),
+    startPlace: mapPlace(data.start_address, data.start_lat, data.start_lon, data.start_place_at),
+    endPlace: mapPlace(data.end_address, data.end_lat, data.end_lon, data.end_place_at),
     updatedAt: data.updated_at,
   };
+}
+
+function mapPlace(address, lat, lon, at) {
+  return address ? { address, lat: lat ?? null, lon: lon ?? null, reportedAt: at ?? null } : null;
 }
 
 export function mapTrip(row) {
