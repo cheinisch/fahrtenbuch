@@ -60,13 +60,6 @@
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
       "editRoute": "Modifier l’itinéraire / ajouter des points",
-      "startPlace": "Départ selon le véhicule",
-      "endPlace": "Arrivée selon le véhicule",
-      "appPlace": "Appli : {address}",
-      "placesDiffer": "L’appli a enregistré d’autres lieux.",
-      "applyPlaces": "Utiliser ces lieux",
-      "placesApplied": "Départ et arrivée proviennent maintenant du véhicule.",
-      "placesSame": "Départ et arrivée correspondent à l’appli.",
       "noLocation": "Aucune donnée de position",
       "noRoute": "Pas de trajet GPS, uniquement départ et arrivée",
       "type": "Type de trajet",

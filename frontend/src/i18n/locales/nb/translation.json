@@ -60,13 +60,6 @@
     "hoursMinutes": "{hours} t {minutes} min",
     "detail": {
       "editRoute": "Rediger rute / legg til punkter",
-      "startPlace": "Start ifølge kjøretøyet",
-      "endPlace": "Mål ifølge kjøretøyet",
-      "appPlace": "App: {address}",
-      "placesDiffer": "Appen registrerte andre steder.",
-      "applyPlaces": "Bruk disse stedene",
-      "placesApplied": "Start og mål kommer nå fra kjøretøyet.",
-      "placesSame": "Start og mål stemmer med appen.",
       "noLocation": "Ingen posisjonsdata",
       "noRoute": "Ingen GPS-rute, bare start og mål",
       "type": "Turtype",

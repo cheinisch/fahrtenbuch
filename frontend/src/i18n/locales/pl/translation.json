@@ -60,13 +60,6 @@
     "hoursMinutes": "{hours} godz. {minutes} min",
     "detail": {
       "editRoute": "Edytuj trasę / dodaj punkty",
-      "startPlace": "Start według pojazdu",
-      "endPlace": "Cel według pojazdu",
-      "appPlace": "Aplikacja: {address}",
-      "placesDiffer": "Aplikacja zapisała inne miejsca.",
-      "applyPlaces": "Użyj tych miejsc",
-      "placesApplied": "Start i cel pochodzą teraz z pojazdu.",
-      "placesSame": "Start i cel zgadzają się z aplikacją.",
       "noLocation": "Brak danych o lokalizacji",
       "noRoute": "Brak trasy GPS, tylko start i cel",
       "type": "Typ przejazdu",

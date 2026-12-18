@@ -61,13 +61,6 @@
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
       "editRoute": "Route bearbeiten / Punkte ergänzen",
-      "startPlace": "Start laut Fahrzeug",
-      "endPlace": "Ziel laut Fahrzeug",
-      "appPlace": "App: {address}",
-      "placesDiffer": "Die App hat andere Orte aufgezeichnet.",
-      "applyPlaces": "Orte übernehmen",
-      "placesApplied": "Start und Ziel stammen aus dem Fahrzeug.",
-      "placesSame": "Start und Ziel stimmen mit der App überein.",
       "noLocation": "Keine Standortdaten vorhanden",
       "noRoute": "Kein GPS-Verlauf, nur Start und Ziel",
       "type": "Fahrttyp",

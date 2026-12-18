@@ -11,14 +11,6 @@ const COLUMNS = {
   speedAvgKmh: "speed_avg_kmh",
   speedMaxKmh: "speed_max_kmh",
   outsideTempC: "outside_temp_c",
-  startAddress: "start_address",
-  startLat: "start_lat",
-  startLon: "start_lon",
-  startPlaceAt: "start_place_at",
-  endAddress: "end_address",
-  endLat: "end_lat",
-  endLon: "end_lon",
-  endPlaceAt: "end_place_at",
 };
 
 /** Ergänzt nur fehlende Werte: der zuerst zugeordnete Stand liegt am nächsten an der Fahrt. */
@@ -43,7 +35,7 @@ export async function saveTripVehicleData(client, tripId, source, data) {
  */
 export async function matchSkodaTripData(userId) {
   const trips = await pool.query(
-    `SELECT t.id, t.started_at, t.ended_at, t.vehicle_id, upper(replace(v.vin, ' ', '')) AS vin,
+    `SELECT t.id, t.started_at, t.ended_at, t.vehicle_id, t.start_place_source, t.end_place_source, upper(replace(v.vin, ' ', '')) AS vin,
             (SELECT max(p.ended_at) FROM trips p WHERE p.vehicle_id = t.vehicle_id AND p.id <> t.id
                 AND p.status <> 'cancelled' AND p.archived_at IS NULL AND p.ended_at <= t.started_at) AS previous_end,
             (SELECT min(n.started_at) FROM trips n WHERE n.vehicle_id = t.vehicle_id AND n.id <> t.id
@@ -52,7 +44,7 @@ export async function matchSkodaTripData(userId) {
        LEFT JOIN trip_vehicle_data d ON d.trip_id = t.id
       WHERE t.user_id = $1 AND v.user_id = $1 AND v.vin IS NOT NULL
         AND t.status <> 'cancelled' AND t.archived_at IS NULL AND t.ended_at > now() - interval '7 days'
-        AND (d.trip_id IS NULL OR (d.source = 'skoda' AND (d.start_address IS NULL OR d.end_address IS NULL)) OR (d.source = 'skoda' AND (
+        AND (d.trip_id IS NULL OR t.start_place_source IS NULL OR t.end_place_source IS NULL OR (d.source = 'skoda' AND (
               (d.start_battery_percent IS NULL AND d.start_fuel_percent IS NULL)
            OR (d.end_battery_percent IS NULL AND d.end_fuel_percent IS NULL))))`,
     [userId],
@@ -70,7 +62,7 @@ export async function matchSkodaTripData(userId) {
   // Parkposition der Meldung: Adresse und, falls vorhanden, Koordinaten
   const place = async (vin, from, to, order) => {
     const result = await pool.query(
-      `SELECT parking_address AS address, received_at AS at,
+      `SELECT parking_address AS address,
               NULLIF(raw #>> '{parkingPosition,gpsCoordinates,latitude}', '')::double precision AS lat,
               NULLIF(raw #>> '{parkingPosition,gpsCoordinates,longitude}', '')::double precision AS lon
          FROM skoda_measurements
@@ -86,9 +78,20 @@ export async function matchSkodaTripData(userId) {
     const window = tripWindows(trip, HOURS_12);
     const start = await snapshot(trip.vin, ...window.start, "DESC");
     const end = await snapshot(trip.vin, ...window.end, "ASC");
-    // Start und Ziel laut Fahrzeug nur ablegen; übernommen werden sie auf Wunsch (applyVehiclePlaces)
-    const startPlace = await place(trip.vin, ...window.start, "DESC");
-    const endPlace = await place(trip.vin, ...window.end, "ASC");
+    // Start und Ziel kommen von der Škoda-API, sobald sie eine Parkposition meldet; sie ersetzen
+    // die Orte der App, außer sie wurden im Editor von Hand geändert
+    for (const [side, column, source] of [["start", "start", trip.start_place_source], ["end", "end", trip.end_place_source]]) {
+      if (source) continue;
+      const found = side === "start" ? await place(trip.vin, ...window.start, "DESC") : await place(trip.vin, ...window.end, "ASC");
+      if (!found) continue;
+      await pool.query(
+        `UPDATE trips SET ${column}_address = $2,
+           ${column}_lat = COALESCE($3::double precision, ${column}_lat), ${column}_lon = COALESCE($4::double precision, ${column}_lon),
+           ${column}_place_source = 'skoda'
+         WHERE id = $1 AND ${column}_place_source IS NULL`,
+        [trip.id, found.address.trim(), found.lat, found.lon],
+      );
+    }
     await saveTripVehicleData(pool, trip.id, "skoda", {
       startBatteryPercent: start?.battery_percent,
       startFuelPercent: start?.fuel_percent,
@@ -96,8 +99,6 @@ export async function matchSkodaTripData(userId) {
       endBatteryPercent: end?.battery_percent,
       endFuelPercent: end?.fuel_percent,
       endRangeKm: end?.range_km,
-      startAddress: startPlace?.address?.trim(), startLat: startPlace?.lat, startLon: startPlace?.lon, startPlaceAt: startPlace?.at,
-      endAddress: endPlace?.address?.trim(), endLat: endPlace?.lat, endLon: endPlace?.lon, endPlaceAt: endPlace?.at,
     });
   }
 }
@@ -109,25 +110,4 @@ export function tripWindows(trip, maxGap) {
     start: [new Date(Math.max(startedAt - maxGap, trip.previous_end?.getTime() ?? 0)), trip.started_at],
     end: [trip.ended_at, new Date(Math.min(endedAt + maxGap, trip.next_start?.getTime() ?? Infinity))],
   };
-}
-
-/** Orte laut Fahrzeug in die Fahrt übernehmen. Gibt false zurück, wenn keine vorliegen. */
-export async function applyVehiclePlaces(client, userId, tripId) {
-  const result = await client.query(
-    `UPDATE trips t SET
-        start_address = COALESCE(d.start_address, t.start_address),
-        start_lat = CASE WHEN d.start_address IS NOT NULL THEN COALESCE(d.start_lat, t.start_lat) ELSE t.start_lat END,
-        start_lon = CASE WHEN d.start_address IS NOT NULL THEN COALESCE(d.start_lon, t.start_lon) ELSE t.start_lon END,
-        start_place_source = CASE WHEN d.start_address IS NOT NULL THEN 'skoda' ELSE t.start_place_source END,
-        end_address = COALESCE(d.end_address, t.end_address),
-        end_lat = CASE WHEN d.end_address IS NOT NULL THEN COALESCE(d.end_lat, t.end_lat) ELSE t.end_lat END,
-        end_lon = CASE WHEN d.end_address IS NOT NULL THEN COALESCE(d.end_lon, t.end_lon) ELSE t.end_lon END,
-        end_place_source = CASE WHEN d.end_address IS NOT NULL THEN 'skoda' ELSE t.end_place_source END,
-        version = t.version + 1
-       FROM trip_vehicle_data d
-      WHERE d.trip_id = t.id AND t.id = $1 AND t.user_id = $2 AND t.archived_at IS NULL
-        AND (d.start_address IS NOT NULL OR d.end_address IS NOT NULL)`,
-    [tripId, userId],
-  );
-  return result.rowCount > 0;
 }

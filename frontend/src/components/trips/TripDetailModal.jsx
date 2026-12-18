@@ -3,7 +3,7 @@ import { ChevronLeftIcon, ChevronRightIcon, XMarkIcon } from "@heroicons/react/2
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { applyTripVehiclePlaces, classifyTrip } from "../../api/app.js";
+import { classifyTrip } from "../../api/app.js";
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 import TripEditor from "../../pages/TripEditor.jsx";
 import TripMiniMap from "./TripMiniMap.jsx";
@@ -43,13 +43,12 @@ function vehicleRows(data, t, number) {
  * Fahrtdetails zum schnellen Zuordnen. Der Aufrufer setzt key={trip.id}, damit das
  * Formular beim Blättern neu beginnt.
  */
-export default function TripDetailModal({ accessToken, trip, onClose, onPrevious, onNext, onSaved, onRouteClosed, onPlacesApplied, number, duration }) {
+export default function TripDetailModal({ accessToken, trip, onClose, onPrevious, onNext, onSaved, onRouteClosed, number, duration }) {
   const { t, locale } = useI18n();
   const [form, setForm] = useState(() => formOf(trip));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [editingRoute, setEditingRoute] = useState(false);
-  const [placesApplied, setPlacesApplied] = useState(false);
 
   const dirty = JSON.stringify(form) !== JSON.stringify(formOf(trip));
   const leave = (action) => () => {
@@ -75,21 +74,6 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: trip.startTimeZone || undefined }).format(new Date(trip.startedAt));
   const odometer = (value, source) => (value == null ? "–" : `${source === "calculated" ? "~ " : ""}${number(value, 0)} km`);
   const data = trip.vehicleData;
-  const places = [["start", data?.startPlace, trip.startAddress], ["end", data?.endPlace, trip.endAddress]].filter(([, place]) => place);
-  // Weicht ein Ort der App ab, wird die Übernahme angeboten
-  const placesDiffer = places.some(([, place, current]) => (current || "").trim() !== place.address.trim());
-  async function applyPlaces() {
-    setBusy(true);
-    setError("");
-    try {
-      onPlacesApplied(await applyTripVehiclePlaces(accessToken, trip.id));
-      setPlacesApplied(true);
-    } catch (placeError) {
-      setError(placeError.message);
-    } finally {
-      setBusy(false);
-    }
-  }
   const rows = data ? vehicleRows(data, t, number) : [];
   const tile = (label, value) => (
     <div key={label} className="rounded-lg bg-fb-surface px-3 py-2">
@@ -177,35 +161,10 @@ export default function TripDetailModal({ accessToken, trip, onClose, onPrevious
                 </div>
               </div>
 
-              {(rows.length > 0 || places.length > 0) && (
+              {rows.length > 0 && (
                 <section className="mx-4 mb-4 rounded-xl bg-fb-accent-soft p-4 sm:mx-6">
                   <h3 className="text-sm font-bold">{t("trips.detail.vehicleData")} · {SOURCES[data.source] || data.source}</h3>
-                  {places.length > 0 && (
-                    <div className="mt-2 grid gap-3 border-b border-fb-border pb-3 sm:grid-cols-2">
-                      {places.map(([side, place, current]) => (
-                        <div key={side}>
-                          <p className="text-xs text-fb-muted">
-                            {t(`trips.detail.${side}Place`)}{place.reportedAt ? ` · ${time(place.reportedAt, trip[`${side}TimeZone`])}` : ""}
-                          </p>
-                          <p className="text-sm font-semibold">{place.address}</p>
-                          {(current || "").trim() !== place.address.trim() && (
-                            <p className="text-xs text-fb-muted">{t("trips.detail.appPlace", { address: current || "–" })}</p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {places.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs text-fb-muted">{placesDiffer ? t("trips.detail.placesDiffer") : placesApplied ? t("trips.detail.placesApplied") : t("trips.detail.placesSame")}</p>
-                      {placesDiffer && (
-                        <button type="button" onClick={applyPlaces} disabled={busy} className="rounded-lg bg-fb-accent px-4 py-2.5 text-sm font-semibold text-fb-accent-text disabled:opacity-60">
-                          {t("trips.detail.applyPlaces")}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {rows.map(([label, value]) => (
                       <div key={label}>
                         <dt className="text-xs text-fb-muted">{label}</dt>

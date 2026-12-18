@@ -60,13 +60,6 @@
     "hoursMinutes": "{hours} h {minutes} min",
     "detail": {
       "editRoute": "Muokkaa reittiä / lisää pisteitä",
-      "startPlace": "Lähtö ajoneuvon mukaan",
-      "endPlace": "Määränpää ajoneuvon mukaan",
-      "appPlace": "Sovellus: {address}",
-      "placesDiffer": "Sovellus tallensi eri paikat.",
-      "applyPlaces": "Käytä näitä paikkoja",
-      "placesApplied": "Lähtö ja määränpää ovat nyt ajoneuvolta.",
-      "placesSame": "Lähtö ja määränpää vastaavat sovellusta.",
       "noLocation": "Ei sijaintitietoja",
       "noRoute": "Ei GPS-reittiä, vain lähtö ja määränpää",
       "type": "Matkan tyyppi",

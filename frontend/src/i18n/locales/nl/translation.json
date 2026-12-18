@@ -60,13 +60,6 @@
     "hoursMinutes": "{hours} u {minutes} min",
     "detail": {
       "editRoute": "Route bewerken / punten toevoegen",
-      "startPlace": "Start volgens voertuig",
-      "endPlace": "Bestemming volgens voertuig",
-      "appPlace": "App: {address}",
-      "placesDiffer": "De app heeft andere plaatsen vastgelegd.",
-      "applyPlaces": "Deze plaatsen gebruiken",
-      "placesApplied": "Start en bestemming komen nu van het voertuig.",
-      "placesSame": "Start en bestemming komen overeen met de app.",
       "noLocation": "Geen locatiegegevens",
       "noRoute": "Geen GPS-route, alleen start en bestemming",
       "type": "Ritttype",
