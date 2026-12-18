@@ -35,3 +35,10 @@ test("Zeitfenster enden an den Nachbarfahrten", () => {
   assert.deepEqual(windows.start, [at(7), at(8)]);
   assert.deepEqual(windows.end, [at(9), at(10)]);
 });
+
+test("Tacho-Differenz wird nur bei plausibler Abweichung zur GPS-Strecke genutzt", async () => {
+  const { plausibleDrivenDistance } = await import("../src/services/tripVehicleDataService.js");
+  assert.equal(plausibleDrivenDistance(12000, 9400), true);
+  assert.equal(plausibleDrivenDistance(300000, 9400), false);
+  assert.equal(plausibleDrivenDistance(5000, null), true);
+});

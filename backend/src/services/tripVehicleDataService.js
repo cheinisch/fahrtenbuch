@@ -112,6 +112,11 @@ export async function matchSkodaTripData(userId) {
  * gefahrene Strecke als Differenz. Weicht sie stark von der GPS-Strecke ab, ist wahrscheinlich eine nicht
  * aufgezeichnete Fahrt dazwischen: dann bleibt die GPS-Strecke.
  */
+/** Tacho-Differenz gegen GPS-Strecke prüfen: weicht sie stark ab, fehlt vermutlich eine nicht aufgezeichnete Fahrt. */
+export function plausibleDrivenDistance(driven, gps) {
+  return gps == null || gps === 0 || (driven >= gps * 0.6 - 500 && driven <= gps * 3 + 10_000);
+}
+
 async function applyOdometer(trip, start, end) {
   const startMeters = trip.start_odometer_meters ?? (start ? Number(start.odometer_meters) : null);
   const endMeters = trip.end_odometer_meters ?? (end ? Number(end.odometer_meters) : null);
@@ -119,7 +124,7 @@ async function applyOdometer(trip, start, end) {
   const fromApi = trip.start_odometer_meters == null && trip.end_odometer_meters == null && start && end;
   const driven = fromApi ? endMeters - startMeters : null;
   const gps = trip.distance_meters == null ? null : Number(trip.distance_meters);
-  const plausible = driven != null && (gps == null || gps === 0 || (driven >= gps * 0.6 - 500 && driven <= gps * 3 + 10_000));
+  const plausible = driven != null && plausibleDrivenDistance(driven, gps);
   await pool.query(
     `UPDATE trips SET
         start_odometer_meters = COALESCE(start_odometer_meters, $2::bigint),

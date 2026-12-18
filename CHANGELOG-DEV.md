@@ -22,6 +22,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 - The trip editor always offers **Fill from Dawarich** next to the route buttons (only when Dawarich is set up), not only in the gap notice.
 - With the Škoda API, trips take their data directly from the vehicle: start and destination (parking position before and after the trip), start and end odometer (real readings from the parked car, no longer calculated) and the driven distance as the difference of the two. The app's GPS points only draw the route. If the difference is far off the GPS distance (probably an unrecorded trip in between), the GPS distance is kept. Values set by hand are never overwritten.
 - Five and fifteen minutes after a trip ends the connected vehicle APIs (Škoda, BMW, TeslaMate) are queried once more, so the end reading and position do not wait for the next interval.
+- TeslaMate drives that match a trip recorded by the app now also provide places, odometer readings and the driven distance (distance only if it fits the GPS distance); values set by hand are kept.
 - Fixed unreadable texts in the trip editor in the light theme (header, plausibility list, selection).
 - The **Vehicle APIs** tab only lists APIs that have been activated (button **Activate APIs**); connected APIs are always listed.
 - The vehicle manufacturer is selected from a list (BMW, MINI, Skoda, Tesla or Other with free text).

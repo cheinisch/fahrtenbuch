@@ -2,7 +2,7 @@ import { pool } from "../database/pool.js";
 import { badRequest, notFound, serviceUnavailable } from "../lib/errors.js";
 import { dateQuery, uuidValue } from "../lib/validation.js";
 import { decryptSecret, encryptSecret } from "../security/encryption.js";
-import { saveTripVehicleData } from "./tripVehicleDataService.js";
+import { plausibleDrivenDistance, saveTripVehicleData } from "./tripVehicleDataService.js";
 
 // TeslaMateApi: https://github.com/tobiasehlert/teslamateapi
 const TIMEOUT_MS = 15_000;
@@ -215,6 +215,33 @@ async function fetchDrives(access, carId, startDate) {
 }
 
 /** Legt die Fahrt an oder ergänzt bei einer schon vorhandenen die Tachostände. */
+/**
+ * Zugeordnete App-Fahrt: Orte, Tachostände und gefahrene Strecke direkt aus TeslaMate übernehmen. Von Hand
+ * gesetzte Werte bleiben; die Strecke nur, wenn sie zur GPS-Strecke passt (sonst fehlt eine Fahrt dazwischen).
+ */
+export async function applyDriveValues(client, trip, drive) {
+  const hasOdometer = drive.startOdometer != null && drive.endOdometer != null && drive.endOdometer >= drive.startOdometer;
+  const fromApi = hasOdometer && trip.start_odometer_meters == null && trip.end_odometer_meters == null;
+  const driven = fromApi ? drive.endOdometer - drive.startOdometer : null;
+  const gps = trip.distance_meters == null ? null : Number(trip.distance_meters);
+  const useDistance = driven != null && plausibleDrivenDistance(driven, gps);
+  await client.query(
+    `UPDATE trips SET
+        start_address = CASE WHEN start_place_source IS NULL AND $2::text IS NOT NULL THEN $2 ELSE start_address END,
+        end_address = CASE WHEN end_place_source IS NULL AND $3::text IS NOT NULL THEN $3 ELSE end_address END,
+        start_place_source = CASE WHEN start_place_source IS NULL AND $2::text IS NOT NULL THEN 'teslamate' ELSE start_place_source END,
+        end_place_source = CASE WHEN end_place_source IS NULL AND $3::text IS NOT NULL THEN 'teslamate' ELSE end_place_source END,
+        start_odometer_meters = COALESCE(start_odometer_meters, $4::bigint),
+        end_odometer_meters = COALESCE(end_odometer_meters, $5::bigint),
+        distance_meters = CASE WHEN $6::boolean THEN $7::bigint ELSE distance_meters END,
+        distance_source = CASE WHEN $6::boolean THEN 'vehicle' ELSE distance_source END,
+        version = version + 1
+      WHERE id = $1`,
+    [trip.id, drive.startAddress, drive.endAddress, hasOdometer ? Math.round(drive.startOdometer) : null,
+      hasOdometer ? Math.round(drive.endOdometer) : null, useDistance, driven == null ? null : Math.round(driven)],
+  );
+}
+
 async function importDrive(userId, baseUrl, carId, vehicleId, drive) {
   const client = await pool.connect();
   try {
@@ -238,7 +265,7 @@ async function importDrive(userId, baseUrl, carId, vehicleId, drive) {
       return "known";
     }
     const overlapping = await client.query(
-      `SELECT id, user_id, started_at, ended_at, start_odometer_meters, end_odometer_meters FROM trips
+      `SELECT id, user_id, started_at, ended_at, start_odometer_meters, end_odometer_meters, distance_meters FROM trips
         WHERE vehicle_id = $1 AND status <> 'cancelled' AND archived_at IS NULL
           AND started_at < $3 AND COALESCE(ended_at, now()) > $2`,
       [vehicleId, drive.startedAt, drive.endedAt],
@@ -253,13 +280,7 @@ async function importDrive(userId, baseUrl, carId, vehicleId, drive) {
         && Math.abs(trip.started_at - drive.startedAt) <= MATCH_MS
         && Math.abs(trip.ended_at - drive.endedAt) <= MATCH_MS;
       if (same) await saveTripVehicleData(client, tripId, "teslamate", drive.data);
-      if (same && trip.start_odometer_meters == null && trip.end_odometer_meters == null
-        && drive.startOdometer != null && drive.endOdometer >= drive.startOdometer) {
-        await client.query(
-          `UPDATE trips SET start_odometer_meters = $2, end_odometer_meters = $3, version = version + 1 WHERE id = $1`,
-          [tripId, drive.startOdometer, drive.endOdometer],
-        );
-      }
+      if (same) await applyDriveValues(client, trip, drive);
     } else {
       const created = await client.query(
         `INSERT INTO trips (user_id, vehicle_id, type, status, started_at, ended_at, start_address, end_address,
