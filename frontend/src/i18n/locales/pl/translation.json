@@ -463,6 +463,7 @@
     "gapRouted": "Luka jest szacowana wzdłuż drogi – więcej punktów zwiększa dokładność.",
     "gapMorePoints": "Dodaj punkty wzdłuż przejechanej trasy, aby ją zamknąć.",
     "dawarich": "Uzupełnij z Dawarich",
+    "dawarichOff": "Dawarich nie jest połączony.",
     "dawarichBusy": "Pobieranie …",
     "dawarichAdded": "Dodano {count} punktów z Dawarich – jeszcze niezapisane, można cofnąć w każdej chwili.",
     "dawarichNothing": "Dawarich nie ma pasujących punktów dla tego przejazdu.",

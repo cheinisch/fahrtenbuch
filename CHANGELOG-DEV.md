@@ -18,6 +18,7 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Changed
 
+- The trip editor always offers **Fill from Dawarich** next to the route buttons (disabled with a hint while Dawarich is not connected), not only in the gap notice.
 - The trip dialog shows start and destination reported by the vehicle (Škoda parking position before and after the trip) next to the places recorded by the app; **Use these places** (`POST /trips/{id}/vehicle-places`) copies them into the trip and **Undo** restores the places recorded by the app (`DELETE /trips/{id}/vehicle-places`). The distance to the app's places is shown and the vehicle positions appear on the mini map. Nothing is replaced automatically.
 - Fixed unreadable texts in the trip editor in the light theme (header, plausibility list, selection).
 - The **Vehicle APIs** tab only lists APIs that have been activated (button **Activate APIs**); connected APIs are always listed.

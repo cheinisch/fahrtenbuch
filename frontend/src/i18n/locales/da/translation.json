@@ -463,6 +463,7 @@
     "gapRouted": "Hullet estimeres langs vejen – flere punkter gør det mere præcist.",
     "gapMorePoints": "Placér punkter langs den kørte rute for at lukke det.",
     "dawarich": "Udfyld fra Dawarich",
+    "dawarichOff": "Dawarich er ikke forbundet.",
     "dawarichBusy": "Henter …",
     "dawarichAdded": "{count} punkter tilføjet fra Dawarich – ikke gemt endnu, kan fortrydes når som helst.",
     "dawarichNothing": "Dawarich har ingen matchende punkter for denne tur.",

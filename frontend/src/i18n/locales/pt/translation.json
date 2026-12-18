@@ -463,6 +463,7 @@
     "gapRouted": "A falha é estimada ao longo da estrada – mais pontos tornam-na mais precisa.",
     "gapMorePoints": "Coloque pontos ao longo do percurso feito para a fechar.",
     "dawarich": "Preencher com o Dawarich",
+    "dawarichOff": "O Dawarich não está ligado.",
     "dawarichBusy": "A obter …",
     "dawarichAdded": "Foram adicionados {count} pontos do Dawarich – ainda não guardados, pode anular a qualquer momento.",
     "dawarichNothing": "O Dawarich não tem pontos correspondentes para esta viagem.",

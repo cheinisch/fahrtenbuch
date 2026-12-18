@@ -463,6 +463,7 @@
     "gapRouted": "The gap is estimated along the road – more points make it more accurate.",
     "gapMorePoints": "Place points along the route you drove to close it.",
     "dawarich": "Fill from Dawarich",
+    "dawarichOff": "Dawarich is not connected.",
     "dawarichBusy": "Fetching …",
     "dawarichAdded": "Added {count} points from Dawarich – not saved yet, can be undone at any time.",
     "dawarichNothing": "Dawarich has no matching points for this trip.",

@@ -1065,6 +1065,9 @@ export default function TripEditor({ tripId, onClose }) {
                         {routed.busy ? t("tripEditor.routing") : t("tripEditor.recalculate")}
                       </button>
                     )}
+                    <button type="button" onClick={fillFromDawarich} disabled={!dawarich.connected || dawarich.busy} title={dawarich.connected ? undefined : t("tripEditor.dawarichOff")} className={routeButton}>
+                      {dawarich.busy ? t("tripEditor.dawarichBusy") : t("tripEditor.dawarich")}
+                    </button>
                     <button type="button" onClick={resetRoute} disabled={!routed.result} title={t("tripEditor.resetRouteHint")} className={routeButton}>
                       {t("tripEditor.resetRoute")}
                     </button>
@@ -1167,7 +1170,10 @@ export default function TripEditor({ tripId, onClose }) {
               <StartEndCompact {...startEndProps} />
               <RoadToggle framed={false} checked={followRoads && routingEnabled} disabled={!routingEnabled || !editable} onChange={toggleRoads} status={roadStatus} />
               {editable && (
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={fillFromDawarich} disabled={!dawarich.connected || dawarich.busy} title={dawarich.connected ? undefined : t("tripEditor.dawarichOff")} className={routeButton}>
+                      {dawarich.busy ? t("tripEditor.dawarichBusy") : t("tripEditor.dawarich")}
+                    </button>
                   <button type="button" onClick={recalculateRoute} disabled={!routingEnabled || routed.busy || points.length < 2} className={routeButton}>
                     {routed.busy ? t("tripEditor.routing") : t("tripEditor.recalculateShort")}
                   </button>

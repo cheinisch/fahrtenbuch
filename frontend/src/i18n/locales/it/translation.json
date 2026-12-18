@@ -463,6 +463,7 @@
     "gapRouted": "La lacuna è stimata lungo la strada – più punti la rendono più precisa.",
     "gapMorePoints": "Inserisci punti lungo il percorso effettuato per colmarla.",
     "dawarich": "Completa da Dawarich",
+    "dawarichOff": "Dawarich non è collegato.",
     "dawarichBusy": "Recupero …",
     "dawarichAdded": "Aggiunti {count} punti da Dawarich – non ancora salvati, annullabili in qualsiasi momento.",
     "dawarichNothing": "Dawarich non ha punti corrispondenti per questo viaggio.",

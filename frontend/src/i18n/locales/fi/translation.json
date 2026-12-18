@@ -463,6 +463,7 @@
     "gapRouted": "Aukko arvioidaan tietä pitkin – lisäpisteet tarkentavat sitä.",
     "gapMorePoints": "Lisää pisteitä ajetun reitin varrelle aukon sulkemiseksi.",
     "dawarich": "Täytä Dawarichista",
+    "dawarichOff": "Dawarichia ei ole yhdistetty.",
     "dawarichBusy": "Haetaan …",
     "dawarichAdded": "Lisätty {count} pistettä Dawarichista – ei vielä tallennettu, voi kumota milloin tahansa.",
     "dawarichNothing": "Dawarichissa ei ole sopivia pisteitä tälle ajolle.",

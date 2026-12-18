@@ -463,6 +463,7 @@
     "gapRouted": "Het gat wordt via de weg geschat – meer punten maken het nauwkeuriger.",
     "gapMorePoints": "Plaats punten langs de gereden route om het te dichten.",
     "dawarich": "Vullen vanuit Dawarich",
+    "dawarichOff": "Dawarich is niet verbonden.",
     "dawarichBusy": "Ophalen …",
     "dawarichAdded": "{count} punten uit Dawarich toegevoegd – nog niet opgeslagen, op elk moment ongedaan te maken.",
     "dawarichNothing": "Dawarich heeft geen passende punten voor deze rit.",
