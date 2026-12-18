@@ -463,7 +463,6 @@
     "gapRouted": "La lacune est estimée le long de la route – plus de points la rendent plus précise.",
     "gapMorePoints": "Placez des points le long de l’itinéraire parcouru pour la combler.",
     "dawarich": "Compléter avec Dawarich",
-    "dawarichOff": "Dawarich n’est pas connecté.",
     "dawarichBusy": "Récupération …",
     "dawarichAdded": "{count} points ajoutés depuis Dawarich – pas encore enregistrés, annulables à tout moment.",
     "dawarichNothing": "Dawarich n’a aucun point correspondant pour ce trajet.",

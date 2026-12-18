@@ -463,7 +463,6 @@
     "gapRouted": "El hueco se estima por carretera – más puntos lo hacen más preciso.",
     "gapMorePoints": "Coloca puntos a lo largo de la ruta recorrida para cerrarlo.",
     "dawarich": "Rellenar desde Dawarich",
-    "dawarichOff": "Dawarich no está conectado.",
     "dawarichBusy": "Obteniendo …",
     "dawarichAdded": "Se han añadido {count} puntos desde Dawarich – aún sin guardar, se puede deshacer en cualquier momento.",
     "dawarichNothing": "Dawarich no tiene puntos coincidentes para este trayecto.",

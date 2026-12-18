@@ -463,7 +463,6 @@
     "gapRouted": "Luckan uppskattas längs vägen – fler punkter gör den mer exakt.",
     "gapMorePoints": "Placera punkter längs den körda rutten för att stänga den.",
     "dawarich": "Fyll från Dawarich",
-    "dawarichOff": "Dawarich är inte anslutet.",
     "dawarichBusy": "Hämtar …",
     "dawarichAdded": "{count} punkter tillagda från Dawarich – inte sparade än, kan ångras när som helst.",
     "dawarichNothing": "Dawarich har inga matchande punkter för denna resa.",

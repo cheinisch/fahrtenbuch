@@ -464,7 +464,6 @@
     "gapRouted": "Die Lücke ist über die Straße geschätzt – mehr Punkte machen sie genauer.",
     "gapMorePoints": "Setze Punkte entlang der gefahrenen Strecke, um sie zu schließen.",
     "dawarich": "Aus Dawarich füllen",
-    "dawarichOff": "Dawarich ist nicht verbunden.",
     "dawarichBusy": "Wird geholt …",
     "dawarichAdded": "{count} Punkte aus Dawarich übernommen – noch nicht gespeichert, rückgängig machen jederzeit möglich.",
     "dawarichNothing": "Dawarich hat für diese Fahrt keine passenden Punkte.",
