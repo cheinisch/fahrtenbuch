@@ -1,3 +1,4 @@
+import { mergeDawarichPoints } from "../lib/dawarichMerge.js";
 import maplibregl from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -865,16 +866,7 @@ export default function TripEditor({ tripId, onClose }) {
       }
       const current = pointsRef.current;
       const times = estimateTimes(current, startMs, endMs);
-      const merged = [];
-      let j = 0;
-      const sorted = [...incoming].sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
-      current.forEach((point, i) => {
-        // Der Startpunkt bleibt vorn; danach Dawarich-Punkte vor jedem späteren Punkt einfügen
-        while (i > 0 && j < sorted.length && Date.parse(sorted[j].recordedAt) < (times[i] ?? Infinity)) merged.push(sorted[j++]);
-        merged.push(point);
-      });
-      // Übrige vor den Zielpunkt
-      if (j < sorted.length) merged.splice(merged.length - 1, 0, ...sorted.slice(j));
+      const merged = mergeDawarichPoints(current, incoming, times);
       change(merged);
       setSaveError("");
       setDawarich((d) => ({ ...d, notice: t("tripEditor.dawarichAdded", { count: incoming.length }) }));
