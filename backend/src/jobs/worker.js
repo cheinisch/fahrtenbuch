@@ -8,7 +8,7 @@ import { runMonthlyReportJob, scheduleDueMonthlyReports } from "../services/mont
 import { enqueueJob, reserveJob, acknowledgeJob, retryJob, failJob, recoverAndPromote, promoteDueJobs } from "./queue.js";
 import { redisCommand } from "./redisClient.js";
 import { pollBmwConnection, scheduleDueBmwPolls } from "../services/bmwService.js";
-import { pollSkodaConnection, scheduleDueSkodaPolls } from "../services/skodaService.js";
+import { pollSkodaAfterTrip, pollSkodaConnection, scheduleDueSkodaPolls } from "../services/skodaService.js";
 import { scheduleDueTeslamateSyncs, syncTeslamateConnection } from "../services/teslamateService.js";
 import { cleanupExpiredSessions } from "../services/sessionCleanupService.js";
 
@@ -43,6 +43,9 @@ const handlers = {
   },
   "skoda.poll": async ({ userId }) => {
     await pollSkodaConnection(userId);
+  },
+  "skoda.afterTrip": async ({ userId, vehicleId }) => {
+    await pollSkodaAfterTrip(userId, vehicleId);
   },
   "auth.sessionCleanup": async () => {
     const result = await cleanupExpiredSessions();

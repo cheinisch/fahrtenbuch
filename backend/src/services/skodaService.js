@@ -286,3 +286,17 @@ export async function scheduleDueSkodaPolls(enqueue) {
   for (const row of due.rows) await enqueue("skoda.poll", { userId: row.user_id });
   return due.rowCount;
 }
+
+/**
+ * Kurz nach dem Ende einer Fahrt Tachostand und Position abfragen, damit die Endmeldung nicht erst beim
+ * nächsten Intervall eintrifft. Nur für Fahrzeuge, deren VIN mit der Verbindung abgefragt wird.
+ */
+export async function pollSkodaAfterTrip(userId, vehicleId) {
+  const result = await pool.query(
+    `SELECT 1 FROM user_skoda_connections c, vehicles v
+      WHERE c.user_id = $1 AND v.id = $2 AND v.vin IS NOT NULL
+        AND upper(replace(v.vin, ' ', '')) = ANY (SELECT upper(x) FROM unnest(c.vins) AS x)`,
+    [userId, vehicleId],
+  );
+  if (result.rowCount > 0) await pollSkodaConnection(userId);
+}

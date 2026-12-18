@@ -20,7 +20,8 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 - **Fill from Dawarich** in the trip editor moves the end (and start) along: when the last point is a real GPS fix, later Dawarich points are appended and the last of them becomes the new end point instead of the route jumping back to the old one. Manually set start and destination points stay where they are.
 - The trip editor always offers **Fill from Dawarich** next to the route buttons (only when Dawarich is set up), not only in the gap notice.
-- Start and destination of a trip now come from the Škoda API (parking position before departure and after arrival, address and coordinates) whenever it reports one; they replace the places recorded by the app. Places edited by hand in the trip editor are kept.
+- With the Škoda API, trips take their data directly from the vehicle: start and destination (parking position before and after the trip), start and end odometer (real readings from the parked car, no longer calculated) and the driven distance as the difference of the two. The app's GPS points only draw the route. If the difference is far off the GPS distance (probably an unrecorded trip in between), the GPS distance is kept. Values set by hand are never overwritten.
+- Two and ten minutes after a trip ends the Škoda API is queried once more, so the end reading does not wait for the next interval.
 - Fixed unreadable texts in the trip editor in the light theme (header, plausibility list, selection).
 - The **Vehicle APIs** tab only lists APIs that have been activated (button **Activate APIs**); connected APIs are always listed.
 - The vehicle manufacturer is selected from a list (BMW, MINI, Skoda, Tesla or Other with free text).

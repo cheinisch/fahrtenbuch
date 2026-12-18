@@ -142,11 +142,13 @@ export async function recalculateTripMetrics(client, tripId) {
     `
       UPDATE trips
       SET
-        start_lat = $2,
-        start_lon = $3,
-        end_lat = $4,
-        end_lon = $5,
-        distance_meters = $6,
+        start_lat = CASE WHEN start_place_source = 'skoda' AND start_lat IS NOT NULL THEN start_lat ELSE $2 END,
+        start_lon = CASE WHEN start_place_source = 'skoda' AND start_lon IS NOT NULL THEN start_lon ELSE $3 END,
+        end_lat = CASE WHEN end_place_source = 'skoda' AND end_lat IS NOT NULL THEN end_lat ELSE $4 END,
+        end_lon = CASE WHEN end_place_source = 'skoda' AND end_lon IS NOT NULL THEN end_lon ELSE $5 END,
+        -- Strecke aus den Tachoständen der Hersteller-API bleibt stehen, die GPS-Punkte ändern nur die Karte
+        distance_meters = CASE WHEN distance_source = 'vehicle' AND start_odometer_meters IS NOT NULL AND end_odometer_meters IS NOT NULL
+                               THEN end_odometer_meters - start_odometer_meters ELSE $6 END,
         duration_seconds = $7
       WHERE id = $1
       RETURNING *

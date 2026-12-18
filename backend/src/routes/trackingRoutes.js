@@ -466,6 +466,10 @@ trackingRoutes.post(
       await enqueueJob("trip.reverseGeocode", { tripId, userId: request.auth.userId }).catch((error) => console.warn("Trip geocoding enqueue failed:", error));
       // Optional pro Benutzer: nach dem Upload auf die Straße legen
       await queueAutoMapMatching(request.auth.userId, [tripId]);
+      // Škoda meldet Tachostand und Parkposition mit Verzögerung: nach 2 und nach 10 Minuten abfragen
+      for (const delaySeconds of [120, 600]) {
+        await enqueueJob("skoda.afterTrip", { userId: request.auth.userId, vehicleId: result.rows[0].vehicle_id }, { delaySeconds }).catch(() => {});
+      }
       response.json({
         ...mapTrip(result.rows[0]),
         reconciliation,
