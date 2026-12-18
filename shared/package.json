@@ -1,7 +1,7 @@
 {
   "name": "@fahrtenbuch/shared",
-  "version": "0.6.19-dev.266",
+  "version": "0.6.19-dev.267",
   "private": true,
   "type": "module",
-  "build": 266
+  "build": 267
 }
