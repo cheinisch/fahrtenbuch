@@ -1002,7 +1002,7 @@
       "excessContract": "Körsträckegränsen överskrids troligen",
       "onTrack": "I fas",
       "baseline": "Utgångsläge: {value} den {date} → nuvarande ställning {current}",
-      "baselineEstimated": "Ingen avläsning vid avtalsstart; körsträckan extrapoleras från den tillgängliga avläsningsperioden.",
+      "baselineEstimated": "Ingen avläsning vid avtalsstart; den första avläsningen gäller som mätarställning vid avtalsstart, och prognosen löper från avtalsstart.",
       "lastReading": "Senaste avläsning: {value} den {date} · resor registrerade sedan dess: {gps}. Mellanavläsningar ersätter tidigare uppskattade kilometer.",
       "drivenSoFar": "Kört hittills",
       "proRata": "Proportionell kvot",

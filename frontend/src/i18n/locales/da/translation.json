@@ -1002,7 +1002,7 @@
       "excessContract": "Kilometergrænsen overskrides sandsynligvis",
       "onTrack": "På sporet",
       "baseline": "Udgangspunkt: {value} den {date} → aktuel aflæsning {current}",
-      "baselineEstimated": "Ingen aflæsning ved kontraktstart; kilometertallet ekstrapoleres fra den tilgængelige aflæsningsperiode.",
+      "baselineEstimated": "Ingen aflæsning ved kontraktstart; den første aflæsning gælder som kilometerstand ved kontraktstart, og fremskrivningen løber fra kontraktstart.",
       "lastReading": "Seneste aflæsning: {value} den {date} · ture registreret siden: {gps}. Mellemaflæsninger erstatter tidligere estimerede kilometer.",
       "drivenSoFar": "Kørt indtil nu",
       "proRata": "Forholdsmæssig kvote",

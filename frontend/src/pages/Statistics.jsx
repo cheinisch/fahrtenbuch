@@ -493,12 +493,11 @@ export default function Statistics() {
     const currentOdometerKm = Number(last.odometerKm) + liveKm;
     const effectiveLastDate = liveKm > 0 ? new Date(Math.min(end.getTime(), Date.now())) : last.date;
     const elapsedDays = Math.max(0, Math.min(totalDays, (effectiveLastDate - start) / 86400000));
-    const observationStart = first.date < start ? start : first.date;
-    const observationDays = Math.max(0, (effectiveLastDate - observationStart) / 86400000);
+    // Always count from contract start: the first reading stands in for the odometer at contract start.
+    const observationDays = elapsedDays;
     const drivenKm = Math.max(0, currentOdometerKm - Number(first.odometerKm));
     const allowedKm = vehicle.leaseIncludedKm * elapsedDays / totalDays;
-    // If the contract began before the first reading, the full contractual
-    // mileage cannot be determined. Forecast only from the observed period.
+    // Forecast over the same period the km are counted for: from contract start.
     const projectedKm = observationDays > 0 ? drivenKm / observationDays * totalDays : null;
     const deviationKm = projectedKm == null ? null : projectedKm - vehicle.leaseIncludedKm;
     const excessKm = Math.max(0, (deviationKm ?? 0) - Number(vehicle.leaseExcessToleranceKm || 0));

@@ -1002,7 +1002,7 @@
       "excessContract": "Limite de quilometragem provavelmente excedido",
       "onTrack": "Dentro do previsto",
       "baseline": "Referência: {value} em {date} → leitura atual {current}",
-      "baselineEstimated": "Sem leitura no início do contrato; a quilometragem é extrapolada a partir do período de leituras disponível.",
+      "baselineEstimated": "Sem leitura no início do contrato; a primeira leitura conta como quilometragem no início do contrato, e a extrapolação decorre a partir do início do contrato.",
       "lastReading": "Última leitura: {value} em {date} · viagens registadas desde então: {gps}. As leituras intermédias substituem os quilómetros estimados anteriormente.",
       "drivenSoFar": "Percorrido até agora",
       "proRata": "Quota proporcional",

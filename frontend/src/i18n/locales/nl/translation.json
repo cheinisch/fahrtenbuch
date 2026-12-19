@@ -1002,7 +1002,7 @@
       "excessContract": "Kilometerlimiet wordt waarschijnlijk overschreden",
       "onTrack": "Op koers",
       "baseline": "Uitgangspunt: {value} op {date} → huidige stand {current}",
-      "baselineEstimated": "Geen stand bij contractbegin; de kilometers worden geëxtrapoleerd uit de beschikbare periode met standen.",
+      "baselineEstimated": "Geen stand bij contractbegin; de eerste stand geldt als kilometerstand bij contractbegin, en de extrapolatie loopt vanaf contractbegin.",
       "lastReading": "Laatste stand: {value} op {date} · ritten sindsdien geregistreerd: {gps}. Tussenstanden vervangen eerder geschatte ritkilometers.",
       "drivenSoFar": "Tot nu toe gereden",
       "proRata": "Pro-rata tegoed",

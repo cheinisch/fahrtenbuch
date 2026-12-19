@@ -1002,7 +1002,7 @@
       "excessContract": "Kilometergrensen overskrides sannsynligvis",
       "onTrack": "I rute",
       "baseline": "Utgangspunkt: {value} den {date} → nåværende stand {current}",
-      "baselineEstimated": "Ingen avlesning ved avtalestart; kjørelengden ekstrapoleres fra tilgjengelig avlesningsperiode.",
+      "baselineEstimated": "Ingen avlesning ved avtalestart; den første avlesningen gjelder som kjørelengde ved avtalestart, og framskrivingen løper fra avtalestart.",
       "lastReading": "Siste avlesning: {value} den {date} · turer registrert siden: {gps}. Mellomavlesninger erstatter tidligere anslåtte kilometer.",
       "drivenSoFar": "Kjørt hittil",
       "proRata": "Forholdsmessig kvote",

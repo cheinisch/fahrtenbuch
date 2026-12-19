@@ -1002,7 +1002,7 @@
       "excessContract": "Limite kilométrique probablement dépassée",
       "onTrack": "Dans les clous",
       "baseline": "Base : {value} le {date} → relevé actuel {current}",
-      "baselineEstimated": "Pas de relevé au début du contrat ; le kilométrage est extrapolé à partir de la période de relevés disponible.",
+      "baselineEstimated": "Pas de relevé au début du contrat ; le premier relevé tient lieu de kilométrage au début du contrat, et l’extrapolation court à partir du début du contrat.",
       "lastReading": "Dernier relevé : {value} le {date} · trajets enregistrés depuis : {gps}. Les relevés intermédiaires remplacent les kilomètres estimés précédemment.",
       "drivenSoFar": "Parcouru jusqu’ici",
       "proRata": "Quota au prorata",

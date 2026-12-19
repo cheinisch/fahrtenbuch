@@ -1002,7 +1002,7 @@
       "excessContract": "Limite chilometrico probabilmente superato",
       "onTrack": "In linea",
       "baseline": "Base: {value} il {date} → lettura attuale {current}",
-      "baselineEstimated": "Nessuna lettura all’inizio del contratto; il chilometraggio è estrapolato dal periodo di letture disponibile.",
+      "baselineEstimated": "Nessuna lettura all’inizio del contratto; la prima lettura vale come chilometraggio all’inizio del contratto e la proiezione parte dall’inizio del contratto.",
       "lastReading": "Ultima lettura: {value} il {date} · viaggi registrati da allora: {gps}. Le letture intermedie sostituiscono i chilometri stimati in precedenza.",
       "drivenSoFar": "Percorsi finora",
       "proRata": "Quota pro rata",

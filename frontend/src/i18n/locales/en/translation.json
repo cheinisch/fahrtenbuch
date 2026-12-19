@@ -1002,7 +1002,7 @@
       "excessContract": "Mileage limit likely to be exceeded",
       "onTrack": "On track",
       "baseline": "Baseline: {value} on {date} → current reading {current}",
-      "baselineEstimated": "No reading at contract start; the mileage is extrapolated from the available reading period.",
+      "baselineEstimated": "No reading at contract start; the first reading counts as the odometer at contract start, and the forecast runs from contract start.",
       "lastReading": "Last reading: {value} on {date} · trips recorded since: {gps}. Intermediate readings replace previously estimated trip kilometres.",
       "drivenSoFar": "Driven so far",
       "proRata": "Pro-rata allowance",

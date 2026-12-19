@@ -1003,7 +1003,7 @@
       "excessContract": "Kilometerlimit voraussichtlich überschritten",
       "onTrack": "Im Plan",
       "baseline": "Basis: {value} am {date} → aktueller Stand {current}",
-      "baselineEstimated": "Keine Ablesung am Vertragsbeginn; die Fahrleistung wird anhand des verfügbaren Ablesezeitraums hochgerechnet.",
+      "baselineEstimated": "Keine Ablesung am Vertragsbeginn; die erste Ablesung gilt als Stand zum Vertragsbeginn, die Hochrechnung läuft ab Vertragsbeginn.",
       "lastReading": "Letzte Ablesung: {value} am {date} · danach erfasste Fahrten: {gps}. Zwischenablesungen ersetzen die zuvor geschätzten Fahrtkilometer.",
       "drivenSoFar": "Bisher gefahren",
       "proRata": "Zeitanteilig vorgesehen",

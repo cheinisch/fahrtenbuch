@@ -1002,7 +1002,7 @@
       "excessContract": "Kilometriraja ylittyy todennäköisesti",
       "onTrack": "Aikataulussa",
       "baseline": "Lähtötaso: {value} {date} → nykyinen lukema {current}",
-      "baselineEstimated": "Sopimuksen alussa ei ole lukemaa; ajomäärä ekstrapoloidaan käytettävissä olevalta lukemajaksolta.",
+      "baselineEstimated": "Sopimuksen alussa ei ole lukemaa; ensimmäinen lukema katsotaan mittarilukemaksi sopimuksen alussa, ja ennuste lasketaan sopimuksen alusta alkaen.",
       "lastReading": "Viimeisin lukema: {value} {date} · sen jälkeen kirjatut ajot: {gps}. Välilukemat korvaavat aiemmin arvioidut ajokilometrit.",
       "drivenSoFar": "Ajettu tähän mennessä",
       "proRata": "Suhteellinen kiintiö",

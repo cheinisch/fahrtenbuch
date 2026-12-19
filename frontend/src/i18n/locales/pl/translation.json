@@ -1002,7 +1002,7 @@
       "excessContract": "Limit przebiegu prawdopodobnie zostanie przekroczony",
       "onTrack": "Zgodnie z planem",
       "baseline": "Punkt odniesienia: {value} dnia {date} → obecny stan {current}",
-      "baselineEstimated": "Brak odczytu na początku umowy; przebieg jest ekstrapolowany z dostępnego okresu odczytów.",
+      "baselineEstimated": "Brak odczytu na początku umowy; pierwszy odczyt uznaje się za stan licznika na początku umowy, a prognoza obowiązuje od początku umowy.",
       "lastReading": "Ostatni odczyt: {value} dnia {date} · przejazdy zarejestrowane od tego czasu: {gps}. Odczyty pośrednie zastępują wcześniej szacowane kilometry.",
       "drivenSoFar": "Przejechano dotychczas",
       "proRata": "Limit proporcjonalny",

@@ -1002,7 +1002,7 @@
       "excessContract": "Es probable que se supere el límite de kilometraje",
       "onTrack": "Dentro de lo previsto",
       "baseline": "Referencia: {value} el {date} → lectura actual {current}",
-      "baselineEstimated": "No hay lectura al inicio del contrato; el kilometraje se extrapola a partir del periodo de lecturas disponible.",
+      "baselineEstimated": "No hay lectura al inicio del contrato; la primera lectura cuenta como cuentakilómetros al inicio del contrato, y la previsión se calcula desde el inicio del contrato.",
       "lastReading": "Última lectura: {value} el {date} · trayectos registrados desde entonces: {gps}. Las lecturas intermedias sustituyen a los kilómetros estimados anteriormente.",
       "drivenSoFar": "Recorrido hasta ahora",
       "proRata": "Cupo proporcional",
