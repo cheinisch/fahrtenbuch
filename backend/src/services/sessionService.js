@@ -6,6 +6,7 @@ import {
   createAccessToken,
   computeSessionExpiry,
   createRefreshToken,
+  isLostRotationRetry,
   getAccessTokenExpiration,
   getAccessTokenLifetimeSeconds,
   hashToken,
@@ -251,7 +252,23 @@ export async function rotateRefreshToken(refreshToken, request) {
       return null;
     }
 
-    if (session.revoked_at) {
+    let successor = null;
+    if (session.revoked_at && session.replaced_by_session_id) {
+      const successorResult = await client.query(
+        `SELECT id, revoked_at FROM refresh_sessions WHERE id = $1 FOR UPDATE`,
+        [session.replaced_by_session_id],
+      );
+      successor = successorResult.rows[0] ?? null;
+    }
+    const lostRotation = isLostRotationRetry(session, successor);
+
+    if (lostRotation) {
+      // Der nie angekommene Nachfolger wird ungültig, gleich entsteht ein neuer
+      await client.query(
+        `UPDATE refresh_sessions SET revoked_at = now() WHERE id = $1`,
+        [successor.id],
+      );
+    } else if (session.revoked_at) {
       await client.query(
         `
           UPDATE refresh_sessions
@@ -306,7 +323,7 @@ export async function rotateRefreshToken(refreshToken, request) {
       `
         UPDATE refresh_sessions
         SET
-          revoked_at = now(),
+          revoked_at = COALESCE(revoked_at, now()),
           replaced_by_session_id = $2,
           last_used_at = now()
         WHERE id = $1

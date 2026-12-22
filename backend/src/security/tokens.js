@@ -65,6 +65,18 @@ export function computeSessionExpiry({
   };
 }
 
+// So lange darf ein bereits ersetztes Refresh-Token nachgereicht werden, wenn der Nachfolger unbenutzt ist
+const LOST_ROTATION_WINDOW_MS = 24 * 3_600_000;
+
+/**
+ * Ist die Antwort der letzten Rotation beim Client nie angekommen (Funkloch, App beendet)?
+ * Dann zeigt er das alte Token erneut vor, während der Nachfolger noch nie benutzt wurde.
+ */
+export function isLostRotationRetry(session, successor, now = Date.now()) {
+  if (!session?.revoked_at || !successor || successor.revoked_at) return false;
+  return now - new Date(session.revoked_at).getTime() <= LOST_ROTATION_WINDOW_MS;
+}
+
 export function getAccessTokenLifetimeSeconds() {
   return Math.floor(durationToMilliseconds(config.jwt.accessExpiresIn) / 1000);
 }

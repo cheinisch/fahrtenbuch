@@ -7,6 +7,9 @@ commits are not listed.
 
 ## [Unreleased]
 
+### Fixed
+- Apps were signed out when the answer to a token refresh never arrived (e.g. no reception). The previous refresh token is now accepted once more within 24 hours, as long as its successor is unused.
+
 ### Added
 - Vehicle APIs: log of every new Skoda measurement with parking position (migration `0048`, `GET /users/me/skoda/measurements`).
 - Profile tab "Vehicle APIs": official MyŠkoda API connection stores odometer readings; VINs can be assigned to vehicles there and in the vehicle settings (migration `0047`, `/users/me/skoda`).
