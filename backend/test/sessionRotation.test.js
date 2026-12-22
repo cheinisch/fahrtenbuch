@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 process.env.JWT_SECRET ||= "test-secret";
+process.env.POSTGRES_PASSWORD ||= "test";
 const { isLostRotationRetry } = await import("../src/security/tokens.js");
 
 const now = Date.parse("2026-12-22T12:00:00Z");
