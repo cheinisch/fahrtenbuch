@@ -5,26 +5,21 @@ import { BASE_PATH } from "./basePath.js";
 
 // Kartenstil aus den Kartenvorgaben des Servers (OSM-Raster oder Protomaps-Vektor);
 // gemeinsam genutzt von Dashboard und Fahrtseite.
-export const OSM_MAP_STYLE = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: [
-        `${BASE_PATH}/api/v1/map/osm/{z}/{x}/{y}.png`,
-      ],
-      tileSize: 256,
-      attribution: `© ${translate("dashboard.osmContributors")}`,
+// Als Funktion, damit der Quellenhinweis in der aktuellen Sprache erscheint
+function osmMapStyle() {
+  return {
+    version: 8,
+    sources: {
+      osm: {
+        type: "raster",
+        tiles: [`${BASE_PATH}/api/v1/map/osm/{z}/{x}/{y}.png`],
+        tileSize: 256,
+        attribution: `© ${translate("dashboard.osmContributors")}`,
+      },
     },
-  },
-  layers: [
-    {
-      id: "osm",
-      type: "raster",
-      source: "osm",
-    },
-  ],
-};
+    layers: [{ id: "osm", type: "raster", source: "osm" }],
+  };
+}
 
 function resolveProtomapsFlavor(value) {
   if (value && value !== "auto") {
@@ -63,7 +58,7 @@ export function createMapStyle(settings, mapStyle = "osm") {
   const personal = resolveUserMapStyle(mapStyle);
   if (personal) return OPENFREEMAP_STYLES[personal];
   if (settings?.provider !== "protomaps") {
-    return OSM_MAP_STYLE;
+    return osmMapStyle();
   }
 
   const flavorName = resolveProtomapsFlavor(

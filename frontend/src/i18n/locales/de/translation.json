@@ -2,6 +2,11 @@
 // Abschnitte je Seite; neue Keys zuerst hier eintragen, dann in allen anderen Sprachen.
 {
   // ===== Allgemein: gemeinsame Texte, Navigation, App-Rahmen =====
+  "errorBoundary": {
+    "title": "Da ist etwas schiefgelaufen",
+    "text": "Die Seite konnte nicht angezeigt werden. Deine gespeicherten Daten sind davon nicht betroffen.",
+    "reload": "Seite neu laden"
+  },
   "common": {
     "save": "Speichern",
     "saving": "Speichern …",

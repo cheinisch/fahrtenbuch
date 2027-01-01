@@ -1,6 +1,11 @@
 // Swedish translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Något gick fel",
+    "text": "Sidan kunde inte visas. Dina sparade data påverkas inte.",
+    "reload": "Ladda om sidan"
+  },
   "common": {
     "save": "Spara",
     "saving": "Sparar …",

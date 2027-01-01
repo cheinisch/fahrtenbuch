@@ -1,16 +1,6 @@
 import { parse as parseJsonc } from "jsonc-parser";
 import deJson from "./locales/de/translation.json?raw";
-import enJson from "./locales/en/translation.json?raw";
-import daJson from "./locales/da/translation.json?raw";
-import esJson from "./locales/es/translation.json?raw";
-import fiJson from "./locales/fi/translation.json?raw";
-import frJson from "./locales/fr/translation.json?raw";
-import itJson from "./locales/it/translation.json?raw";
-import nbJson from "./locales/nb/translation.json?raw";
-import nlJson from "./locales/nl/translation.json?raw";
-import plJson from "./locales/pl/translation.json?raw";
-import ptJson from "./locales/pt/translation.json?raw";
-import svJson from "./locales/sv/translation.json?raw";
+import { LANGUAGE_CODES } from "./languages.js";
 
 // Übersetzungsdateien sind JSONC (Kommentare erlaubt) – daher ?raw + jsonc-parser
 // statt Vites JSON-Import.
@@ -21,20 +11,28 @@ function loadJsonc(source, file) {
   return data;
 }
 
-export const dictionaries = {
-  de: loadJsonc(deJson, "de/translation.json"),
-  en: loadJsonc(enJson, "en/translation.json"),
-  da: loadJsonc(daJson, "da/translation.json"),
-  es: loadJsonc(esJson, "es/translation.json"),
-  fi: loadJsonc(fiJson, "fi/translation.json"),
-  fr: loadJsonc(frJson, "fr/translation.json"),
-  it: loadJsonc(itJson, "it/translation.json"),
-  nb: loadJsonc(nbJson, "nb/translation.json"),
-  nl: loadJsonc(nlJson, "nl/translation.json"),
-  pl: loadJsonc(plJson, "pl/translation.json"),
-  pt: loadJsonc(ptJson, "pt/translation.json"),
-  sv: loadJsonc(svJson, "sv/translation.json"),
-};
+// Deutsch ist Referenz und Fallback und immer dabei; die übrigen Sprachen werden erst bei
+// Bedarf geladen, statt bei jedem Seitenaufruf alle zwölf Dateien zu laden und zu parsen.
+const loaders = import.meta.glob(["./locales/*/translation.json", "!./locales/de/translation.json"], {
+  query: "?raw",
+  import: "default",
+});
+
+const dictionaries = { de: loadJsonc(deJson, "de/translation.json") };
+
+/** Lädt eine Sprache und liefert ihren Code; unbekannte oder nicht ladbare Sprachen ergeben "de". */
+export async function loadLanguage(language) {
+  if (dictionaries[language]) return language;
+  const load = LANGUAGE_CODES.includes(language) && loaders[`./locales/${language}/translation.json`];
+  if (!load) return "de";
+  try {
+    dictionaries[language] = loadJsonc(await load(), `${language}/translation.json`);
+    return language;
+  } catch (error) {
+    console.error(`Sprache ${language} konnte nicht geladen werden:`, error);
+    return "de";
+  }
+}
 
 let activeLanguage = "de";
 export function setActiveLanguage(language) {

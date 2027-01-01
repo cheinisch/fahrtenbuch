@@ -1,6 +1,11 @@
 // Norwegian Bokmål translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Noe gikk galt",
+    "text": "Siden kunne ikke vises. De lagrede dataene dine er ikke berørt.",
+    "reload": "Last inn siden på nytt"
+  },
   "common": {
     "save": "Lagre",
     "saving": "Lagrer …",

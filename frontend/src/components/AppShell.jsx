@@ -18,13 +18,14 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { getPersonalSettings } from "../api/app.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { useFeatures } from "../lib/features.jsx";
 import { GRAVATAR_SETTING_EVENT, gravatarUrl } from "../lib/gravatar.js";
+import ErrorBoundary from "./ErrorBoundary.jsx";
 import MonthlyOdometerPrompt from "./MonthlyOdometerPrompt.jsx";
 import { withBasePath } from "../lib/basePath.js";
 
@@ -210,7 +211,11 @@ export default function AppShell() {
 
       <main>
         <div className={fullBleed ? "w-full" : "mx-auto max-w-[1248px] px-6 pb-14 pt-9"}>
-          <Outlet />
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<p role="status" className="p-6 text-sm text-fb-muted">{t("common.loading")}</p>}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </main>
     </div>

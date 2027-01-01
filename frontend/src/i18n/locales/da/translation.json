@@ -1,6 +1,11 @@
 // Danish translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Noget gik galt",
+    "text": "Siden kunne ikke vises. Dine gemte data er ikke berørt.",
+    "reload": "Genindlæs siden"
+  },
   "common": {
     "save": "Gem",
     "saving": "Gemmer …",

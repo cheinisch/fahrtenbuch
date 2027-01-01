@@ -1,6 +1,11 @@
 // Italian translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Qualcosa è andato storto",
+    "text": "Impossibile visualizzare la pagina. I dati salvati non sono interessati.",
+    "reload": "Ricarica pagina"
+  },
   "common": {
     "save": "Salva",
     "saving": "Salvataggio …",

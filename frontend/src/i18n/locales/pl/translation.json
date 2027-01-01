@@ -1,6 +1,11 @@
 // Polish translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Coś poszło nie tak",
+    "text": "Nie udało się wyświetlić strony. Zapisane dane nie zostały naruszone.",
+    "reload": "Odśwież stronę"
+  },
   "common": {
     "save": "Zapisz",
     "saving": "Zapisywanie …",

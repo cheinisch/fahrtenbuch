@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import {
   Navigate,
   Route,
@@ -10,29 +11,32 @@ import AdminRoute from "./auth/AdminRoute.jsx";
 import { useAuth } from "./auth/AuthProvider.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import OnboardingGate from "./auth/OnboardingGate.jsx";
-import SetupWizard from "./pages/SetupWizard.jsx";
-import OnboardingWizard from "./pages/OnboardingWizard.jsx";
 import AppShell from "./components/AppShell.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import TripEditor from "./pages/TripEditor.jsx";
-import Trips from "./pages/Trips.jsx";
+import { useFeatures } from "./lib/features.jsx";
+import { lazyPage } from "./lib/lazyPage.js";
+import LoginPage from "./pages/LoginPage.jsx";
+
+// Seiten erst beim Öffnen laden; vor allem die Karte (MapLibre) ist groß
+const SetupWizard = lazyPage(() => import("./pages/SetupWizard.jsx"));
+const OnboardingWizard = lazyPage(() => import("./pages/OnboardingWizard.jsx"));
+const Dashboard = lazyPage(() => import("./pages/Dashboard.jsx"));
+const TripEditor = lazyPage(() => import("./pages/TripEditor.jsx"));
+const Trips = lazyPage(() => import("./pages/Trips.jsx"));
+const Compliance = lazyPage(() => import("./pages/Compliance.jsx"));
+const Costs = lazyPage(() => import("./pages/Costs.jsx"));
+const PasswordResetPage = lazyPage(() => import("./pages/PasswordResetPage.jsx"));
+const ExportPage = lazyPage(() => import("./pages/Export.jsx"));
+const ProfileSettings = lazyPage(() => import("./pages/ProfileSettings.jsx"));
+const Settings = lazyPage(() => import("./pages/Settings.jsx"));
+const Statistics = lazyPage(() => import("./pages/Statistics.jsx"));
+const MonthlyReport = lazyPage(() => import("./pages/MonthlyReport.jsx"));
+const Vehicles = lazyPage(() => import("./pages/Vehicles.jsx"));
+const ShareInvitation = lazyPage(() => import("./pages/ShareInvitation.jsx"));
 
 function LegacyTripRedirect() {
   const { id } = useParams();
   return <Navigate to={`/trip-editor/${encodeURIComponent(id)}`} replace />;
 }
-import Compliance from "./pages/Compliance.jsx";
-import Costs from "./pages/Costs.jsx";
-import { useFeatures } from "./lib/features.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import PasswordResetPage from "./pages/PasswordResetPage.jsx";
-import ExportPage from "./pages/Export.jsx";
-import ProfileSettings from "./pages/ProfileSettings.jsx";
-import Settings from "./pages/Settings.jsx";
-import Statistics from "./pages/Statistics.jsx";
-import MonthlyReport from "./pages/MonthlyReport.jsx";
-import Vehicles from "./pages/Vehicles.jsx";
-import ShareInvitation from "./pages/ShareInvitation.jsx";
 
 function LoginRoute() {
   const { isAuthenticated, loading } = useAuth();
@@ -61,6 +65,7 @@ function FeatureRoute({ feature, children }) {
 
 export default function App() {
   return (
+    <Suspense fallback={null}>
     <Routes>
       <Route
         path="/login"
@@ -148,5 +153,6 @@ export default function App() {
         element={<Navigate to="/" replace />}
       />
     </Routes>
+    </Suspense>
   );
 }

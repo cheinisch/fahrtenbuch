@@ -1,6 +1,11 @@
 // Portuguese translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Algo correu mal",
+    "text": "Não foi possível mostrar a página. Os seus dados guardados não foram afetados.",
+    "reload": "Recarregar página"
+  },
   "common": {
     "save": "Guardar",
     "saving": "A guardar …",

@@ -1,6 +1,11 @@
 // English translations. Keys and sections mirror ../de/translation.json.
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "text": "The page could not be displayed. Your saved data is not affected.",
+    "reload": "Reload page"
+  },
   "common": {
     "save": "Save",
     "saving": "Saving …",

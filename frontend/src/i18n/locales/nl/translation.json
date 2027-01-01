@@ -1,6 +1,11 @@
 // Dutch translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Er is iets misgegaan",
+    "text": "De pagina kon niet worden weergegeven. Je opgeslagen gegevens zijn niet aangetast.",
+    "reload": "Pagina opnieuw laden"
+  },
   "common": {
     "save": "Opslaan",
     "saving": "Opslaan …",

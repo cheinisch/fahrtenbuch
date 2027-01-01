@@ -1,6 +1,11 @@
 // French translations. Keys and sections mirror ../de/translation.json (section titles kept in English).
 {
   // ===== General: shared texts, navigation, app shell =====
+  "errorBoundary": {
+    "title": "Une erreur est survenue",
+    "text": "La page n’a pas pu être affichée. Vos données enregistrées ne sont pas concernées.",
+    "reload": "Recharger la page"
+  },
   "common": {
     "save": "Enregistrer",
     "saving": "Enregistrement …",
