@@ -171,6 +171,35 @@ export async function saveExpensesSetting(enabled, userId, client = pool) {
 }
 
 // ---------------------------------------------------------------------------
+// MCP-Zugang (API-Token), Standard: aus
+// ---------------------------------------------------------------------------
+
+const MCP_KEY = "features.mcp";
+let mcpCache = { enabled: false, loadedAt: 0 };
+let mcpRefresh = null;
+const MCP_TTL_MS = 60_000;
+
+export async function refreshMcpSetting(client = pool) {
+  const stored = await readRaw(MCP_KEY, client);
+  mcpCache = { enabled: stored?.enabled === true, loadedAt: Date.now() };
+  return mcpCache.enabled;
+}
+
+export function isMcpEnabled() {
+  if (Date.now() - mcpCache.loadedAt > MCP_TTL_MS && !mcpRefresh) {
+    mcpRefresh = refreshMcpSetting()
+      .catch(() => {})
+      .finally(() => { mcpRefresh = null; });
+  }
+  return mcpCache.enabled;
+}
+
+export async function saveMcpSetting(enabled, userId, client = pool) {
+  await writeRaw(MCP_KEY, { enabled: Boolean(enabled) }, userId, client);
+  return refreshMcpSetting(client);
+}
+
+// ---------------------------------------------------------------------------
 // Ersteinrichtung
 // ---------------------------------------------------------------------------
 

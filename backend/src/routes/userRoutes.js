@@ -18,6 +18,9 @@ import {
   objectBody,
   stringField,
 } from "../lib/validation.js";
+import { dateTimeField, uuidValue } from "../lib/validation.js";
+import { createToken, listTokens, revokeToken } from "../services/apiTokenService.js";
+import { isMcpEnabled } from "../services/systemSettingsService.js";
 import { timeZoneField } from "../lib/timezone.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -275,6 +278,29 @@ async function changePassword(request, response) {
 
   response.json({ changed: true });
 }
+
+// API-Token für den MCP-Zugang. Liste und Widerruf gehen auch bei abgeschaltetem MCP.
+userRoutes.get("/me/api-tokens", asyncHandler(async (request, response) => {
+  response.json({ enabled: isMcpEnabled(), tokens: await listTokens(request.auth.userId) });
+}));
+
+userRoutes.post("/me/api-tokens", asyncHandler(async (request, response) => {
+  if (!isMcpEnabled()) throw notFound("FEATURE_DISABLED", "MCP ist auf diesem Server nicht aktiviert.");
+  const body = objectBody(request.body);
+  const token = await createToken(request.auth.userId, {
+    name: stringField(body, "name", { required: true, minimum: 1, maximum: 80 }),
+    scope: enumField(body, "scope", ["read", "write"]) || "read",
+    allowedNetworks: stringField(body, "allowedNetworks", { nullable: true, maximum: 2000 }) || "",
+    expiresAt: dateTimeField(body, "expiresAt", { nullable: true }) || null,
+  });
+  response.setHeader("Cache-Control", "no-store");
+  response.status(201).json(token);
+}));
+
+userRoutes.delete("/me/api-tokens/:id", asyncHandler(async (request, response) => {
+  await revokeToken(request.auth.userId, uuidValue(request.params.id, "id"));
+  response.status(204).end();
+}));
 
 userRoutes.get(
   "/me",

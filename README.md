@@ -127,6 +127,28 @@ The Android app can use the same providers: after entering the server address it
 
 Restart the containers after changing these values.
 
+## MCP access for AI clients (optional)
+
+The server offers a [Model Context Protocol](https://modelcontextprotocol.io) endpoint (Streamable HTTP) at `<PUBLIC_BASE_URL>/mcp`. It is off by default.
+
+1. Enable **MCP access** in the administration.
+2. Each user creates a token in the profile tab **API tokens**. It is shown once; only a hash is stored.
+3. Configure the client with the header `Authorization: Bearer fbtk_…`, for example:
+
+```bash
+claude mcp add --transport http fahrtenbuch https://fahrtenbuch.example.de/mcp --header "Authorization: Bearer fbtk_…"
+```
+
+Tools are read-only for now: `list_vehicles`, `list_trips`, `get_statistics`. Coordinates and GPS points are not returned, but addresses, trip purposes, contacts and license plates are – they are sent to the provider of the AI client.
+
+Optional restrictions in `.env` (apply to `/mcp` only, see `.env.example`):
+
+- `MCP_ALLOWED_NETWORKS` – addresses/CIDR that may connect
+- `MCP_BLOCKED_NETWORKS` – always denied; also matched against the direct peer, e.g. to lock out a tunnel such as Pangolin/Newt
+- `TRUSTED_PROXIES` – proxies whose `X-Forwarded-For` is honoured; without it, forwarded requests are rejected as soon as an allow list applies
+
+Depending on your Docker network setup the container may see the Docker gateway instead of the real peer. The administration shows which address the server sees.
+
 ## Updating
 
 Pull the selected image tag and recreate the services:

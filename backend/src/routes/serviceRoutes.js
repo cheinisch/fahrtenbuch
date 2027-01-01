@@ -22,6 +22,7 @@ import { MAX_EDITOR_POINTS } from "../services/tripEditorService.js";
 import {
   getSetupState,
   isExpensesActive,
+  isMcpEnabled,
   isExpensesEnabled,
   isGravatarEnabled,
   isMailConfigured,
@@ -40,7 +41,7 @@ configRoutes.get(
       ...(await getPublicServiceConfiguration()),
       // Clients blenden Funktionen aus, die auf diesem Server (noch) nicht aktiv sind
       // expenses: wirksamer Wert (Build + Administrator), damit auch ältere Clients den Menüpunkt richtig ausblenden
-      features: { ...config.features, expenses: isExpensesActive() },
+      features: { ...config.features, expenses: isExpensesActive(), mcp: isMcpEnabled() },
       channel: config.channel,
       // Additiv: Ersteinrichtung abgeschlossen? Ohne SMTP blenden Clients E-Mail-Funktionen aus.
       setup: { completed: (await getSetupState()).completed },

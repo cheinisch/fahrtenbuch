@@ -998,3 +998,16 @@ export const reverseGeocode = (token, lat, lon, lang) =>
 // Erzeugte Punkte verwerfen und die Route zwischen eigenen Punkten neu berechnen (speichert direkt)
 export const recalculateTripRoute = (token, tripId) =>
   apiRequest(token, `/api/v1/trips/${encodeURIComponent(tripId)}/route/recalculate`, { method: "POST" });
+
+// API-Token (MCP)
+export function getApiTokens(accessToken) {
+  return apiRequest(accessToken, "/api/v1/users/me/api-tokens");
+}
+
+export function createApiToken(accessToken, token) {
+  return apiRequest(accessToken, "/api/v1/users/me/api-tokens", { method: "POST", body: JSON.stringify(token) });
+}
+
+export function revokeApiToken(accessToken, id) {
+  return apiRequest(accessToken, `/api/v1/users/me/api-tokens/${encodeURIComponent(id)}`, { method: "DELETE" });
+}

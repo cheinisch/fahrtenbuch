@@ -1080,6 +1080,42 @@ paths:
         '200': { description: Verbindung mit lastResult }
         '404': { description: TESLAMATE_NOT_CONNECTED }
 
+  /users/me/api-tokens:
+    get:
+      tags: [Users]
+      summary: List API tokens for MCP access (secrets are masked)
+      responses:
+        '200': { description: "enabled, tokens (id, name, token masked, scope, allowedNetworks, expiresAt, expired, lastUsedAt, lastUsedIp, createdAt)" }
+    post:
+      tags: [Users]
+      summary: Create an API token; the response field secret is shown only once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 80 }
+                scope: { type: string, enum: [read, write], default: read }
+                allowedNetworks: { type: [string, 'null'], description: "Comma-separated addresses or CIDR; restricts the token further" }
+                expiresAt: { type: [string, 'null'], format: date-time }
+      responses:
+        '201': { description: Token including secret }
+        '400': { description: VALIDATION_ERROR, INVALID_NETWORK or TOKEN_LIMIT }
+        '404': { description: FEATURE_DISABLED }
+
+  /users/me/api-tokens/{id}:
+    delete:
+      tags: [Users]
+      summary: Revoke an API token
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Widerrufen }
+        '404': { description: TOKEN_NOT_FOUND }
+
   /users/me/skoda:
     get:
       tags: [Users]

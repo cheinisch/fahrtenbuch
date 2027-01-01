@@ -44,6 +44,7 @@ import {
   resolveMapMatching,
   writeSetting,
 } from "../services/serviceSettingsService.js";
+import { networkConfig, networkDenial, requestClient } from "../mcp/access.js";
 import { sendTestMail } from "../services/mailService.js";
 import {
   AI_PROVIDERS,
@@ -59,6 +60,8 @@ import {
   getMailStatus,
   getSetupState,
   markSetupCompleted,
+  refreshMcpSetting,
+  saveMcpSetting,
   saveExpensesSetting,
   saveGravatarSetting,
 } from "../services/systemSettingsService.js";
@@ -1644,7 +1647,7 @@ adminRoutes.get(
 
 adminRoutes.get(
   "/settings",
-  asyncHandler(async (_request, response) => {
+  asyncHandler(async (request, response) => {
     const result = await pool.query(
       `
         SELECT key, value
@@ -1678,6 +1681,7 @@ adminRoutes.get(
         valhallaUrl: "",
       },
       ...(await gravatarResponse()),
+      ...(await mcpResponse(request)),
     });
   }),
 );
@@ -1701,6 +1705,8 @@ adminRoutes.patch(
 
     const gravatarEnabled = booleanField(body, "gravatarEnabled");
     const expensesEnabled = booleanField(body, "expensesEnabled");
+
+    const mcpEnabled = booleanField(body, "mcpEnabled");
 
     const client = await pool.connect();
 
@@ -1735,6 +1741,10 @@ adminRoutes.patch(
         await saveExpensesSetting(expensesEnabled, request.auth.userId, client);
       }
 
+      if (mcpEnabled !== undefined) {
+        await saveMcpSetting(mcpEnabled, request.auth.userId, client);
+      }
+
       await client.query("COMMIT");
       request.method = "GET";
       const result = await pool.query(
@@ -1754,6 +1764,7 @@ adminRoutes.patch(
           valhallaUrl: "",
         },
         ...(await gravatarResponse()),
+        ...(await mcpResponse(request)),
       });
     } catch (error) {
       await client.query("ROLLBACK");
@@ -1763,6 +1774,22 @@ adminRoutes.patch(
     }
   }),
 );
+
+// Netzlisten kommen aus der .env und werden nur angezeigt
+async function mcpResponse(request) {
+  const client = requestClient(request);
+  return {
+    mcpEnabled: await refreshMcpSetting(),
+    mcpNetworks: {
+      allowed: networkConfig.allowed.entries,
+      blocked: networkConfig.blocked.entries,
+      trustedProxies: networkConfig.trusted.entries,
+      errors: networkConfig.errors,
+      clientIp: client.ip,
+      clientDenied: networkDenial(client),
+    },
+  };
+}
 
 async function gravatarResponse() {
   const gravatar = await getGravatarSetting();

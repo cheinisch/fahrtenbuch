@@ -105,7 +105,7 @@ function TabButton({
 export default function Settings() {
   const { accessToken } = useAuth();
   const { t, locale } = useI18n();
-  const { features } = useFeatures();
+  const { features, reload: reloadFeatures } = useFeatures();
 
   const [activeTab, setActiveTab] =
     useState("system");
@@ -188,6 +188,8 @@ export default function Settings() {
         );
 
       setSettings(result);
+      // Menüpunkte, die von Systemeinstellungen abhängen, sofort anpassen
+      reloadFeatures();
       setMessage(
         t("admin.saved"),
       );
@@ -574,6 +576,42 @@ export default function Settings() {
                     </label>
                   </div>
                 )}
+
+                <div className="block text-sm font-medium sm:col-span-2 xl:col-span-3">
+                  <label className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={settings.mcpEnabled === true}
+                      onChange={(event) =>
+                        setSettings((current) => ({
+                          ...current,
+                          mcpEnabled: event.target.checked,
+                        }))
+                      }
+                      className="mt-0.5 size-4 accent-fb-accent"
+                    />
+                    <span>
+                      {t("admin.mcp")}
+                      <span className="mt-1 block text-xs font-normal text-fb-muted">
+                        {t("admin.mcpHint")}
+                      </span>
+                    </span>
+                  </label>
+                  {settings.mcpNetworks && (
+                    <div className="ml-7 mt-2 space-y-1 break-all text-xs font-normal text-fb-muted">
+                      <div>{t("admin.mcpAllowed")}: {settings.mcpNetworks.allowed.join(", ") || t("admin.mcpAll")}</div>
+                      <div>{t("admin.mcpBlocked")}: {settings.mcpNetworks.blocked.join(", ") || "–"}</div>
+                      <div>{t("admin.mcpProxies")}: {settings.mcpNetworks.trustedProxies.join(", ") || "–"}</div>
+                      <div>
+                        {t("admin.mcpClientIp", { ip: settings.mcpNetworks.clientIp || "–" })}{" "}
+                        {settings.mcpNetworks.clientDenied ? t("admin.mcpDenied") : t("admin.mcpPermitted")}
+                      </div>
+                      {settings.mcpNetworks.errors.length > 0 && (
+                        <div className="text-fb-danger">{t("admin.mcpInvalid", { entries: settings.mcpNetworks.errors.join(", ") })}</div>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {settings.mapDefaults.provider === "protomaps" && (
                   <>

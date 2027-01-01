@@ -19,7 +19,7 @@ statisticsRoutes.use(requireAuth);
 
 // Tages- und Monatsgrenzen gelten in der Ortszeit der Fahrt (Zone beim Start,
 // sonst Kontozeitzone), nicht in UTC – inkl. Sommer-/Winterzeit.
-function buildConditions(request, timeZone) {
+export function buildConditions(request, timeZone) {
   const parameters = [request.auth.userId];
   // Zone nur als Parameter anhängen, wenn sie gebraucht wird (ungenutzte Parameter mag PostgreSQL nicht)
   let localStart = null;

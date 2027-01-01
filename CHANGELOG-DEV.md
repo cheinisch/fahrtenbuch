@@ -6,6 +6,10 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Added
 
+- Optional MCP endpoint `/mcp` for AI clients with read-only tools (vehicles, trips, statistics). Off by default, enabled in the administration.
+- API tokens in the profile (`fbtk_…`, shown once, read or read/write, optional expiry and allowed addresses).
+- `MCP_ALLOWED_NETWORKS`, `MCP_BLOCKED_NETWORKS` and `TRUSTED_PROXIES` restrict MCP access by address.
+- Migration `0056` runs automatically on start.
 - Clicking a trip on `/trips` opens a dialog with a mini map, trip data, trip type, purpose, contact and note, with arrows to the previous and next trip. **Edit route** opens the trip editor (replace missing points, remove outliers, follow roads) directly on top of the list.
 - Vehicle data per trip (`vehicleData` in the API): battery, range, energy, speed and outside temperature from TeslaMate; battery, fuel level and range from the Škoda API (matched from snapshots before and after the trip). Existing TeslaMate imports are fetched once again to fill in the data.
 - Page **Trips** (`/trips`): trip list grouped by day with search, date range and minimum distance filters, totals, start and end odometer (missing values calculated from readings and trip distances, marked with `~`), and estimated fuel use and cost based on recorded refuelings.

@@ -50,6 +50,7 @@ import AddNewDeviceModal from "../components/addNewDeviceModal.jsx";
 import UserDataTransfer from "../components/UserDataTransfer.jsx";
 import DawarichConnectionSection from "../components/users/DawarichConnectionSection.jsx";
 import VehicleApiTab from "../components/users/VehicleApiTab.jsx";
+import ApiTokenTab from "../components/users/ApiTokenTab.jsx";
 import { DEFAULT_ROUTE_COLORS } from "../lib/routeColors.js";
 import PageHeader from "../components/PageHeader.jsx";
 import { GRAVATAR_SETTING_EVENT } from "../lib/gravatar.js";
@@ -149,7 +150,7 @@ export default function ProfileSettings() {
   ] = useSearchParams();
 
   const activeTab =
-    ["backup", "units", "vehicle-apis"].includes(searchParams.get("tab"))
+    ["backup", "units", "vehicle-apis", "api-tokens"].includes(searchParams.get("tab"))
       ? searchParams.get("tab")
       : "settings";
 
@@ -171,7 +172,7 @@ export default function ProfileSettings() {
     const next =
       new URLSearchParams(searchParams);
 
-    if (tab === "backup" || tab === "units" || tab === "vehicle-apis") {
+    if (["backup", "units", "vehicle-apis", "api-tokens"].includes(tab)) {
       next.set("tab", tab);
     } else {
       next.delete("tab");
@@ -1192,6 +1193,15 @@ export default function ProfileSettings() {
         >
           {t("profile.vehicleApis.tab")}
         </TabButton>
+
+        {features.mcp && (
+          <TabButton
+            active={activeTab === "api-tokens"}
+            onClick={() => openTab("api-tokens")}
+          >
+            {t("profile.apiTokens.title")}
+          </TabButton>
+        )}
 
         <TabButton
           active={activeTab === "backup"}
@@ -2512,6 +2522,8 @@ export default function ProfileSettings() {
         </>
       ) : activeTab === "vehicle-apis" ? (
         <VehicleApiTab accessToken={accessToken} />
+      ) : activeTab === "api-tokens" ? (
+        <ApiTokenTab accessToken={accessToken} />
       ) : activeTab === "units" ? (
         <>
           <header className="space-y-1">

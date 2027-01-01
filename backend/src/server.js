@@ -3,7 +3,7 @@ import { config } from "./config.js";
 import { pool } from "./database/pool.js";
 import { runMigrations } from "./database/migrate.js";
 import { seedDefaultAdmin } from "./database/seedDefaultAdmin.js";
-import { refreshExpensesSetting, refreshGravatarSetting } from "./services/systemSettingsService.js";
+import { refreshExpensesSetting, refreshGravatarSetting, refreshMcpSetting } from "./services/systemSettingsService.js";
 
 let server;
 
@@ -13,6 +13,7 @@ async function startServer() {
   // Gravatar-Schalter aus der Datenbank laden, bevor die ersten CSP-Header entstehen
   await refreshGravatarSetting().catch(() => {});
   await refreshExpensesSetting().catch(() => {});
+  await refreshMcpSetting().catch(() => {});
 
   server = app.listen(config.port, "0.0.0.0", () => {
     console.log(

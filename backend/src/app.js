@@ -45,6 +45,7 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./middleware/errorHandler.js";
+import { mcpRouter } from "./mcp/router.js";
 import { requestContext } from "./middleware/requestContext.js";
 import { injectBaseHref, injectDemoMeta, stripBasePath } from "./lib/basePath.js";
 
@@ -182,6 +183,9 @@ app.get("/api/v1/language", async (_request,response,next) => {
     response.json({defaultLanguage:result.rows[0]?.value || "de",supportedLanguages:["de","en","da","es","fi","fr","it","nb","nl","pl","pt","sv"]});
   } catch(error){ next(error); }
 });
+// MCP-Zugang für KI-Clients (eigene Anmeldung per API-Token)
+app.use("/mcp", mcpRouter);
+
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/map", mapRoutes);
 app.use("/api/v1/auth/oauth", authLimiter, oauthRoutes);
