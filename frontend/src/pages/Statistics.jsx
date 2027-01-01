@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { classifyTrip, getLeasingLiveKm, getMonthlyCategoryTrips, getMonthlyOdometerStatistics, getOdometerIntervalStatistics, getOdometerReadings, getVehicles, saveMonthlyOdometerReading } from "../api/app.js";
@@ -47,12 +47,6 @@ function isoDate(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
-}
-
-function defaultChartRange() {
-  const to = new Date();
-  const from = new Date(to.getFullYear(), to.getMonth() - 3, to.getDate());
-  return { from: isoDate(from), to: isoDate(to) };
 }
 
 function intervalMonthKey(endDate) {
@@ -253,6 +247,9 @@ export default function Statistics() {
   const categoryLabel = (key) => t(`statistics.categories.${key}`);
   const eur = (value) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(Number(value) || 0);
   const [rows, setRows] = useState([]);
+  // Jahr, zu dem `rows` gehört (während des Ladens noch das vorherige)
+  const [rowsYear, setRowsYear] = useState(null);
+  const yearChosenRef = useRef(false);
   const [categoryModal, setCategoryModal] = useState(null);
   const [categoryTrips, setCategoryTrips] = useState([]);
   const [categoryLoading, setCategoryLoading] = useState(false);
@@ -294,8 +291,8 @@ export default function Statistics() {
     loadData();
   }, [accessToken]);
 
-  // Monatsstatistik für den gewählten Zeitraum: ein Kalenderjahr oder alle Monate.
-  // Wird neu geladen, wenn sich Jahr, Fahrzeug oder Ablesungen ändern.
+  // Monatsstatistik (alle Fahrzeuge) für den gewählten Zeitraum: ein Kalenderjahr oder alle
+  // Monate. Wird neu geladen, wenn sich Jahr oder Ablesungen ändern.
   useEffect(() => {
     let cancelled = false;
     const request = chartYear === "all"
@@ -305,24 +302,29 @@ export default function Statistics() {
       .then((result) => {
         if (cancelled) return;
         setRows(result);
-        const activeVehicleId = vehicleId || result[0]?.vehicleId || "";
-        if (!vehicleId && activeVehicleId) setVehicleId(activeVehicleId);
-        const vehicleMonths = result.filter((row) => row.vehicleId === activeVehicleId).map((row) => row.month).sort();
-        // Gewählten Monat behalten, sofern er im Zeitraum liegt; sonst den neuesten nehmen.
-        setMonth((current) => (vehicleMonths.includes(current) ? current : vehicleMonths.at(-1) || ""));
+        setRowsYear(chartYear);
+        setVehicleId((current) => current || result[0]?.vehicleId || "");
       })
       .catch((loadError) => { if (!cancelled) setError(loadError.message); });
     return () => { cancelled = true; };
-  }, [accessToken, chartYear, vehicleId, readings]);
+  }, [accessToken, chartYear, readings]);
+
+  // Gewählten Monat behalten, sofern er im Zeitraum liegt; sonst den neuesten nehmen.
+  useEffect(() => {
+    const vehicleMonths = rows.filter((row) => row.vehicleId === vehicleId).map((row) => row.month).sort();
+    setMonth((current) => (vehicleMonths.includes(current) ? current : vehicleMonths.at(-1) || ""));
+  }, [rows, vehicleId]);
 
   useEffect(() => {
     if (!vehicleId || chartYear === "all") {
       setIntervals([]);
-      return;
+      return undefined;
     }
+    let cancelled = false;
     getOdometerIntervalStatistics(accessToken, vehicleId, `${chartYear}-01-01`, `${Number(chartYear) + 1}-01-01`)
-      .then(setIntervals)
-      .catch((loadError) => setError(loadError.message));
+      .then((value) => { if (!cancelled) setIntervals(value); })
+      .catch((loadError) => { if (!cancelled) setError(loadError.message); });
+    return () => { cancelled = true; };
   }, [accessToken, vehicleId, readings, chartYear]);
 
   useEffect(() => {
@@ -332,7 +334,7 @@ export default function Statistics() {
       .then((value) => { if (!cancelled) setLeasingLive(value); })
       .catch((err) => { if (!cancelled) setError(err.message); });
     return () => { cancelled = true; };
-  }, [accessToken, vehicleId, readings, rows]);
+  }, [accessToken, vehicleId, readings]);
 
   async function saveReading(event) {
     event.preventDefault();
@@ -397,11 +399,24 @@ export default function Statistics() {
     [availableMonths, selectedYear],
   );
 
-  const chartYears = useMemo(() => Array.from(new Set(
-    readings.filter((reading) => reading.vehicleId === vehicleId)
+  // Das laufende Jahr gehört immer dazu: Fahrten gibt es schon vor der ersten Ablesung im Januar.
+  const currentYear = String(new Date().getFullYear());
+  const chartYears = useMemo(() => Array.from(new Set([
+    currentYear,
+    ...readings.filter((reading) => reading.vehicleId === vehicleId)
       .map((reading) => (reading.readingDate || `${reading.month}-01`).slice(0, 4))
       .filter((year) => /^\d{4}$/.test(year)),
-  )).sort().reverse(), [readings, vehicleId]);
+  ])).sort().reverse(), [readings, vehicleId, currentYear]);
+
+  // Zu Jahresbeginn ohne Kilometer: mit dem letzten Jahr mit Ablesungen beginnen, solange
+  // niemand selbst ein Jahr gewählt hat.
+  useEffect(() => {
+    if (yearChosenRef.current || chartYear !== currentYear || rowsYear !== currentYear) return;
+    const hasKm = rows.some((row) => row.vehicleId === vehicleId
+      && (Number(row.trackedKm) > 0 || Number(row.actualKm) > 0 || Number(row.otherDriversKm) > 0));
+    const previousYear = chartYears.find((year) => year < currentYear);
+    if (!hasKm && previousYear) setChartYear(previousYear);
+  }, [rows, rowsYear, vehicleId, chartYear, chartYears, currentYear]);
 
   useEffect(() => {
     if (chartYears.length && chartYear !== "all" && !chartYears.includes(chartYear)) setChartYear(chartYears[0]);
@@ -688,7 +703,7 @@ export default function Statistics() {
           <div><h2 className="text-lg font-bold">{t("statistics.chart.heading")}</h2><p className="mt-1 text-sm text-fb-muted">{isShared ? t("statistics.chart.hintShared") : t("statistics.chart.hint")}</p></div>
           <div className="flex flex-wrap items-center gap-4">
             {monthlyContractLimit != null && !isShared && <label className="flex cursor-pointer items-center gap-2 text-xs text-fb-muted"><input type="checkbox" checked={showMonthlyLimit} onChange={(event) => setShowMonthlyLimit(event.target.checked)} className="accent-[var(--color-accent)]" />{t(chartYear === "all" ? "statistics.chart.showYearlyLimit" : "statistics.chart.showMonthlyLimit")}</label>}
-            <label className="sr-only" htmlFor="chart-year">{t("statistics.year")}</label><select id="chart-year" value={chartYear} onChange={(e) => setChartYear(e.target.value)} className="h-10 rounded-lg border border-fb-border bg-fb-main px-3 text-sm">{chartYears.length === 0 && <option value={chartYear}>{chartYear}</option>}{chartYears.map((year) => <option key={year} value={year}>{year}</option>)}<option value="all">{t("statistics.allYears")}</option></select>
+            <label className="sr-only" htmlFor="chart-year">{t("statistics.year")}</label><select id="chart-year" value={chartYear} onChange={(e) => { yearChosenRef.current = true; setChartYear(e.target.value); }} className="h-10 rounded-lg border border-fb-border bg-fb-main px-3 text-sm">{chartYears.length === 0 && <option value={chartYear}>{chartYear}</option>}{chartYears.map((year) => <option key={year} value={year}>{year}</option>)}<option value="all">{t("statistics.allYears")}</option></select>
           </div>
         </div>
         {/* Jahresübersicht: je Jahr ein Balken; sonst Monatsbalken des gewählten Jahres. */}
@@ -701,6 +716,7 @@ export default function Statistics() {
             onSelectMonth={(key) => {
               // In der Jahresübersicht öffnet ein Klick das Jahr mit seinen Monaten.
               if (chartYear === "all") {
+                yearChosenRef.current = true;
                 setChartYear(key);
                 return;
               }

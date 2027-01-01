@@ -1,4 +1,4 @@
-import { LANGUAGES, languageName } from "../../i18n/languages.js";
+import { LANGUAGES } from "../../i18n/languages.js";
 import {
   Dialog,
   DialogBackdrop,

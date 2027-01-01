@@ -22,6 +22,10 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 
 ### Changed
 
+- The web app loads pages and languages on demand: signing in loads about 170 kB instead of 925 kB (gzip), the map only comes with the pages that show one.
+- Pages no longer reload completely every 15 minutes when the access token is renewed.
+- Updated `maplibre-gl`, `react-router-dom` and `vite` to versions without known vulnerabilities.
+- If a page cannot be displayed, a message with a reload button appears instead of a blank page.
 - **Fill from Dawarich** in the trip editor moves the end (and start) along: when the last point is a real GPS fix, later Dawarich points are appended and the last of them becomes the new end point instead of the route jumping back to the old one. Manually set start and destination points stay where they are.
 - The trip editor always offers **Fill from Dawarich** next to the route buttons (only when Dawarich is set up), not only in the gap notice.
 - With the Škoda API, trips take their data directly from the vehicle: start and destination (parking position before and after the trip), start and end odometer (real readings from the parked car, no longer calculated) and the driven distance as the difference of the two. The app's GPS points only draw the route. If the difference is far off the GPS distance (probably an unrecorded trip in between), the GPS distance is kept. Values set by hand are never overwritten.
@@ -47,3 +51,17 @@ Changes in the `:dev` image since 0.6.19 that are not released yet.
 - Migrations `0047` to `0050` run automatically on start.
 - Automatic polling needs the background worker (Redis). "Query now" and "Import now" work without it.
 - Imported TeslaMate trips have no GPS track. Protect TeslaMateApi (for example with Basic auth on a reverse proxy); it has no authentication of its own for reading.
+
+### Fixed
+
+- Unsaved input was lost when the access token was renewed after 15 minutes, for example in the trip editor, when adding a trip by hand or in the export filters.
+- A short outage, a server restart or an error of the reverse proxy no longer signs the user out of the web app.
+- With several tabs open, renewing the session in one tab led to "session no longer valid" in the others.
+- Signing out after more than 15 minutes of inactivity left the session open on the server and in the device list.
+- Over plain HTTP every sign-in created a new device in the device list.
+- After merging trips or adding one by hand, the details form still showed type, tags and odometer values of the previously selected trip and could save them to the new one.
+- Driver list and type suggestions of a previously selected trip could appear on the current trip.
+- Trip details were partly saved when the odometer value was invalid.
+- Statistics: the current year can be selected before its first odometer reading; quickly switching vehicle or year no longer shows the values of the previous choice (also on the costs page).
+- Archiving a vehicle did not show it in the archive until the page was reloaded.
+- The map's source note was always in German, and a temporary map error stayed on screen.

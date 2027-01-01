@@ -1,10 +1,6 @@
 import {
-  CheckBadgeIcon,
-  PencilSquareIcon,
   PlusIcon,
-  StarIcon,
   TrashIcon,
-  UserPlusIcon,
   XMarkIcon,
   TruckIcon,
 } from "@heroicons/react/24/outline";
@@ -111,6 +107,8 @@ export default function Vehicles() {
     setSharingVehicle(vehicle);
     setShareAccount("");
     setShareLink(null);
+    setShares([]);
+    setSharedActivity([]);
     try {
       const [shareRows, activityRows] = await Promise.all([
         getVehicleShares(accessToken, vehicle.id),
@@ -178,7 +176,8 @@ export default function Vehicles() {
     setError("");
     try {
       await deleteVehicle(accessToken, vehicle.id);
-      setVehicles((current) => current.filter((entry) => entry.id !== vehicle.id));
+      // Auch das Archiv neu laden, sonst fehlt das Fahrzeug dort bis zum nächsten Seitenaufruf
+      await load();
       setMessage(t("vehicles.archivedMessage", { vehicle: vehicle.name }));
     } catch (actionError) {
       setError(actionError.message);

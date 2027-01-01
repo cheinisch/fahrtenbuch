@@ -5,7 +5,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   createExpense,
@@ -51,6 +51,7 @@ export default function Costs() {
   const [month, setMonth] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const requestRef = useRef(0);
 
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
@@ -79,6 +80,8 @@ export default function Costs() {
 
   async function load() {
     if (!vehicleId) return;
+    // Schneller Fahrzeug- oder Jahreswechsel: nur die letzte Anfrage zählt
+    const request = ++requestRef.current;
     setLoading(true);
     setError("");
     try {
@@ -88,13 +91,14 @@ export default function Costs() {
         getExpenseSummary(accessToken, { vehicleId, from, to }),
         getExpenses(accessToken, { vehicleId }),
       ]);
+      if (request !== requestRef.current) return;
       setHistory(all);
       setExpenses(rows);
       setSummary(totals);
     } catch (loadError) {
-      setError(loadError.message || t("expenses.loadFailed"));
+      if (request === requestRef.current) setError(loadError.message || t("expenses.loadFailed"));
     } finally {
-      setLoading(false);
+      if (request === requestRef.current) setLoading(false);
     }
   }
 

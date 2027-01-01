@@ -736,6 +736,10 @@ export default function Dashboard() {
       setMapError(message);
       console.error("MapLibre:", event?.error || event);
     });
+    // Kacheln kommen wieder an: Hinweis auf einen vorübergehenden Ladefehler entfernen
+    map.on("data", (event) => {
+      if (event.tile && event.source?.type !== "geojson") setMapError("");
+    });
 
     map.on("load", () => {
       map.resize();
@@ -1085,7 +1089,11 @@ export default function Dashboard() {
   }, [searchParams, status.loading, data.trips]);
 
   function selectTrip(trip) {
+    selectedTripIdRef.current = trip.id;
+    // Späte Antworten einer zuvor gewählten Fahrt verwerfen
+    const isCurrent = () => selectedTripIdRef.current === trip.id;
     setSelectedTripId(trip.id);
+    setSuggestions([]);
     setMobilePanel("map");
     setGpsMode("route");
     setGpsPoints([]);
@@ -1099,13 +1107,13 @@ export default function Dashboard() {
     setEditError('');
     setDriverAssignment({ loading: true, drivers: [], selected: "", reason: "" });
     getAssignableTripDrivers(accessToken, trip.id)
-      .then((drivers) => setDriverAssignment({ loading: false, drivers, selected: "", reason: "" }))
-      .catch(() => setDriverAssignment({ loading: false, drivers: [], selected: "", reason: "" }));
+      .then((drivers) => { if (isCurrent()) setDriverAssignment({ loading: false, drivers, selected: "", reason: "" }); })
+      .catch(() => { if (isCurrent()) setDriverAssignment({ loading: false, drivers: [], selected: "", reason: "" }); });
     setMapMode(null);
     setAiSuggest({ available: false, enabled: false, status: "none", busy: false, error: "" });
     getTripSuggestions(accessToken, trip.id)
-      .then(applySuggestionResult)
-      .catch(() => setSuggestions([]));
+      .then((result) => { if (isCurrent()) applySuggestionResult(result); })
+      .catch(() => { if (isCurrent()) setSuggestions([]); });
 
     const coordinates = trip.route.map(
       (point) => [
@@ -1214,9 +1222,12 @@ export default function Dashboard() {
     try {
       const result = await mergeTrips(accessToken, selectedForMerge);
       setSelectedForMerge([]);
-      setSelectedTripId(result?.trip?.id || null);
       const dashboard = await getDashboard(accessToken, filters);
       setData(dashboard);
+      // Über selectTrip, damit Kategorie, Tags und km-Stände im Formular zur neuen Fahrt gehören
+      const merged = dashboard.trips.find((trip) => trip.id === result?.trip?.id);
+      if (merged) selectTrip(merged);
+      else setSelectedTripId(null);
       setTripAction({ busy: false, error: "", splitPoints: null });
     } catch (error) {
       setTripAction({ busy: false, error: error.message, splitPoints: null });
@@ -1374,8 +1385,10 @@ export default function Dashboard() {
     if (!selectedTrip) return;
     setAiSuggest((current) => ({ ...current, busy: true, error: "" }));
     try {
-      applySuggestionResult(await requestAiTripSuggestion(accessToken, selectedTrip.id));
+      const result = await requestAiTripSuggestion(accessToken, selectedTrip.id);
+      if (selectedTripIdRef.current === selectedTrip.id) applySuggestionResult(result);
     } catch (error) {
+      if (selectedTripIdRef.current !== selectedTrip.id) return;
       setAiSuggest((current) => ({ ...current, busy: false, error: error.message }));
     }
   }
@@ -1383,7 +1396,8 @@ export default function Dashboard() {
   async function dismissAiForTrip() {
     if (!selectedTrip) return;
     try {
-      applySuggestionResult(await dismissAiTripSuggestion(accessToken, selectedTrip.id));
+      const result = await dismissAiTripSuggestion(accessToken, selectedTrip.id);
+      if (selectedTripIdRef.current === selectedTrip.id) applySuggestionResult(result);
     } catch (error) {
       setAiSuggest((current) => ({ ...current, error: error.message }));
     }
@@ -1398,6 +1412,13 @@ export default function Dashboard() {
       const rate = rateText === "" ? null : Number(rateText);
       if (rate !== null && (!Number.isFinite(rate) || rate < 0)) throw new Error(t('tripDetails.reimbursementHint'));
       // Satz nur bei Dienstfahrten bearbeitbar; bei anderen Typen bleibt er unverändert gespeichert.
+      // Alles prüfen, bevor etwas gespeichert wird
+      const odometer = {};
+      for (const [field, text] of [["startOdometerKm", editOdometer.start], ["endOdometerKm", editOdometer.end]]) {
+        const value = text.trim() === "" ? null : Number(text.trim().replace(",", "."));
+        if (value !== null && (!Number.isFinite(value) || value < 0)) throw new Error(t('tripDetails.odometerInvalid'));
+        if (value !== (selectedTrip[field] ?? null)) odometer[field] = value;
+      }
       const rateChanged = editCategory === "business" && rate !== (selectedTrip.reimbursementRateEur ?? null);
       if (
         editCategory !== selectedTrip.type ||
@@ -1412,12 +1433,6 @@ export default function Dashboard() {
           editSpecialCategory || null,
           rateChanged ? { reimbursementRateEur: rate } : null,
         );
-      }
-      const odometer = {};
-      for (const [field, text] of [["startOdometerKm", editOdometer.start], ["endOdometerKm", editOdometer.end]]) {
-        const value = text.trim() === "" ? null : Number(text.trim().replace(",", "."));
-        if (value !== null && (!Number.isFinite(value) || value < 0)) throw new Error(t('tripDetails.odometerInvalid'));
-        if (value !== (selectedTrip[field] ?? null)) odometer[field] = value;
       }
       if (Object.keys(odometer).length > 0) {
         await updateTripOdometer(accessToken, selectedTrip.id, odometer);
@@ -1475,8 +1490,13 @@ export default function Dashboard() {
         onClose={() => setManualTripOpen(false)}
         onCreated={async (trip) => {
           setManualTripOpen(false);
-          try { setData(await getDashboard(accessToken, filters)); } catch { /* Liste lädt beim nächsten Mal */ }
-          setSelectedTripId(trip.id);
+          try {
+            const dashboard = await getDashboard(accessToken, filters);
+            setData(dashboard);
+            // Kann wegen eines Filters fehlen; dann bleibt die Auswahl, wie sie ist
+            const created = dashboard.trips.find((item) => item.id === trip.id);
+            if (created) selectTrip(created);
+          } catch { /* Liste lädt beim nächsten Mal */ }
         }}
       />
       <nav aria-label={t("dashboard.mobileViewLabel")} className="absolute inset-x-3 top-3 z-30 flex gap-2 rounded-xl border border-fb-border bg-fb-main/95 p-1 shadow-lg backdrop-blur md:hidden">

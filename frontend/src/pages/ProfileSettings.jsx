@@ -1,4 +1,4 @@
-import { LANGUAGES, languageName } from "../i18n/languages.js";
+import { LANGUAGES } from "../i18n/languages.js";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { codeKey } from "../i18n/translate.js";
 import {

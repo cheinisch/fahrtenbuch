@@ -16,10 +16,21 @@ const fieldClass =
 const rowClass =
   "grid grid-cols-2 gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-3 lg:grid-cols-[4rem_minmax(0,1fr)_7rem_7rem_5.5rem_5.5rem_5.5rem_5.5rem_1rem] lg:items-center";
 
-const dayKey = (trip) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: trip.startTimeZone || undefined, year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(new Date(trip.startedAt));
+// Formatierer je Zeitzone wiederverwenden: das Anlegen ist teuer und die Liste oft lang
+const dayFormats = new Map();
+function dayKey(trip) {
+  const zone = trip.startTimeZone || undefined;
+  if (!dayFormats.has(zone)) {
+    dayFormats.set(zone, new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }));
+  }
+  return dayFormats.get(zone).format(new Date(trip.startedAt));
+}
+
+/** Tagesgrenze als ISO-Zeitpunkt; halb eingetippte, ungültige Jahre filtern nicht, statt abzustürzen. */
+function dayBound(day, time) {
+  const date = day ? new Date(`${day}T${time}`) : null;
+  return date && Number.isFinite(date.getTime()) ? date.toISOString() : "";
+}
 
 /**
  * Verbrauch und Preis je Fahrzeug aus den Tankungen/Ladungen. Fahrten haben keine
@@ -70,8 +81,8 @@ export default function Trips() {
     setError("");
     getTripList(accessToken, {
       vehicleId,
-      from: from ? new Date(`${from}T00:00:00`).toISOString() : "",
-      to: to ? new Date(`${to}T23:59:59.999`).toISOString() : "",
+      from: dayBound(from, "00:00:00"),
+      to: dayBound(to, "23:59:59.999"),
     })
       .then((value) => { if (active) setTrips(value); })
       .catch((loadError) => { if (active) setError(loadError.message); })
