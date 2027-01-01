@@ -1,4 +1,4 @@
-import { LANGUAGES, languageName } from "../i18n/languages.js";
+import { LANGUAGES } from "../i18n/languages.js";
 import {
   ExclamationTriangleIcon,
   InformationCircleIcon,
@@ -7,8 +7,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 
-import { getCurrentUser } from "../api/auth.js";
 import {
+  getCurrentUser,
   changePassword,
   completeAdminSetup,
   getAdminSettings,

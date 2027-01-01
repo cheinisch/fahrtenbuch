@@ -3,10 +3,11 @@ import { CheckCircleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
-import { getCurrentUser, getOAuthProviders } from "../api/auth.js";
+import { getOAuthProviders } from "../api/auth.js";
 import {
   changePassword,
   completeOnboarding,
+  getCurrentUser,
   getPersonalSettings,
   updatePersonalSettings,
   updateProfile,

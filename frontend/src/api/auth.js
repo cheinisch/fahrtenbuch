@@ -53,13 +53,23 @@ export function startOAuthLogin(provider) {
 
 const DEVICE_ID_KEY = "fahrtenbuch.deviceId";
 
+function randomUuid() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
 // Stabile Kennung dieses Browsers: ein Browser bleibt ein Gerät in der Geräteliste,
 // statt bei jedem Login einen neuen Eintrag anzulegen
 function webDeviceId() {
   try {
     let id = localStorage.getItem(DEVICE_ID_KEY);
     if (!id) {
-      id = crypto.randomUUID();
+      // randomUUID gibt es nur über HTTPS bzw. localhost; ohne Kennung entstünde bei jeder
+      // Anmeldung über HTTP ein neues Gerät
+      id = crypto.randomUUID?.() ?? randomUuid();
       localStorage.setItem(DEVICE_ID_KEY, id);
     }
     return id;
@@ -105,15 +115,6 @@ export function refresh(refreshToken) {
 
 export function getCurrentUser(accessToken) {
   return request("/api/v1/users/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-}
-
-export function logout(accessToken) {
-  return request("/api/v1/auth/logout", {
-    method: "POST",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

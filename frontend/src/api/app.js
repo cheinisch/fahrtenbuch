@@ -3,8 +3,14 @@ import { ApiError } from "./auth.js";
 import { withBasePath } from "../lib/basePath.js";
 
 let refreshAccessTokenHandler = null;
+// Übersetzt das gleichbleibende Sitzungstoken der Oberfläche in das aktuelle Access-Token
+let resolveAccessTokenHandler = (token) => token;
 
-export function configureApiAuth({ refreshAccessToken } = {}) {
+export function configureApiAuth({ refreshAccessToken, resolveAccessToken } = {}) {
+  resolveAccessTokenHandler =
+    typeof resolveAccessToken === "function"
+      ? resolveAccessToken
+      : (token) => token;
   refreshAccessTokenHandler =
     typeof refreshAccessToken === "function"
       ? refreshAccessToken
@@ -12,10 +18,12 @@ export function configureApiAuth({ refreshAccessToken } = {}) {
 
   return () => {
     refreshAccessTokenHandler = null;
+    resolveAccessTokenHandler = (token) => token;
   };
 }
 
 export async function authenticatedFetch(accessToken, path, options = {}, allowRefresh = true) {
+  const usedAccessToken = resolveAccessTokenHandler(accessToken);
   const response = await fetch(withBasePath(path), {
     ...options,
     headers: {
@@ -26,7 +34,7 @@ export async function authenticatedFetch(accessToken, path, options = {}, allowR
       ...options.headers,
       // Always let the token supplied to this attempt win. This is
       // important when a failed request is retried with a refreshed token.
-      Authorization: `Bearer ${accessToken}`,
+      Authorization: `Bearer ${usedAccessToken}`,
     },
   });
 
@@ -40,9 +48,14 @@ export async function authenticatedFetch(accessToken, path, options = {}, allowR
       body?.error?.code ||
       (typeof body?.error === "string" ? body.error : null);
 
-    if (code === "INVALID_ACCESS_TOKEN") {
+    // SESSION_INVALID kommt auch, wenn ein anderer Tab die Tokens gerade erneuert hat
+    if (code === "INVALID_ACCESS_TOKEN" || code === "SESSION_INVALID") {
       try {
-        const refreshedAccessToken = await refreshAccessTokenHandler();
+        // Hat eine parallele Anfrage das Token schon erneuert, nicht noch einmal rotieren
+        const currentAccessToken = resolveAccessTokenHandler(accessToken);
+        const refreshedAccessToken = currentAccessToken !== usedAccessToken
+          ? currentAccessToken
+          : await refreshAccessTokenHandler();
 
         if (refreshedAccessToken) {
           return authenticatedFetch(
@@ -86,7 +99,7 @@ async function apiRequest(
         : "REQUEST_FAILED");
 
     throw new ApiError(
-      code === "INVALID_ACCESS_TOKEN"
+      code === "INVALID_ACCESS_TOKEN" || code === "SESSION_INVALID"
         ? translate("common.sessionExpired")
         : body?.message ||
           body?.error?.message ||
@@ -980,6 +993,9 @@ export const searchAddresses = (token, query, lang) =>
 // Straßenstrecke zwischen zwei Koordinaten (Routing-Dienst des Servers)
 export const estimateRoute = (token, from, to) =>
   apiRequest(token, `/api/v1/geocoding/route?fromLat=${from.lat}&fromLon=${from.lon}&toLat=${to.lat}&toLon=${to.lon}`);
+
+// Eigenes Konto (wie beim Anmelden), aber mit automatischem Token-Refresh
+export const getCurrentUser = (token) => apiRequest(token, "/api/v1/users/me");
 
 // Einzelne Fahrt und Kartenvorgaben für die Fahrtseite (/trip/:id)
 export const getTrip = (token, tripId) => apiRequest(token, `/api/v1/trips/${encodeURIComponent(tripId)}`);

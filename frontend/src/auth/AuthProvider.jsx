@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -10,11 +11,11 @@ import {
 import {
   getCurrentUser,
   login as loginRequest,
-  logout as logoutRequest,
   refresh as refreshRequest,
 } from "../api/auth.js";
-import { configureApiAuth } from "../api/app.js";
+import { authenticatedFetch, configureApiAuth } from "../api/app.js";
 import { scopedStorageKey } from "../lib/basePath.js";
+import { isSessionRejected } from "../lib/session.js";
 
 const STORAGE_KEY = scopedStorageKey("fahrtenbuch.auth");
 const AuthContext = createContext(null);
@@ -73,45 +74,99 @@ function applyTheme(themeMode) {
   }
 }
 
+/**
+ * Ein Refresh gleichzeitig, auch über mehrere Tabs: sie teilen sich das Refresh-Token im
+ * localStorage, und zwei parallele Rotationen würden die ganze Sitzung auf dem Server beenden.
+ * Web Locks gibt es nur über HTTPS bzw. localhost, sonst läuft es wie bisher ohne Sperre.
+ */
+function withRefreshLock(action) {
+  return navigator.locks
+    ? navigator.locks.request(`${STORAGE_KEY}.refresh`, action)
+    : action();
+}
+
+/** Tokens erneuern; hat ein anderer Tab das schon getan, dessen Tokens übernehmen. */
+function renewStoredAuth(usedAccessToken) {
+  return withRefreshLock(async () => {
+    const storedAuth = readStoredAuth();
+
+    if (!storedAuth?.refreshToken) {
+      return null;
+    }
+
+    if (storedAuth.accessToken !== usedAccessToken) {
+      return storedAuth;
+    }
+
+    const tokens = await refreshRequest(storedAuth.refreshToken);
+    const renewedAuth = { ...storedAuth, ...tokens };
+    storeAuth(renewedAuth, storedAuth.remember);
+    return renewedAuth;
+  });
+}
+
 export function AuthProvider({ children }) {
-  const [auth, setAuth] = useState(null);
+  const [auth, setAuthState] = useState(null);
   const [loading, setLoading] = useState(true);
+  const authRef = useRef(null);
   const refreshPromiseRef = useRef(null);
 
+  const setAuth = useCallback((next) => {
+    authRef.current = next;
+    setAuthState(next);
+  }, []);
+
+  /**
+   * Neue Sitzung. `sessionToken` bleibt bis zur Abmeldung gleich: Die Seiten hängen daran ihre
+   * Ladevorgänge auf. Mit dem wechselnden Access-Token lüde jede Seite nach jedem Token-Refresh
+   * neu und verwürfe ungespeicherte Eingaben. Das gültige Token setzt api/app.js ein.
+   */
+  const startSession = useCallback((next) => {
+    setAuth({ ...next, sessionToken: next.accessToken });
+  }, [setAuth]);
+
+  const endSession = useCallback(() => {
+    clearStoredAuth();
+    setAuth(null);
+  }, [setAuth]);
 
   useEffect(() => {
     return configureApiAuth({
+      resolveAccessToken: (token) => {
+        const current = authRef.current;
+        return current && current.sessionToken === token ? current.accessToken : token;
+      },
       refreshAccessToken: async () => {
         if (!refreshPromiseRef.current) {
           refreshPromiseRef.current = (async () => {
-            const storedAuth = readStoredAuth();
-
-            if (!storedAuth?.refreshToken) {
-              clearStoredAuth();
-              setAuth(null);
-              throw new Error("SESSION_EXPIRED");
-            }
-
             try {
-              const tokens = await refreshRequest(storedAuth.refreshToken);
-              const refreshedAuth = {
-                ...storedAuth,
-                ...tokens,
-              };
+              const current = authRef.current;
+              const renewed = await renewStoredAuth(current?.accessToken);
 
-              storeAuth(
-                refreshedAuth,
-                storedAuth.remember,
-              );
-              setAuth((current) => current
-                ? { ...current, ...tokens }
-                : refreshedAuth,
-              );
+              if (!renewed) {
+                endSession();
+                throw new Error("SESSION_EXPIRED");
+              }
 
-              return tokens.accessToken;
+              if (current && renewed.user?.id === current.user?.id) {
+                setAuth({
+                  ...authRef.current,
+                  accessToken: renewed.accessToken,
+                  refreshToken: renewed.refreshToken,
+                });
+                return renewed.accessToken;
+              }
+
+              // In einem anderen Tab hat sich inzwischen jemand anderes angemeldet: Ansicht
+              // wechseln, aber die Anfrage des alten Kontos nicht mit dessen Token wiederholen
+              startSession(renewed);
+              return null;
             } catch (error) {
-              clearStoredAuth();
-              setAuth(null);
+              // Nur wenn der Server die Sitzung ablehnt: ein Netzfehler, ein Server-Neustart
+              // oder ein 401 des Reverse-Proxys meldet niemanden ab
+              if (isSessionRejected(error)) {
+                endSession();
+              }
               throw error;
             } finally {
               refreshPromiseRef.current = null;
@@ -122,7 +177,7 @@ export function AuthProvider({ children }) {
         return refreshPromiseRef.current;
       },
     });
-  }, []);
+  }, [endSession, setAuth, startSession]);
 
   useEffect(() => {
     applyTheme(auth?.user?.themeMode || "system");
@@ -132,147 +187,106 @@ export function AuthProvider({ children }) {
     let cancelled = false;
 
     async function restoreSession() {
-      const storedAuth = readStoredAuth();
+      let current = readStoredAuth();
 
-      if (!storedAuth) {
-        if (!cancelled) {
-          setLoading(false);
-        }
-
+      if (!current) {
         return;
       }
 
       try {
-        const user = await getCurrentUser(
-          storedAuth.accessToken,
-        );
+        let user;
+        try {
+          user = await getCurrentUser(current.accessToken);
+        } catch (error) {
+          if (error.status !== 401 || !current.refreshToken) {
+            throw error;
+          }
 
-        const restoredAuth = {
-          ...storedAuth,
-          user,
-        };
-
-        storeAuth(
-          restoredAuth,
-          storedAuth.remember,
-        );
+          current = await renewStoredAuth(current.accessToken);
+          if (!current) {
+            return;
+          }
+          user = await getCurrentUser(current.accessToken);
+        }
 
         if (!cancelled) {
-          setAuth(restoredAuth);
+          const restored = { ...current, user };
+          storeAuth(restored, restored.remember);
+          startSession(restored);
         }
       } catch (error) {
-        if (
-          error.status === 401 &&
-          storedAuth.refreshToken
-        ) {
-          try {
-            const tokens = await refreshRequest(
-              storedAuth.refreshToken,
-            );
-
-            const user = await getCurrentUser(
-              tokens.accessToken,
-            );
-
-            const refreshedAuth = {
-              ...storedAuth,
-              ...tokens,
-              user,
-            };
-
-            storeAuth(
-              refreshedAuth,
-              storedAuth.remember,
-            );
-
-            if (!cancelled) {
-              setAuth(refreshedAuth);
-            }
-          } catch {
-            clearStoredAuth();
-          }
-        } else {
+        if (isSessionRejected(error) || !current?.user) {
           clearStoredAuth();
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
+        } else if (!cancelled) {
+          // Server gerade nicht erreichbar: mit dem gespeicherten Stand weiterarbeiten
+          startSession(current);
         }
       }
     }
 
-    restoreSession();
+    restoreSession().finally(() => {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [startSession]);
 
-  function completeSignIn(result, remember) {
-    const nextAuth = {
-      ...result,
-      remember,
-    };
-
+  const completeSignIn = useCallback((result, remember) => {
+    const nextAuth = { ...result, remember };
     storeAuth(nextAuth, remember);
-    setAuth(nextAuth);
-
+    startSession(nextAuth);
     return result.user;
-  }
+  }, [startSession]);
 
-  async function signIn(credentials, remember) {
+  const signIn = useCallback(async (credentials, remember) => {
     const result = await loginRequest({ ...credentials, remember });
     return completeSignIn(result, remember);
-  }
+  }, [completeSignIn]);
 
-  function updateUser(user) {
-    setAuth((current) => {
-      if (!current) {
-        return current;
-      }
+  const updateUser = useCallback((user) => {
+    const current = authRef.current;
+    if (!current) {
+      return;
+    }
 
-      const nextAuth = {
-        ...current,
-        user,
-      };
+    const { sessionToken, ...stored } = { ...current, user };
+    storeAuth(stored, current.remember);
+    setAuth({ ...stored, sessionToken });
+  }, [setAuth]);
 
-      storeAuth(
-        nextAuth,
-        current.remember,
-      );
-
-      return nextAuth;
-    });
-  }
-
-  async function signOut() {
+  const signOut = useCallback(async () => {
+    const sessionToken = authRef.current?.sessionToken;
     try {
-      if (auth?.accessToken) {
-        await logoutRequest(auth.accessToken);
+      // Mit Token-Refresh: war das Access-Token abgelaufen, bliebe die Sitzung sonst auf dem
+      // Server (und in der Geräteliste) bestehen
+      if (sessionToken) {
+        await authenticatedFetch(sessionToken, "/api/v1/auth/logout", { method: "POST" });
       }
     } catch {
       // Die lokale Sitzung wird trotzdem entfernt.
     } finally {
-      clearStoredAuth();
-      setAuth(null);
+      endSession();
     }
-  }
+  }, [endSession]);
 
+  const user = auth?.user || null;
+  const accessToken = auth?.sessionToken || null;
   const value = useMemo(
     () => ({
-      user: auth?.user || null,
-      accessToken:
-        auth?.accessToken || null,
-      isAuthenticated: Boolean(
-        auth?.accessToken && auth?.user,
-      ),
+      user,
+      accessToken,
+      isAuthenticated: Boolean(accessToken && user),
       loading,
       signIn,
       completeSignIn,
       signOut,
       updateUser,
     }),
-    [auth, loading],
+    [user, accessToken, loading, signIn, completeSignIn, signOut, updateUser],
   );
 
   return (
